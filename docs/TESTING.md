@@ -1,0 +1,27 @@
+# Testing and measurements
+
+Measured on 2026-12-23. Numbers are from a 2-core virtual machine and will differ on real hardware.
+
+## Automated
+`cargo test`: 15 unit tests (database, persistence, export/import, scanning, parsing, validation, thumbnails, hostile import).
+
+## Manual, Linux (Ubuntu 24.04, virtual X display, openbox)
+Verified: dock at bottom centre; hover opens and switches panels; image thumbnails; click launches an app;
+panel closes when the pointer leaves; context menu; settings window; Arabic interface.
+
+## Windows build
+Cross-compiled (x86_64-pc-windows-gnu) and run under **Wine**, not real Windows: dock, AI and Tools panels
+and settings window appeared. Wine needed substitute Segoe UI / Arial fonts, which Windows ships.
+**Not yet verified on real Windows 10/11**: launching, icons and thumbnails, taskbar placement, DPI scaling,
+multiple monitors, autostart, file dialogs.
+
+## Performance (Linux release build, warm start)
+| Measure | Result |
+|---|---|
+| Dock window visible | 46–48 ms |
+| Resident memory, idle | 21–22 MB |
+| Resident memory, after opening the Apps panel (about 16 entries) | 23 MB |
+| CPU while idle | 1 clock tick in 60 s (about 0.02 %) |
+| Threads | 4 |
+
+Not measured: cold start after reboot, very large libraries, Windows performance.

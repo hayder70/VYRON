@@ -1,0 +1,77 @@
+//! VYRON - Velocity, Your Resource Organization Nexus.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+mod app;
+mod database;
+mod discovery;
+mod files;
+mod launch;
+mod model;
+mod platform;
+mod security;
+mod settings;
+mod thumbs;
+
+slint::include_modules!();
+
+/// Held for the life of the process so only one dock runs per data directory.
+fn single_instance(dir: &std::path::Path) -> Option<std::fs::File> {
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join("vyron.lock"))
+        .ok()?;
+    file.try_lock().ok()?;
+    Some(file)
+}
+
+fn fail(message: &str) -> ! {
+    eprintln!("VYRON: {message}");
+    #[cfg(windows)]
+    rfd::MessageDialog::new()
+        .set_title("VYRON")
+        .set_description(message)
+        .set_level(rfd::MessageLevel::Error)
+        .show();
+    std::process::exit(1);
+}
+
+fn main() {
+    if std::env::args().any(|a| a == "--version") {
+        println!("VYRON {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    // A dock must place its own windows, which plain Wayland does not allow.
+    // Use XWayland when it is available.
+    #[cfg(unix)]
+    if std::env::var_os("DISPLAY").is_some() {
+        std::env::remove_var("WAYLAND_DISPLAY");
+    }
+
+    platform::harden();
+
+    let dir = std::env::var_os("VYRON_DATA_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(platform::data_dir);
+    if let Err(e) = create_private_dir(&dir) {
+        fail(&format!("Cannot create the data folder {}: {e}", dir.display()));
+    }
+    let Some(_lock) = single_instance(&dir) else {
+        return; // already running
+    };
+    if let Err(e) = app::run(&dir) {
+        fail(&e);
+    }
+}
+
+/// The library reveals which files a person has, so keep it readable by them only.
+fn create_private_dir(dir: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}

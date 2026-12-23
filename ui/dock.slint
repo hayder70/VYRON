@@ -1,0 +1,110 @@
+import { Theme, L } from "theme.slint";
+
+export struct DockEntry {
+    id: int,
+    name: string,
+    icon: image,
+    color: color,
+}
+
+component DockButton inherits Rectangle {
+    in property <image> icon;
+    in property <color> tint;
+    in property <length> icon-size;
+    in property <bool> active;
+    in property <bool> animate-on;
+    in property <bool> dim;
+    callback entered();
+    callback left();
+    callback clicked <=> touch.clicked;
+
+    border-radius: 12px;
+    background: active ? Theme.hover : touch.has-hover ? Theme.surface : transparent;
+
+    Image {
+        property <length> s: touch.has-hover ? root.icon-size * 1.16 : root.icon-size;
+        source: root.icon;
+        width: s;
+        height: s;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 - 2px;
+        opacity: root.dim ? 0.6 : 1;
+        animate width, height { duration: root.animate-on ? 110ms : 0ms; easing: ease-out; }
+    }
+    Rectangle {
+        width: root.active ? 16px : 6px;
+        height: 3px;
+        border-radius: 1.5px;
+        x: (parent.width - self.width) / 2;
+        y: parent.height - 5px;
+        background: root.tint;
+        animate width { duration: root.animate-on ? 110ms : 0ms; }
+    }
+    touch := TouchArea {
+        changed has-hover => {
+            if self.has-hover { root.entered(); } else { root.left(); }
+        }
+    }
+}
+
+export component DockWindow inherits Window {
+    title: "VYRON";
+    icon: @image-url("../assets/branding/vyron.png");
+    no-frame: true;
+    always-on-top: true;
+    background: Theme.bg;
+
+    in property <[DockEntry]> entries;
+    in property <int> active: -1;
+    in property <length> icon-size: 28px;
+    in property <length> cell: 48px;
+    in property <length> win-width: 400px;
+    in property <length> win-height: 58px;
+    in property <bool> collapsed;
+    in property <bool> animate-on: true;
+    callback entry-hovered(int);
+    callback entry-left(int);
+    callback entry-clicked(int);
+    callback settings-clicked();
+    callback reveal();
+
+    width: root.win-width;
+    height: root.win-height;
+
+    if root.collapsed: Rectangle {
+        background: Theme.accent;
+        TouchArea {
+            changed has-hover => { if self.has-hover { root.reveal(); } }
+            clicked => { root.reveal(); }
+        }
+    }
+    if !root.collapsed: Rectangle {
+        border-width: 1px;
+        border-color: Theme.line;
+        border-radius: 16px;
+        HorizontalLayout {
+            padding: 5px;
+            alignment: center;
+            for entry[i] in root.entries: DockButton {
+                width: root.cell;
+                icon: entry.icon;
+                tint: entry.color;
+                icon-size: root.icon-size;
+                active: root.active == entry.id;
+                animate-on: root.animate-on;
+                entered => { root.entry-hovered(entry.id); }
+                left => { root.entry-left(entry.id); }
+                clicked => { root.entry-clicked(entry.id); }
+            }
+            DockButton {
+                width: root.cell;
+                icon: @image-url("../assets/icons/settings.svg");
+                tint: transparent;
+                icon-size: root.icon-size * 0.8;
+                dim: true;
+                animate-on: root.animate-on;
+                clicked => { root.settings-clicked(); }
+            }
+        }
+    }
+}

@@ -1,0 +1,201 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, L } from "theme.slint";
+
+export struct Tile {
+    id: int,
+    name: string,
+    detail: string,
+    badge: string,
+    letter: string,
+    icon: image,
+    has-icon: bool,
+    favorite: bool,
+}
+
+export struct TileRow { tiles: [Tile] }
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> fg: Theme.text;
+    callback clicked <=> ta.clicked;
+    height: 24px;
+    width: label.preferred-width + 18px;
+    border-radius: 7px;
+    background: ta.has-hover ? Theme.hover : Theme.surface;
+    label := Text { text: root.text; color: root.fg; font-size: 11px; }
+    ta := TouchArea { }
+}
+
+export component PanelWindow inherits Window {
+    title: "VYRON Panel";
+    no-frame: true;
+    always-on-top: true;
+    background: Theme.bg;
+
+    in property <string> heading;
+    in property <color> tint: Theme.accent;
+    in property <[TileRow]> rows;
+    in property <int> count;
+    in property <int> columns: 5;
+    in property <string> message;
+    in property <bool> busy;
+    in property <string> sort-label;
+    in property <bool> can-refresh;
+    in property <length> win-width: 480px;
+    in property <length> win-height: 300px;
+    in-out property <int> menu-id: -1;
+    in property <string> menu-title;
+    in property <bool> menu-favorite;
+    in-out property <string> hint;
+
+    callback launch(int);
+    callback menu-open(int);
+    callback menu-action(string);
+    callback add-clicked();
+    callback refresh-clicked();
+    callback sort-clicked();
+
+    width: root.win-width;
+    height: root.win-height;
+
+    Rectangle {
+        border-width: 1px;
+        border-color: Theme.line;
+        border-radius: 14px;
+    }
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            height: 24px;
+            spacing: 6px;
+            Rectangle { width: 4px; border-radius: 2px; background: root.tint; }
+            Text {
+                text: root.heading;
+                color: Theme.text;
+                font-size: 14px;
+                font-weight: 700;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            Chip { text: root.sort-label; fg: Theme.muted; clicked => { root.sort-clicked(); } }
+            if root.can-refresh: Chip {
+                text: root.busy ? (L.ar ? "جارٍ الفحص…" : "Scanning…") : (L.ar ? "تحديث" : "Refresh");
+                clicked => { root.refresh-clicked(); }
+            }
+            Chip { text: L.ar ? "+ إضافة" : "+ Add"; clicked => { root.add-clicked(); } }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            if root.count == 0: Text {
+                text: root.busy
+                    ? (L.ar ? "جارٍ البحث…" : "Looking…")
+                    : (L.ar ? "لا توجد عناصر بعد. استخدم زر الإضافة." : "Nothing here yet. Use + Add.");
+                color: Theme.muted;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            ListView {
+                for row in root.rows: Rectangle {
+                    height: 78px;
+                    for tile[i] in row.tiles: Rectangle {
+                        x: i * 92px;
+                        width: 90px;
+                        height: 76px;
+                        border-radius: 9px;
+                        background: ta.has-hover || root.menu-id == tile.id ? Theme.hover : transparent;
+                        Rectangle {
+                            width: 38px;
+                            height: 38px;
+                            x: (parent.width - self.width) / 2;
+                            y: 6px;
+                            if tile.has-icon: Image {
+                                source: tile.icon;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: contain;
+                            }
+                            if !tile.has-icon: Rectangle {
+                                background: Theme.surface;
+                                border-radius: 9px;
+                                border-width: 1px;
+                                border-color: root.tint;
+                                Text { text: tile.letter; color: Theme.text; font-size: 11px; font-weight: 700; }
+                            }
+                        }
+                        if tile.favorite: Text { text: "★"; color: #f2c14e; font-size: 10px; x: parent.width - 16px; y: 3px; }
+                        if tile.badge != "": Text { text: tile.badge; color: Theme.accent; font-size: 9px; x: 6px; y: 3px; }
+                        Text {
+                            x: 3px;
+                            y: 48px;
+                            width: parent.width - 6px;
+                            height: 26px;
+                            text: tile.name;
+                            color: Theme.text;
+                            font-size: 11px;
+                            horizontal-alignment: center;
+                            overflow: elide;
+                        }
+                        ta := TouchArea {
+                            clicked => { root.launch(tile.id); }
+                            pointer-event(ev) => {
+                                if ev.button == PointerEventButton.right && ev.kind == PointerEventKind.down {
+                                    root.menu-open(tile.id);
+                                }
+                            }
+                            changed has-hover => {
+                                if self.has-hover { root.hint = tile.detail; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tooltip and error line.
+        Text {
+            height: 15px;
+            text: root.message != "" ? root.message : root.hint;
+            color: root.message != "" ? Theme.danger : Theme.muted;
+            font-size: 10px;
+            overflow: elide;
+        }
+    }
+
+    // Context menu for one entry.
+    if root.menu-id >= 0: Rectangle {
+        background: #000000a0;
+        TouchArea { clicked => { root.menu-id = -1; } }
+        Rectangle {
+            width: 220px;
+            height: menu.preferred-height;
+            background: Theme.surface;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.line;
+            TouchArea { }
+            menu := VerticalLayout {
+                padding: 6px;
+                spacing: 2px;
+                Text { text: root.menu-title; color: Theme.muted; font-size: 11px; height: 20px; overflow: elide; horizontal-alignment: center; }
+                for action in [
+                    { key: "open", label: L.ar ? "فتح" : "Open" },
+                    { key: "favorite", label: root.menu-favorite ? (L.ar ? "إزالة من المفضلة" : "Unfavorite") : (L.ar ? "إضافة للمفضلة" : "Favorite") },
+                    { key: "location", label: L.ar ? "فتح موقع الملف" : "Open file location" },
+                    { key: "remove", label: L.ar ? "إزالة من المكتبة فقط" : "Remove from library" },
+                ]: Rectangle {
+                    height: 26px;
+                    border-radius: 6px;
+                    background: mt.has-hover ? Theme.hover : transparent;
+                    Text { text: action.label; color: Theme.text; font-size: 12px; }
+                    mt := TouchArea { clicked => { root.menu-action(action.key); } }
+                }
+            }
+        }
+    }
+}

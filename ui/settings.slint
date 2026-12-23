@@ -1,0 +1,313 @@
+import { Button, CheckBox, ComboBox, LineEdit, ScrollView, Slider } from "std-widgets.slint";
+import { Theme, L } from "theme.slint";
+
+export struct Prefs {
+    auto-hide: bool,
+    click-to-open: bool,
+    animations: bool,
+    hover-delay: int,
+    hide-delay: int,
+    icon-size: int,
+    spacing: int,
+    align: int,
+    bottom-gap: int,
+    monitor: int,
+    opacity: int,
+    arabic: bool,
+    autostart: bool,
+}
+
+export struct CatRow {
+    id: int,
+    name: string,
+    color: color,
+    icon: image,
+    icon-key: string,
+    visible: bool,
+    custom: bool,
+}
+
+export struct FolderRow {
+    key: string,
+    path: string,
+    excluded: bool,
+}
+
+component Label inherits Text { color: Theme.text; vertical-alignment: center; wrap: word-wrap; }
+component Note inherits Text { color: Theme.muted; font-size: 11px; wrap: word-wrap; }
+component Title inherits Text { color: Theme.text; font-size: 17px; font-weight: 700; }
+
+component Check inherits CheckBox { }
+
+component SliderRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <string> unit;
+    in-out property <int> value;
+    callback changed-value();
+    spacing: 10px;
+    Label { text: root.label; width: 170px; }
+    Slider {
+        minimum: root.minimum;
+        maximum: root.maximum;
+        value: root.value;
+        changed(v) => { root.value = round(v); }
+        released => { root.changed-value(); }
+    }
+    Label { text: root.value + " " + root.unit; width: 60px; }
+}
+
+export component SettingsWindow inherits Window {
+    title: L.ar ? "إعدادات VYRON" : "VYRON Settings";
+    icon: @image-url("../assets/branding/vyron.png");
+    preferred-width: 720px;
+    preferred-height: 500px;
+    min-width: 640px;
+    min-height: 420px;
+    background: Theme.bg;
+
+    in-out property <int> page: 0;
+    in-out property <Prefs> prefs;
+    in property <[CatRow]> categories;
+    in property <[FolderRow]> folders;
+    in property <[string]> icon-names;
+    in property <[image]> icon-images;
+    in property <[color]> palette;
+    in property <string> status;
+    in property <string> data-path;
+    in property <string> version;
+
+    in-out property <int> selected-category: -1;
+    in-out property <string> edit-name;
+    in-out property <string> edit-icon: "folder";
+    in-out property <color> edit-color: #5b8cff;
+
+    callback apply();
+    callback category-save();
+    callback category-new();
+    callback category-delete(int);
+    callback category-move(int, int);
+    callback category-toggle(int);
+    callback category-select(int);
+    callback browse-icon();
+    callback add-item(string, string);
+    callback add-folder(string, bool);
+    callback remove-folder(string, string);
+    callback rescan();
+    callback restore-removed();
+    callback export-settings();
+    callback import-settings();
+    callback backup();
+    callback quit-app();
+
+    property <[string]> file-keys: ["documents", "images", "video", "audio"];
+
+    HorizontalLayout {
+        // ---- sidebar ----
+        Rectangle {
+            width: 170px;
+            background: Theme.surface;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 3px;
+                alignment: start;
+                for name[i] in [
+                    L.ar ? "عام" : "General",
+                    L.ar ? "المظهر" : "Appearance",
+                    L.ar ? "سلوك الشريط" : "Dock Behavior",
+                    L.ar ? "التصنيفات" : "Categories",
+                    L.ar ? "اكتشاف البرامج" : "Application Discovery",
+                    L.ar ? "مكتبات الملفات" : "File Libraries",
+                    L.ar ? "بدء التشغيل" : "Startup",
+                    L.ar ? "النسخ والاستعادة" : "Backup and Restore",
+                    L.ar ? "حول" : "About",
+                ]: Rectangle {
+                    height: 30px;
+                    border-radius: 7px;
+                    background: root.page == i ? Theme.hover : transparent;
+                    Text { text: name; color: Theme.text; }
+                    TouchArea { clicked => { root.page = i; } }
+                }
+            }
+        }
+        // ---- pages ----
+        VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+            ScrollView {
+                VerticalLayout {
+                    padding-right: 12px;
+                    spacing: 10px;
+                    alignment: start;
+
+                    if root.page == 0: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "عام" : "General"; }
+                        Check {
+                            text: "العربية / Arabic interface";
+                            checked: root.prefs.arabic;
+                            toggled => { root.prefs.arabic = self.checked; root.apply(); }
+                        }
+                        Note { text: L.ar ? "VYRON مجاني ومفتوح المصدر، ويعمل دون إنترنت ودون حساب أو مفتاح تفعيل." : "VYRON is free and open source. It works offline, with no account and no activation key."; }
+                        Button { text: L.ar ? "إغلاق VYRON" : "Quit VYRON"; clicked => { root.quit-app(); } }
+                    }
+
+                    if root.page == 1: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "المظهر" : "Appearance"; }
+                        SliderRow { label: L.ar ? "حجم الأيقونات" : "Icon size"; minimum: 20; maximum: 56; unit: "px"; value: root.prefs.icon-size; changed-value => { root.prefs.icon-size = self.value; root.apply(); } }
+                        SliderRow { label: L.ar ? "عرض الشريط (التباعد)" : "Dock width (spacing)"; minimum: 0; maximum: 32; unit: "px"; value: root.prefs.spacing; changed-value => { root.prefs.spacing = self.value; root.apply(); } }
+                        SliderRow { label: L.ar ? "عتامة النوافذ" : "Opacity"; minimum: 60; maximum: 100; unit: "%"; value: root.prefs.opacity; changed-value => { root.prefs.opacity = self.value; root.apply(); } }
+                        Check { text: L.ar ? "الحركة الخفيفة" : "Subtle animation"; checked: root.prefs.animations; toggled => { root.prefs.animations = self.checked; root.apply(); } }
+                    }
+
+                    if root.page == 2: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "سلوك الشريط" : "Dock Behavior"; }
+                        Check { text: L.ar ? "إخفاء تلقائي" : "Auto-hide"; checked: root.prefs.auto-hide; toggled => { root.prefs.auto-hide = self.checked; root.apply(); } }
+                        Check { text: L.ar ? "الفتح بالنقر بدل التمرير" : "Open panels by click instead of hover"; checked: root.prefs.click-to-open; toggled => { root.prefs.click-to-open = self.checked; root.apply(); } }
+                        SliderRow { label: L.ar ? "تأخير التمرير" : "Hover delay"; minimum: 0; maximum: 1500; unit: "ms"; value: root.prefs.hover-delay; changed-value => { root.prefs.hover-delay = self.value; root.apply(); } }
+                        SliderRow { label: L.ar ? "تأخير الإغلاق" : "Hide delay"; minimum: 100; maximum: 3000; unit: "ms"; value: root.prefs.hide-delay; changed-value => { root.prefs.hide-delay = self.value; root.apply(); } }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Label { text: L.ar ? "الموضع" : "Position"; width: 170px; }
+                            ComboBox {
+                                model: L.ar ? ["يسار", "وسط", "يمين"] : ["Left", "Centre", "Right"];
+                                current-index: root.prefs.align;
+                                selected => { root.prefs.align = self.current-index; root.apply(); }
+                            }
+                        }
+                        SliderRow { label: L.ar ? "المسافة فوق شريط المهام" : "Gap above taskbar"; minimum: 0; maximum: 200; unit: "px"; value: root.prefs.bottom-gap; changed-value => { root.prefs.bottom-gap = self.value; root.apply(); } }
+                        SliderRow { label: L.ar ? "الشاشة" : "Monitor"; minimum: 0; maximum: 5; unit: ""; value: root.prefs.monitor; changed-value => { root.prefs.monitor = self.value; root.apply(); } }
+                    }
+
+                    if root.page == 3: VerticalLayout {
+                        spacing: 8px;
+                        Title { text: L.ar ? "التصنيفات" : "Categories"; }
+                        for cat in root.categories: Rectangle {
+                            height: 42px;
+                            border-radius: 7px;
+                            background: root.selected-category == cat.id ? Theme.hover : Theme.surface;
+                            TouchArea { clicked => { root.category-select(cat.id); } }
+                            HorizontalLayout {
+                                padding: 4px;
+                                spacing: 6px;
+                                Image { source: cat.icon; width: 22px; }
+                                Rectangle { width: 4px; background: cat.color; }
+                                Label { text: cat.name; horizontal-stretch: 1; overflow: elide; wrap: no-wrap; }
+                                Button { text: "▲"; clicked => { root.category-move(cat.id, -1); } }
+                                Button { text: "▼"; clicked => { root.category-move(cat.id, 1); } }
+                                Button { text: cat.visible ? (L.ar ? "إخفاء" : "Hide") : (L.ar ? "إظهار" : "Show"); clicked => { root.category-toggle(cat.id); } }
+                                if cat.custom: Button { text: L.ar ? "حذف" : "Delete"; clicked => { root.category-delete(cat.id); } }
+                            }
+                        }
+                        Note { text: L.ar ? "حذف التصنيف لا يحذف أي ملف أو برنامج." : "Deleting a category never deletes files or programs."; }
+                        Label { text: root.selected-category < 0 ? (L.ar ? "تصنيف جديد" : "New category") : (L.ar ? "تعديل التصنيف المحدد" : "Edit selected category"); }
+                        LineEdit { text <=> root.edit-name; placeholder-text: L.ar ? "اسم التصنيف" : "Category name"; }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 4px;
+                            for img[i] in root.icon-images: Rectangle {
+                                width: 28px;
+                                height: 28px;
+                                border-radius: 6px;
+                                background: root.edit-icon == root.icon-names[i] ? Theme.hover : transparent;
+                                Image { source: img; width: 20px; height: 20px; }
+                                TouchArea { clicked => { root.edit-icon = root.icon-names[i]; } }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 6px;
+                            for c in root.palette: Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: c;
+                                border-width: root.edit-color == c ? 3px : 0px;
+                                border-color: Theme.text;
+                                TouchArea { clicked => { root.edit-color = c; } }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button { text: L.ar ? "أيقونة من ملف…" : "Icon from file…"; clicked => { root.browse-icon(); } }
+                            Button { text: L.ar ? "حفظ" : "Save"; primary: true; clicked => { root.category-save(); } }
+                            Button { text: L.ar ? "جديد" : "New"; clicked => { root.category-new(); } }
+                        }
+                        if root.selected-category >= 0: VerticalLayout {
+                            spacing: 6px;
+                            Label { text: L.ar ? "إضافة إلى هذا التصنيف" : "Add to this category"; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Button { text: L.ar ? "برنامج" : "Application"; clicked => { root.add-item("app", ""); } }
+                                Button { text: L.ar ? "ملف" : "File"; clicked => { root.add-item("file", ""); } }
+                                Button { text: L.ar ? "مجلد" : "Folder"; clicked => { root.add-item("folder", ""); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                url := LineEdit { placeholder-text: "https://…"; }
+                                Button { text: L.ar ? "إضافة رابط" : "Add web link"; clicked => { root.add-item("url", url.text); url.text = ""; } }
+                            }
+                        }
+                    }
+
+                    if root.page == 4: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "اكتشاف البرامج" : "Application Discovery"; }
+                        Note { text: L.ar ? "يقرأ قائمة ابدأ (ويندوز) أو ملفات ‎.desktop (لينكس) ومكتبات Steam و Epic. لا يعدّل أي برنامج." : "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."; }
+                        Button { text: L.ar ? "إعادة الفحص الآن" : "Scan again now"; clicked => { root.rescan(); } }
+                        Button { text: L.ar ? "استعادة العناصر المُزالة" : "Restore removed entries"; clicked => { root.restore-removed(); } }
+                    }
+
+                    if root.page == 5: VerticalLayout {
+                        spacing: 8px;
+                        Title { text: L.ar ? "مكتبات الملفات" : "File Libraries"; }
+                        Note { text: L.ar ? "تُفهرس المجلدات المختارة فقط، عند الطلب. ملفاتك لا تُنقل ولا تُحذف." : "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            lib := ComboBox { model: L.ar ? ["المستندات", "الصور", "الفيديو", "الصوت"] : ["Documents", "Images", "Video", "Audio"]; current-index: 0; }
+                            Button { text: L.ar ? "تضمين مجلد…" : "Include folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], false); } }
+                            Button { text: L.ar ? "استثناء مجلد…" : "Exclude folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], true); } }
+                        }
+                        for f in root.folders: HorizontalLayout {
+                            spacing: 6px;
+                            Label { text: (f.excluded ? "− " : "+ ") + f.key + ": " + f.path; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; }
+                            Button { text: "✕"; clicked => { root.remove-folder(f.key, f.path); } }
+                        }
+                        Button { text: L.ar ? "تحديث المكتبات" : "Refresh libraries"; clicked => { root.rescan(); } }
+                    }
+
+                    if root.page == 6: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "بدء التشغيل" : "Startup"; }
+                        Check { text: L.ar ? "تشغيل VYRON مع النظام" : "Start VYRON when I sign in"; checked: root.prefs.autostart; toggled => { root.prefs.autostart = self.checked; root.apply(); } }
+                    }
+
+                    if root.page == 7: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: L.ar ? "النسخ والاستعادة" : "Backup and Restore"; }
+                        Button { text: L.ar ? "تصدير الإعدادات…" : "Export settings…"; clicked => { root.export-settings(); } }
+                        Button { text: L.ar ? "استيراد الإعدادات…" : "Import settings…"; clicked => { root.import-settings(); } }
+                        Button { text: L.ar ? "نسخة احتياطية لقاعدة البيانات…" : "Back up database…"; clicked => { root.backup(); } }
+                        Note { text: (L.ar ? "البيانات في: " : "Data is stored in: ") + root.data-path; }
+                    }
+
+                    if root.page == 8: VerticalLayout {
+                        spacing: 10px;
+                        Image { source: @image-url("../assets/branding/vyron.png"); width: 72px; height: 72px; }
+                        Title { text: "VYRON " + root.version; horizontal-alignment: center; }
+                        Label { text: "Velocity · Your · Resource · Organization · Nexus"; horizontal-alignment: center; }
+                        Note { text: L.ar ? "السرعة · ملكك · الموارد · التنظيم · نقطة الاتصال" : "Your apps and files, one hover away."; horizontal-alignment: center; }
+                        Note { text: "GPL-3.0 · Built with Rust and Slint. No telemetry. No network access."; horizontal-alignment: center; }
+                    }
+                }
+            }
+            Text { text: root.status; color: Theme.muted; font-size: 11px; height: 15px; overflow: elide; }
+        }
+    }
+}
