@@ -152,7 +152,7 @@ pub fn run(dir: &Path) -> Result<(), String> {
         dock: DockWindow::new().map_err(e)?,
         panel: PanelWindow::new().map_err(e)?,
         settings_window: RefCell::new(None),
-        state: RefCell::new(State { settings, scale: 1.0, ..State::default() }),
+        state: RefCell::new(State { collapsed: settings.auto_hide, settings, scale: 1.0, ..State::default() }),
         db,
         dir: dir.to_owned(),
         loader,
@@ -165,6 +165,8 @@ pub fn run(dir: &Path) -> Result<(), String> {
     app.connect();
     app.refresh_dock();
     app.dock.show().map_err(e)?;
+    #[cfg(unix)]
+    quit_on_signals();
     if app.state.borrow().settings.desktop_hidden {
         app.set_desktop_hidden(true);
     }
@@ -185,6 +187,16 @@ pub fn run(dir: &Path) -> Result<(), String> {
 
 impl App {
     fn connect(self: &Rc<Self>) {
+        // Closing the dock (Alt+F4) must quit properly, or the process would live
+        // on unseen with the desktop still hidden.
+        self.dock.window().on_close_requested(|| {
+            let _ = slint::quit_event_loop();
+            slint::CloseRequestResponse::KeepWindowShown
+        });
+        self.panel.window().on_close_requested(|| {
+            with_app(|a| a.close_panel());
+            slint::CloseRequestResponse::KeepWindowShown
+        });
         self.dock.on_entry_hovered(|id| with_app(|a| a.hover(id as i64)));
         self.dock.on_entry_left(|_| with_app(|a| a.hover_timer.stop()));
         self.dock.on_entry_clicked(|id| {
@@ -203,6 +215,14 @@ impl App {
             with_app(|a| {
                 a.close_panel();
                 a.update_settings(|s| s.locked = !s.locked);
+            })
+        });
+        self.dock.on_autohide_clicked(|| {
+            with_app(|a| {
+                a.close_panel();
+                a.update_settings(|s| s.auto_hide = !s.auto_hide);
+                // Stays open while the pointer is on it, then hides.
+                a.set_collapsed(false);
             })
         });
         self.dock.on_desktop_clicked(|| {
@@ -287,8 +307,8 @@ impl App {
         st.work = platform::work_area(st.monitor);
         let s = st.settings.clone();
         let (scale, work) = (st.scale, st.work);
-        // Categories, plus desktop, lock and settings buttons, plus the move handle.
-        let count = entries + 3 + i32::from(!s.locked);
+        // Categories, plus desktop, auto-hide, lock and settings buttons, plus the move handle.
+        let count = entries + 4 + i32::from(!s.locked);
         let available = (if s.vertical { work.h } else { work.w }) as f32 / scale - 16.0;
         let cell = ((s.icon_size + 16 + s.spacing) as f32).min((available - 10.0) / count as f32).max(20.0);
         let length = count as f32 * cell + 10.0;
@@ -340,6 +360,7 @@ impl App {
         self.dock.set_vertical(s.vertical);
         self.dock.set_locked(s.locked);
         self.dock.set_desktop_hidden(s.desktop_hidden);
+        self.dock.set_auto_hide(s.auto_hide);
         self.dock.set_win_width(width);
         self.dock.set_win_height(height);
         self.dock.set_collapsed(collapsed);
@@ -438,7 +459,9 @@ impl App {
             match platform::hide_desktop_icons() {
                 Ok(token) => {
                     // Keep the first token: it describes the state before VYRON.
-                    if stored.is_none() {
+                    // ...unless it belongs to another desktop environment.
+                    let method = |t: &str| t.split(':').next().unwrap_or_default().to_owned();
+                    if stored.as_deref().is_none_or(|old| method(old) != method(&token)) {
                         let _ = self.db.set_value(RESTORE_KEY, &token);
                     }
                     None
@@ -468,10 +491,13 @@ impl App {
     fn scan_desktop(&self) {
         let Ok(Some(id)) = self.db.category_by_key("desktop") else { return };
         #[allow(unused_mut)]
-        let mut found = files::desktop_entries(&platform::desktop_folders());
+        let folders = platform::desktop_folders();
+        let complete = !folders.is_empty() && files::all_readable(&folders);
+        #[allow(unused_mut)] // extended on Windows only
+        let mut found = files::desktop_entries(&folders);
         #[cfg(windows)]
         found.extend(launch::SHELL_PLACES.iter().map(|(n, u)| Found::new(*n, *u, ItemKind::Url)));
-        if let Err(e) = self.db.sync_found(id, "scan", &found) {
+        if let Err(e) = self.db.sync_found(id, "scan", &found, complete) {
             eprintln!("VYRON: {e}");
         }
     }
@@ -576,6 +602,11 @@ impl App {
             let st = self.state.borrow();
             (st.monitor, st.work, st.hidden_for_fullscreen)
         };
+        // `--restore-desktop` may have been run while we are running.
+        if self.state.borrow().settings.desktop_hidden && self.db.settings().is_ok_and(|s| !s.desktop_hidden) {
+            self.state.borrow_mut().settings.desktop_hidden = false;
+            self.layout_dock();
+        }
         #[cfg(windows)]
         if self.state.borrow().settings.desktop_hidden {
             let _ = platform::hide_desktop_icons(); // Explorer may have restarted
@@ -848,6 +879,7 @@ impl App {
         let (roots, excluded) = self.library_roots(key);
         let key = key.to_owned();
         std::thread::spawn(move || {
+            let complete = files::all_readable(&roots);
             let mut found = files::scan(&roots, &excluded, files::extensions(&key));
             if key == "audio" {
                 for f in found.iter_mut().take(600) {
@@ -857,18 +889,18 @@ impl App {
                     }
                 }
             }
-            let _ = slint::invoke_from_event_loop(move || with_app(|a| a.library_ready(&key, found)));
+            let _ = slint::invoke_from_event_loop(move || with_app(|a| a.library_ready(&key, found, complete)));
         });
     }
 
-    fn library_ready(&self, key: &str, found: Vec<Found>) {
+    fn library_ready(&self, key: &str, found: Vec<Found>, complete: bool) {
         {
             let mut st = self.state.borrow_mut();
             st.scanning.remove(key);
             st.scanned.insert(key.to_owned());
         }
         if let Ok(Some(id)) = self.db.category_by_key(key) {
-            if let Err(e) = self.db.sync_found(id, "scan", &found) {
+            if let Err(e) = self.db.sync_found(id, "scan", &found, complete) {
                 eprintln!("VYRON: {e}");
             }
             if self.state.borrow().active == Some(id) {
@@ -893,7 +925,7 @@ impl App {
         self.state.borrow_mut().scanning.remove("apps");
         for (key, list) in [("apps", &d.apps), ("games", &d.games), ("ai", &d.ai), ("tools", &tools)] {
             if let Ok(Some(id)) = self.db.category_by_key(key) {
-                if let Err(e) = self.db.sync_found(id, "auto", list) {
+                if let Err(e) = self.db.sync_found(id, "auto", list, true) {
                     eprintln!("VYRON: {e}");
                 }
             }
@@ -1199,6 +1231,22 @@ fn read_export(path: &Path) -> Result<crate::database::Export, String> {
     let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
     let export = serde_json::from_str(&text).map_err(|e| format!("Not a valid export file: {e}"))?;
     crate::security::sanitize_export(export)
+}
+
+/// Logout and shutdown send signals; leave through the normal path so the
+/// desktop icons are restored.
+#[cfg(unix)]
+fn quit_on_signals() {
+    use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
+    if let Ok(mut signals) = signal_hook::iterator::Signals::new([SIGTERM, SIGINT, SIGHUP]) {
+        std::thread::spawn(move || {
+            if signals.forever().next().is_some() {
+                let _ = slint::invoke_from_event_loop(|| {
+                    let _ = slint::quit_event_loop();
+                });
+            }
+        });
+    }
 }
 
 fn restore_icons(db: &Database) -> Option<String> {

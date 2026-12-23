@@ -68,12 +68,14 @@ export component DockWindow inherits Window {
     in property <bool> vertical;
     in property <bool> locked: true;
     in property <bool> desktop-hidden;
+    in property <bool> auto-hide;
     callback entry-hovered(int);
     callback entry-left(int);
     callback entry-clicked(int);
     callback settings-clicked();
     callback lock-clicked();
     callback desktop-clicked();
+    callback autohide-clicked();
     callback drag-start();
     callback drag-move();
     callback drag-end();
@@ -164,8 +166,22 @@ export component DockWindow inherits Window {
             animate-on: root.animate-on;
             clicked => { root.desktop-clicked(); }
         }
+        // Always visible (pin) or hidden until the pointer touches it.
         DockButton {
             property <int> i: root.entries.length + root.lead + 1;
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
+            y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: root.auto-hide ? @image-url("../assets/icons/autohide.svg") : @image-url("../assets/icons/pin.svg");
+            tint: root.auto-hide ? Theme.accent : transparent;
+            icon-size: root.icon-size * 0.8;
+            animate-on: root.animate-on;
+            clicked => { root.autohide-clicked(); }
+        }
+        DockButton {
+            property <int> i: root.entries.length + root.lead + 2;
             x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
             y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
             width: root.vertical ? root.thickness - 10px : root.cell;
@@ -179,7 +195,7 @@ export component DockWindow inherits Window {
             clicked => { root.lock-clicked(); }
         }
         DockButton {
-            property <int> i: root.entries.length + root.lead + 2;
+            property <int> i: root.entries.length + root.lead + 3;
             x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
             y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
             width: root.vertical ? root.thickness - 10px : root.cell;

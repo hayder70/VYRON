@@ -20,6 +20,10 @@ const DEFAULT_CATEGORIES: &[(&str, &str, &str, &str)] = &[
 /// Added in schema 2: what lies on the desktop, so it stays reachable when hidden.
 const DESKTOP_CATEGORY: (&str, &str, &str, &str) = ("desktop", "Desktop", "desktop", "#56b6c2");
 
+/// Moved entries whose copy no longer exists anywhere.
+const UNHIDE_ORPHANS: &str = "UPDATE items SET hidden=0 WHERE hidden=2 AND NOT EXISTS(
+    SELECT 1 FROM items x WHERE x.target=items.target AND x.hidden=0)";
+
 /// Portable form of the user's configuration.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Export {
@@ -92,7 +96,9 @@ impl Database {
             )?;
             // The Documents library was dropped. Files on disk are not affected.
             tx.execute_batch(
-                "DELETE FROM categories WHERE key='documents';
+                "UPDATE categories SET key='custom' WHERE key='documents' AND EXISTS(
+                    SELECT 1 FROM items WHERE category_id=categories.id AND (source='manual' OR favorite=1));
+                 DELETE FROM categories WHERE key='documents';
                  DELETE FROM folders WHERE category_key='documents';
                  ALTER TABLE items ADD COLUMN position INTEGER NOT NULL DEFAULT 1000000;",
             )?;
@@ -179,7 +185,12 @@ impl Database {
 
     /// Removes a category and its entries. Files on disk are never touched.
     pub fn delete_category(&self, id: i64) -> Result<bool> {
-        Ok(self.conn.execute("DELETE FROM categories WHERE id=?1", [id])? > 0)
+        let tx = self.conn.unchecked_transaction()?;
+        let deleted = tx.execute("DELETE FROM categories WHERE id=?1", [id])? > 0;
+        // Entries that had been moved here go back to where they came from.
+        tx.execute(UNHIDE_ORPHANS, [])?;
+        tx.commit()?;
+        Ok(deleted)
     }
 
     pub fn move_category(&self, id: i64, delta: i64) -> Result<()> {
@@ -241,7 +252,9 @@ impl Database {
     }
 
     /// Replaces the discovered entries of a category, keeping favourites, usage and removals.
-    pub fn sync_found(&self, category_id: i64, source: &str, found: &[Found]) -> Result<()> {
+    /// `prune` is false when a folder could not be read, so that an unplugged
+    /// drive does not erase favourites and ordering.
+    pub fn sync_found(&self, category_id: i64, source: &str, found: &[Found], prune: bool) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute_batch("CREATE TEMP TABLE IF NOT EXISTS seen(target TEXT PRIMARY KEY); DELETE FROM seen;")?;
         {
@@ -250,7 +263,7 @@ impl Database {
                 "INSERT INTO items(category_id,name,target,kind,source,icon,detail,mtime)
                  VALUES(?1,?2,?3,?4,?5,?6,?7,?8)
                  ON CONFLICT(category_id,target) DO UPDATE SET
-                   name=?2, icon=?6, detail=?7, mtime=?8 WHERE items.source=?5",
+                   name=?2, kind=?4, icon=?6, detail=?7, mtime=?8 WHERE items.source=?5",
             )?;
             for f in found {
                 mark.execute([&f.target])?;
@@ -259,11 +272,13 @@ impl Database {
                 ])?;
             }
         }
-        tx.execute(
-            "DELETE FROM items WHERE category_id=?1 AND source=?2 AND hidden=0
-             AND target NOT IN (SELECT target FROM seen)",
-            params![category_id, source],
-        )?;
+        if prune {
+            tx.execute(
+                "DELETE FROM items WHERE category_id=?1 AND source=?2 AND hidden=0
+                 AND target NOT IN (SELECT target FROM seen)",
+                params![category_id, source],
+            )?;
+        }
         tx.commit()
     }
 
@@ -275,7 +290,8 @@ impl Database {
     }
 
     pub fn restore_removed(&self) -> Result<usize> {
-        self.conn.execute("UPDATE items SET hidden=0 WHERE hidden=1", [])
+        let removed = self.conn.execute("UPDATE items SET hidden=0 WHERE hidden=1", [])?;
+        Ok(removed + self.conn.execute(UNHIDE_ORPHANS, [])?)
     }
 
     pub fn toggle_favorite(&self, id: i64) -> Result<()> {
@@ -497,10 +513,10 @@ mod tests {
         let apps = db.category_by_key("apps").unwrap().unwrap();
         let ai = db.category_by_key("ai").unwrap().unwrap();
         let scan = [found("a"), found("b"), found("c")];
-        db.sync_found(apps, "auto", &scan).unwrap();
+        db.sync_found(apps, "auto", &scan, true).unwrap();
         let a = db.items(apps, "name").unwrap()[0].id;
         db.move_item(a, ai).unwrap();
-        db.sync_found(apps, "auto", &scan).unwrap();
+        db.sync_found(apps, "auto", &scan, true).unwrap();
         db.restore_removed().unwrap();
         let names = |c, s| db.items(c, s).unwrap().into_iter().map(|i| i.name).collect::<Vec<_>>();
         assert_eq!(names(ai, "name"), ["a"]);
@@ -508,17 +524,25 @@ mod tests {
         let c = db.items(apps, "name").unwrap()[1].id;
         db.shift_item(apps, "name", c, -1).unwrap();
         assert_eq!(names(apps, "custom"), ["c", "b"]);
+        // An unreadable source must not erase anything.
+        db.sync_found(apps, "auto", &[], false).unwrap();
+        assert_eq!(names(apps, "custom"), ["c", "b"]);
+        // Deleting the category an entry was moved to brings the entry back.
+        let work = db.add_category("Work", "work", "#fff").unwrap();
+        db.move_item(c, work).unwrap();
+        db.delete_category(work).unwrap();
+        assert_eq!(names(apps, "name"), ["b", "c"]);
     }
 
     #[test]
     fn rescan_keeps_favourites_and_removals() {
         let db = Database::open(&temp("sync")).unwrap();
         let c = db.category_by_key("apps").unwrap().unwrap();
-        db.sync_found(c, "auto", &[found("a"), found("b"), found("c")]).unwrap();
+        db.sync_found(c, "auto", &[found("a"), found("b"), found("c")], true).unwrap();
         let v = db.items(c, "name").unwrap();
         db.toggle_favorite(v[1].id).unwrap();
         db.remove_item(v[0].id).unwrap();
-        db.sync_found(c, "auto", &[found("a"), found("b")]).unwrap();
+        db.sync_found(c, "auto", &[found("a"), found("b")], true).unwrap();
         let v = db.items(c, "name").unwrap();
         assert_eq!(v.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["b"]);
         assert!(v[0].favorite);

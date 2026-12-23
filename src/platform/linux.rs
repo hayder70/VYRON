@@ -170,8 +170,14 @@ pub fn hide_desktop_icons() -> Result<String, String> {
         if ids.is_empty() {
             return Err("No desktop icons are shown on this GNOME desktop.".into());
         }
-        for id in &ids {
-            output("gnome-extensions", &["disable", id]).ok_or_else(failed)?;
+        for (done, id) in ids.iter().enumerate() {
+            if output("gnome-extensions", &["disable", id]).is_none() {
+                // All or nothing: there is no restore record for a partial change.
+                for undo in &ids[..done] {
+                    let _ = output("gnome-extensions", &["enable", undo]);
+                }
+                return Err(failed());
+            }
         }
         Ok(format!("gnome:{}", ids.join(",")))
     } else {

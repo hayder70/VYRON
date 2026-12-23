@@ -2,6 +2,19 @@
 
 VYRON makes no network connections of its own, runs without elevation and never builds shell command lines to launch entries.
 
+## Review of version 0.2.0
+Fixed:
+- Closing the dock window could leave the desktop hidden with the process still running
+- Logout or shutdown on Linux skipped restoring the desktop icons
+- `--restore-desktop` did nothing while VYRON was running
+- A stale restore record or a partial GNOME change could leave icons hidden
+- An unplugged drive during a scan erased favourites and ordering
+- Moved entries could vanish after their new category was deleted
+- A replaced desktop launcher could keep its "program" status
+- Upgrading removed hand-added Documents entries (they now stay in a custom category)
+
+If VYRON is force-killed on Linux while the desktop is hidden, run `vyron --restore-desktop`.
+
 ## Review of version 0.1.0
 Fixed:
 - SQLite vulnerability RUSTSEC-2026-0459 (upgraded `rusqlite`)

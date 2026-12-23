@@ -11,7 +11,8 @@ panel closes when the pointer leaves; context menu; settings window; Arabic inte
 
 Version 0.2.0 on Linux also verified: locked dock ignores dragging; unlocked dock drags and remembers its place;
 vertical layout; moving an app between categories; hide/restore desktop (XFCE, with a stand-in `xfconf-query`;
-GNOME, Cinnamon and MATE not tried).
+GNOME, Cinnamon and MATE not tried). Auto-hide button, strip hover and persistence; SIGTERM restores the desktop;
+`--restore-desktop` works while VYRON runs. Closing the dock window with Alt+F4 was not exercised.
 
 ## Windows build
 Cross-compiled (x86_64-pc-windows-gnu) and run under **Wine**, not real Windows: dock, AI and Tools panels

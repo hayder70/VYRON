@@ -70,6 +70,11 @@ pub fn scan(roots: &[PathBuf], excluded: &[PathBuf], exts: &[&str]) -> Vec<Found
     out
 }
 
+/// False if a root is missing or unreadable (unplugged drive, offline share).
+pub fn all_readable(roots: &[PathBuf]) -> bool {
+    roots.iter().all(|r| std::fs::read_dir(r).is_ok())
+}
+
 /// Everything directly on the desktop: shortcuts, folders and files.
 pub fn desktop_entries(roots: &[PathBuf]) -> Vec<Found> {
     let mut out = Vec::new();

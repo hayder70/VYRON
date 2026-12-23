@@ -57,9 +57,6 @@ fn main() {
     if let Err(e) = create_private_dir(&dir) {
         fail(&format!("Cannot create the data folder {}: {e}", dir.display()));
     }
-    let Some(_lock) = single_instance(&dir) else {
-        return; // already running
-    };
     // Recovery switch in case VYRON was killed while the desktop was hidden.
     if std::env::args().any(|a| a == "--restore-desktop") {
         if let Err(e) = app::restore_desktop(&dir) {
@@ -67,6 +64,9 @@ fn main() {
         }
         return;
     }
+    let Some(_lock) = single_instance(&dir) else {
+        return; // already running
+    };
     if let Err(e) = app::run(&dir) {
         fail(&e);
     }

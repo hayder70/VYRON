@@ -14,6 +14,7 @@ Hover a category to see its apps or files; click to open.
 
 - Categories: AI, Windows/Apps, Images, Video, Audio, Games, Tools, Desktop, plus your own; rename, hide, delete or restore any
 - Right-click an entry to move it to another category or change its order
+- Always visible, or auto-hide: a thin line stays and the dock appears when the pointer touches it
 - Horizontal or vertical dock; unlock the padlock to drag it anywhere, lock it to keep it there
 - One button hides the desktop icons (they stay reachable in **Desktop**) and brings them back.
   Windows; on Linux GNOME (desktop-icons extension), XFCE, Cinnamon and MATE. No file is moved or deleted.
