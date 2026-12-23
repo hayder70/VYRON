@@ -60,6 +60,13 @@ fn main() {
     let Some(_lock) = single_instance(&dir) else {
         return; // already running
     };
+    // Recovery switch in case VYRON was killed while the desktop was hidden.
+    if std::env::args().any(|a| a == "--restore-desktop") {
+        if let Err(e) = app::restore_desktop(&dir) {
+            fail(&e);
+        }
+        return;
+    }
     if let Err(e) = app::run(&dir) {
         fail(&e);
     }

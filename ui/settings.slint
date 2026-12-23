@@ -15,6 +15,9 @@ export struct Prefs {
     opacity: int,
     arabic: bool,
     autostart: bool,
+    vertical: bool,
+    locked: bool,
+    desktop-hidden: bool,
 }
 
 export struct CatRow {
@@ -24,7 +27,6 @@ export struct CatRow {
     icon: image,
     icon-key: string,
     visible: bool,
-    custom: bool,
 }
 
 export struct FolderRow {
@@ -100,8 +102,10 @@ export component SettingsWindow inherits Window {
     callback import-settings();
     callback backup();
     callback quit-app();
+    callback reset-position();
+    callback restore-categories();
 
-    property <[string]> file-keys: ["documents", "images", "video", "audio"];
+    property <[string]> file-keys: ["images", "video", "audio"];
 
     HorizontalLayout {
         // ---- sidebar ----
@@ -150,6 +154,12 @@ export component SettingsWindow inherits Window {
                             toggled => { root.prefs.arabic = self.checked; root.apply(); }
                         }
                         Note { text: L.ar ? "VYRON مجاني ومفتوح المصدر، ويعمل دون إنترنت ودون حساب أو مفتاح تفعيل." : "VYRON is free and open source. It works offline, with no account and no activation key."; }
+                        Check {
+                            text: L.ar ? "إخفاء أيقونات سطح المكتب (تظهر داخل VYRON)" : "Hide desktop icons (they appear inside VYRON)";
+                            checked: root.prefs.desktop-hidden;
+                            toggled => { root.prefs.desktop-hidden = self.checked; root.apply(); }
+                        }
+                        Note { text: L.ar ? "لا تُنقل أي ملفات ولا تُحذف. تعود الأيقونات عند إلغاء التفعيل أو إغلاق VYRON." : "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."; }
                         Button { text: L.ar ? "إغلاق VYRON" : "Quit VYRON"; clicked => { root.quit-app(); } }
                     }
 
@@ -165,6 +175,18 @@ export component SettingsWindow inherits Window {
                     if root.page == 2: VerticalLayout {
                         spacing: 10px;
                         Title { text: L.ar ? "سلوك الشريط" : "Dock Behavior"; }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Label { text: L.ar ? "شكل الشريط" : "Orientation"; width: 170px; }
+                            ComboBox {
+                                model: L.ar ? ["أفقي", "عمودي"] : ["Horizontal", "Vertical"];
+                                current-index: root.prefs.vertical ? 1 : 0;
+                                selected => { root.prefs.vertical = self.current-index == 1; root.apply(); }
+                            }
+                        }
+                        Check { text: L.ar ? "تثبيت الشريط (لا يتحرك بالخطأ)" : "Lock the dock (prevents accidental moves)"; checked: root.prefs.locked; toggled => { root.prefs.locked = self.checked; root.apply(); } }
+                        Note { text: L.ar ? "لنقله: ألغِ التثبيت من زر القفل، ثم اسحب المقبض إلى أي مكان." : "To move it: unlock with the padlock button, then drag the handle anywhere."; }
+                        Button { text: L.ar ? "إرجاع إلى الموضع الافتراضي" : "Reset to default position"; clicked => { root.reset-position(); } }
                         Check { text: L.ar ? "إخفاء تلقائي" : "Auto-hide"; checked: root.prefs.auto-hide; toggled => { root.prefs.auto-hide = self.checked; root.apply(); } }
                         Check { text: L.ar ? "الفتح بالنقر بدل التمرير" : "Open panels by click instead of hover"; checked: root.prefs.click-to-open; toggled => { root.prefs.click-to-open = self.checked; root.apply(); } }
                         SliderRow { label: L.ar ? "تأخير التمرير" : "Hover delay"; minimum: 0; maximum: 1500; unit: "ms"; value: root.prefs.hover-delay; changed-value => { root.prefs.hover-delay = self.value; root.apply(); } }
@@ -199,10 +221,12 @@ export component SettingsWindow inherits Window {
                                 Button { text: "▲"; clicked => { root.category-move(cat.id, -1); } }
                                 Button { text: "▼"; clicked => { root.category-move(cat.id, 1); } }
                                 Button { text: cat.visible ? (L.ar ? "إخفاء" : "Hide") : (L.ar ? "إظهار" : "Show"); clicked => { root.category-toggle(cat.id); } }
-                                if cat.custom: Button { text: L.ar ? "حذف" : "Delete"; clicked => { root.category-delete(cat.id); } }
+                                Button { text: L.ar ? "حذف" : "Delete"; clicked => { root.category-delete(cat.id); } }
                             }
                         }
                         Note { text: L.ar ? "حذف التصنيف لا يحذف أي ملف أو برنامج." : "Deleting a category never deletes files or programs."; }
+                        Button { text: L.ar ? "استرجاع التصنيفات المحذوفة" : "Restore deleted categories"; clicked => { root.restore-categories(); } }
+                        Note { text: L.ar ? "لترتيب البرامج: انقر بالزر الأيمن على أي برنامج ثم «نقل إلى» أو «تقديم/تأخير»." : "To arrange apps: right-click one, then Move to, Earlier or Later."; }
                         Label { text: root.selected-category < 0 ? (L.ar ? "تصنيف جديد" : "New category") : (L.ar ? "تعديل التصنيف المحدد" : "Edit selected category"); }
                         LineEdit { text <=> root.edit-name; placeholder-text: L.ar ? "اسم التصنيف" : "Category name"; }
                         HorizontalLayout {
@@ -270,7 +294,7 @@ export component SettingsWindow inherits Window {
                         HorizontalLayout {
                             spacing: 6px;
                             alignment: start;
-                            lib := ComboBox { model: L.ar ? ["المستندات", "الصور", "الفيديو", "الصوت"] : ["Documents", "Images", "Video", "Audio"]; current-index: 0; }
+                            lib := ComboBox { model: L.ar ? ["الصور", "الفيديو", "الصوت"] : ["Images", "Video", "Audio"]; current-index: 0; }
                             Button { text: L.ar ? "تضمين مجلد…" : "Include folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], false); } }
                             Button { text: L.ar ? "استثناء مجلد…" : "Exclude folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], true); } }
                         }

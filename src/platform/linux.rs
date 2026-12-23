@@ -135,6 +135,86 @@ pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8) {
     });
 }
 
+fn output(program: &str, args: &[&str]) -> Option<String> {
+    let out = Command::new(program).args(args).stderr(Stdio::null()).output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
+}
+
+const XFCE_STYLE: [&str; 4] = ["-c", "xfce4-desktop", "-p", "/desktop-icons/style"];
+
+/// Turns off the desktop environment's icons and returns what is needed to
+/// restore them, as `method:previous value`.
+pub fn hide_desktop_icons() -> Result<String, String> {
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().to_ascii_lowercase();
+    let unsupported = || "Hiding desktop icons is not supported on this desktop environment.".to_owned();
+    let failed = || "The desktop settings could not be changed.".to_owned();
+    let gsettings = |schema: &str, key: &str, off: &str| -> Result<String, String> {
+        let old = output("gsettings", &["get", schema, key]).ok_or_else(failed)?;
+        output("gsettings", &["set", schema, key, off]).ok_or_else(failed)?;
+        Ok(old)
+    };
+    if desktop.contains("xfce") {
+        let old = output("xfconf-query", &XFCE_STYLE).unwrap_or_else(|| "2".into());
+        let mut args = XFCE_STYLE.to_vec();
+        args.extend(["--create", "-t", "int", "-s", "0"]);
+        output("xfconf-query", &args).ok_or_else(failed)?;
+        Ok(format!("xfce:{old}"))
+    } else if desktop.contains("cinnamon") {
+        gsettings("org.nemo.desktop", "desktop-layout", "'false::false'").map(|o| format!("cinnamon:{o}"))
+    } else if desktop.contains("mate") {
+        gsettings("org.mate.background", "show-desktop-icons", "false").map(|o| format!("mate:{o}"))
+    } else if desktop.contains("gnome") {
+        // Ubuntu and others draw icons with a "desktop icons" shell extension.
+        let list = output("gnome-extensions", &["list", "--enabled"]).ok_or_else(unsupported)?;
+        let ids: Vec<&str> = list.lines().filter(|l| is_icon_extension(l)).collect();
+        if ids.is_empty() {
+            return Err("No desktop icons are shown on this GNOME desktop.".into());
+        }
+        for id in &ids {
+            output("gnome-extensions", &["disable", id]).ok_or_else(failed)?;
+        }
+        Ok(format!("gnome:{}", ids.join(",")))
+    } else {
+        Err(unsupported())
+    }
+}
+
+fn is_icon_extension(id: &str) -> bool {
+    id.starts_with("ding@") || id.starts_with("gtk4-ding@") || id.starts_with("desktop-icons@")
+}
+
+pub fn show_desktop_icons(token: &str) -> Result<(), String> {
+    let (method, old) = token.split_once(':').ok_or("Nothing to restore.")?;
+    let done = match method {
+        "xfce" if old.parse::<i32>().is_ok() => {
+            let mut args = XFCE_STYLE.to_vec();
+            args.extend(["-s", old]);
+            output("xfconf-query", &args)
+        }
+        "cinnamon" => output("gsettings", &["set", "org.nemo.desktop", "desktop-layout", old]),
+        "mate" => output("gsettings", &["set", "org.mate.background", "show-desktop-icons", old]),
+        "gnome" => old
+            .split(',')
+            .filter(|id| is_icon_extension(id))
+            .try_for_each(|id| output("gnome-extensions", &["enable", id]).map(drop))
+            .map(|()| String::new()),
+        _ => None,
+    };
+    done.map(drop).ok_or_else(|| "The desktop icons could not be restored.".into())
+}
+
+pub fn desktop_folders() -> Vec<PathBuf> {
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else { return Vec::new() };
+    let configured = std::fs::read_to_string(config_home().join("user-dirs.dirs")).ok().and_then(|t| {
+        t.lines().find_map(|l| {
+            let v = l.trim().strip_prefix("XDG_DESKTOP_DIR=")?.trim_matches('"');
+            Some(PathBuf::from(v.replace("$HOME", &home.to_string_lossy())))
+        })
+    });
+    let dir = configured.unwrap_or_else(|| home.join("Desktop"));
+    if dir != home && dir.is_dir() { vec![dir] } else { Vec::new() }
+}
+
 fn config_home() -> PathBuf {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -174,7 +254,6 @@ pub fn data_dir() -> PathBuf {
 /// Localised folder names come from `user-dirs.dirs`.
 pub fn user_folder(category: &str) -> Option<PathBuf> {
     let (key, fallback) = match category {
-        "documents" => ("XDG_DOCUMENTS_DIR", "Documents"),
         "images" => ("XDG_PICTURES_DIR", "Pictures"),
         "video" => ("XDG_VIDEOS_DIR", "Videos"),
         "audio" => ("XDG_MUSIC_DIR", "Music"),

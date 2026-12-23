@@ -14,6 +14,7 @@ component DockButton inherits Rectangle {
     in property <bool> active;
     in property <bool> animate-on;
     in property <bool> dim;
+    in property <bool> vertical;
     callback entered();
     callback left();
     callback clicked <=> touch.clicked;
@@ -27,18 +28,19 @@ component DockButton inherits Rectangle {
         width: s;
         height: s;
         x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2 - 2px;
+        y: (parent.height - self.height) / 2 - (root.vertical ? 0px : 2px);
         opacity: root.dim ? 0.6 : 1;
         animate width, height { duration: root.animate-on ? 110ms : 0ms; easing: ease-out; }
     }
+    // Colour mark: under the icon when horizontal, beside it when vertical.
     Rectangle {
-        width: root.active ? 16px : 6px;
-        height: 3px;
+        property <length> long: root.active ? 16px : 6px;
+        width: root.vertical ? 3px : long;
+        height: root.vertical ? long : 3px;
         border-radius: 1.5px;
-        x: (parent.width - self.width) / 2;
-        y: parent.height - 5px;
+        x: root.vertical ? 2px : (parent.width - self.width) / 2;
+        y: root.vertical ? (parent.height - self.height) / 2 : parent.height - 5px;
         background: root.tint;
-        animate width { duration: root.animate-on ? 110ms : 0ms; }
     }
     touch := TouchArea {
         changed has-hover => {
@@ -58,15 +60,29 @@ export component DockWindow inherits Window {
     in property <int> active: -1;
     in property <length> icon-size: 28px;
     in property <length> cell: 48px;
+    in property <length> thickness: 58px;
     in property <length> win-width: 400px;
     in property <length> win-height: 58px;
     in property <bool> collapsed;
     in property <bool> animate-on: true;
+    in property <bool> vertical;
+    in property <bool> locked: true;
+    in property <bool> desktop-hidden;
     callback entry-hovered(int);
     callback entry-left(int);
     callback entry-clicked(int);
     callback settings-clicked();
+    callback lock-clicked();
+    callback desktop-clicked();
+    callback drag-start();
+    callback drag-move();
+    callback drag-end();
     callback reveal();
+
+    // While unlocked a move handle takes the first slot.
+    property <int> lead: root.locked ? 0 : 1;
+    property <length> pad: 5px;
+    function slot(i: int) -> length { return root.pad + i * root.cell; }
 
     width: root.win-width;
     height: root.win-height;
@@ -80,31 +96,101 @@ export component DockWindow inherits Window {
     }
     if !root.collapsed: Rectangle {
         border-width: 1px;
-        border-color: Theme.line;
+        border-color: root.locked ? Theme.line : Theme.accent;
         border-radius: 16px;
-        HorizontalLayout {
-            padding: 5px;
-            alignment: center;
-            for entry[i] in root.entries: DockButton {
-                width: root.cell;
-                icon: entry.icon;
-                tint: entry.color;
-                icon-size: root.icon-size;
-                active: root.active == entry.id;
-                animate-on: root.animate-on;
-                entered => { root.entry-hovered(entry.id); }
-                left => { root.entry-left(entry.id); }
-                clicked => { root.entry-clicked(entry.id); }
+
+        // Dragging on empty dock space also moves it while unlocked.
+        TouchArea {
+            mouse-cursor: root.locked ? default : move;
+            pointer-event(ev) => {
+                if root.locked || ev.button != PointerEventButton.left { return; }
+                if ev.kind == PointerEventKind.down { root.drag-start(); }
+                if ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel { root.drag-end(); }
             }
-            DockButton {
-                width: root.cell;
-                icon: @image-url("../assets/icons/settings.svg");
-                tint: transparent;
-                icon-size: root.icon-size * 0.8;
-                dim: true;
-                animate-on: root.animate-on;
-                clicked => { root.settings-clicked(); }
+            moved => { if !root.locked { root.drag-move(); } }
+        }
+
+        if !root.locked: Rectangle {
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(0);
+            y: root.vertical ? root.slot(0) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            border-radius: 12px;
+            background: Theme.surface;
+            Image {
+                source: @image-url("../assets/icons/grip.svg");
+                width: root.icon-size * 0.8;
+                height: self.width;
             }
+            TouchArea {
+                mouse-cursor: move;
+                pointer-event(ev) => {
+                    if ev.button != PointerEventButton.left { return; }
+                    if ev.kind == PointerEventKind.down { root.drag-start(); }
+                    if ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel { root.drag-end(); }
+                }
+                moved => { root.drag-move(); }
+            }
+        }
+
+        for entry[i] in root.entries: DockButton {
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i + root.lead);
+            y: root.vertical ? root.slot(i + root.lead) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: entry.icon;
+            tint: entry.color;
+            icon-size: root.icon-size;
+            active: root.active == entry.id;
+            animate-on: root.animate-on;
+            entered => { root.entry-hovered(entry.id); }
+            left => { root.entry-left(entry.id); }
+            clicked => { root.entry-clicked(entry.id); }
+        }
+
+        // Hide / restore everything on the desktop.
+        DockButton {
+            property <int> i: root.entries.length + root.lead;
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
+            y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: root.desktop-hidden ? @image-url("../assets/icons/eye-off.svg") : @image-url("../assets/icons/eye.svg");
+            tint: root.desktop-hidden ? Theme.accent : transparent;
+            active: root.desktop-hidden;
+            icon-size: root.icon-size * 0.85;
+            animate-on: root.animate-on;
+            clicked => { root.desktop-clicked(); }
+        }
+        DockButton {
+            property <int> i: root.entries.length + root.lead + 1;
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
+            y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: root.locked ? @image-url("../assets/icons/lock.svg") : @image-url("../assets/icons/unlock.svg");
+            tint: transparent;
+            icon-size: root.icon-size * 0.75;
+            dim: root.locked;
+            animate-on: root.animate-on;
+            clicked => { root.lock-clicked(); }
+        }
+        DockButton {
+            property <int> i: root.entries.length + root.lead + 2;
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
+            y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: @image-url("../assets/icons/settings.svg");
+            tint: transparent;
+            icon-size: root.icon-size * 0.8;
+            dim: true;
+            animate-on: root.animate-on;
+            clicked => { root.settings-clicked(); }
         }
     }
 }

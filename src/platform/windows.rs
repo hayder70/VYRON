@@ -135,6 +135,83 @@ pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8) {
     }
 }
 
+/// The list view that draws the desktop icons.
+fn desktop_icon_window() -> Option<*mut c_void> {
+    unsafe {
+        let class = wide("SHELLDLL_DefView");
+        let list = wide("SysListView32");
+        let progman = FindWindowW(wide("Progman").as_ptr(), null());
+        let mut view = FindWindowExW(progman, null_mut(), class.as_ptr(), null());
+        // With a slideshow wallpaper the view lives in a WorkerW window instead.
+        let worker = wide("WorkerW");
+        let mut after = null_mut();
+        while view.is_null() {
+            after = FindWindowExW(null_mut(), after, worker.as_ptr(), null());
+            if after.is_null() {
+                return None;
+            }
+            view = FindWindowExW(after, null_mut(), class.as_ptr(), null());
+        }
+        let icons = FindWindowExW(view, null_mut(), list.as_ptr(), null());
+        (!icons.is_null()).then_some(icons)
+    }
+}
+
+/// True when the user turned desktop icons off in Windows itself.
+fn icons_off_in_windows() -> bool {
+    let mut value = 0u32;
+    let mut size = 4u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            wide(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced").as_ptr(),
+            wide("HideIcons").as_ptr(),
+            RRF_RT_REG_DWORD,
+            null_mut(),
+            (&mut value as *mut u32).cast(),
+            &mut size,
+        )
+    };
+    status == 0 && value == 1
+}
+
+/// Hides the icons only; the files stay where they are. Windows shows them
+/// again by itself after Explorer restarts or the user signs out.
+pub fn hide_desktop_icons() -> Result<String, String> {
+    let icons = desktop_icon_window().ok_or("The Windows desktop was not found.")?;
+    unsafe {
+        ShowWindow(icons, SW_HIDE);
+    }
+    Ok("windows".into())
+}
+
+pub fn show_desktop_icons(_token: &str) -> Result<(), String> {
+    let icons = desktop_icon_window().ok_or("The Windows desktop was not found.")?;
+    if !icons_off_in_windows() {
+        unsafe {
+            ShowWindow(icons, SW_SHOW);
+        }
+    }
+    Ok(())
+}
+
+pub fn desktop_folders() -> Vec<std::path::PathBuf> {
+    [FOLDERID_Desktop, FOLDERID_PublicDesktop].iter().filter_map(known_folder).collect()
+}
+
+fn known_folder(id: &GUID) -> Option<std::path::PathBuf> {
+    unsafe {
+        let mut ptr: *mut u16 = null_mut();
+        if SHGetKnownFolderPath(id, 0, null_mut(), &mut ptr) < 0 || ptr.is_null() {
+            return None;
+        }
+        let len = (0..).take_while(|&i| *ptr.add(i) != 0).count();
+        let s = String::from_utf16_lossy(std::slice::from_raw_parts(ptr, len));
+        windows_sys::Win32::System::Com::CoTaskMemFree(ptr.cast());
+        Some(s.into())
+    }
+}
+
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 pub fn autostart_enabled() -> bool {
@@ -196,22 +273,12 @@ pub fn data_dir() -> std::path::PathBuf {
 
 pub fn user_folder(category: &str) -> Option<std::path::PathBuf> {
     let id: GUID = match category {
-        "documents" => FOLDERID_Documents,
         "images" => FOLDERID_Pictures,
         "video" => FOLDERID_Videos,
         "audio" => FOLDERID_Music,
         _ => return None,
     };
-    unsafe {
-        let mut ptr: *mut u16 = null_mut();
-        if SHGetKnownFolderPath(&id, 0, null_mut(), &mut ptr) < 0 || ptr.is_null() {
-            return None;
-        }
-        let len = (0..).take_while(|&i| *ptr.add(i) != 0).count();
-        let s = String::from_utf16_lossy(std::slice::from_raw_parts(ptr, len));
-        windows_sys::Win32::System::Com::CoTaskMemFree(ptr.cast());
-        Some(s.into())
-    }
+    known_folder(&id)
 }
 
 // ---- icons and thumbnails through IShellItemImageFactory ----

@@ -3,14 +3,13 @@ use crate::model::{Found, ItemKind};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-pub const FILE_CATEGORIES: [&str; 4] = ["documents", "images", "video", "audio"];
+pub const FILE_CATEGORIES: [&str; 3] = ["images", "video", "audio"];
 /// Upper bound per category so a badly chosen folder cannot exhaust memory.
 pub const MAX_FILES: usize = 3000;
 const MAX_DEPTH: usize = 6;
 
 pub fn extensions(category: &str) -> &'static [&'static str] {
     match category {
-        "documents" => &["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "odt", "ods", "odp", "rtf", "csv", "epub"],
         "images" => &["png", "jpg", "jpeg", "gif", "bmp", "webp", "svg", "tif", "tiff", "ico", "heic"],
         "video" => &["mp4", "mkv", "avi", "mov", "wmv", "webm", "flv", "m4v", "mpg", "mpeg", "3gp"],
         "audio" => &["mp3", "wav", "flac", "aac", "ogg", "m4a", "wma", "opus"],
@@ -71,6 +70,70 @@ pub fn scan(roots: &[PathBuf], excluded: &[PathBuf], exts: &[&str]) -> Vec<Found
     out
 }
 
+/// Everything directly on the desktop: shortcuts, folders and files.
+pub fn desktop_entries(roots: &[PathBuf]) -> Vec<Found> {
+    let mut out = Vec::new();
+    for root in roots {
+        let Ok(entries) = std::fs::read_dir(root) else { continue };
+        for entry in entries.flatten() {
+            let file = entry.file_name().to_string_lossy().into_owned();
+            if file.starts_with('.') || file.eq_ignore_ascii_case("desktop.ini") || is_hidden(&entry) {
+                continue;
+            }
+            let path = entry.path();
+            let text = path.to_string_lossy().into_owned();
+            let ext = extension_of(&text);
+            let stem = || path.file_stem().map_or_else(|| file.clone(), |s| s.to_string_lossy().into_owned());
+            let found = if path.is_dir() {
+                Found::new(file.clone(), text, ItemKind::Folder)
+            } else if cfg!(windows) && (ext == "lnk" || ext == "url") {
+                let kind = if ext == "lnk" { ItemKind::App } else { ItemKind::File };
+                Found::new(stem(), text, kind)
+            } else if let Some(launcher) = trusted_launcher(&path) {
+                launcher
+            } else {
+                Found::new(file.clone(), text, ItemKind::File)
+            };
+            out.push(found);
+            if out.len() >= MAX_FILES {
+                return out;
+            }
+        }
+    }
+    out
+}
+
+#[cfg(windows)]
+fn is_hidden(entry: &std::fs::DirEntry) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const HIDDEN_OR_SYSTEM: u32 = 0x2 | 0x4;
+    entry.metadata().is_ok_and(|m| m.file_attributes() & HIDDEN_OR_SYSTEM != 0)
+}
+
+#[cfg(not(windows))]
+fn is_hidden(_: &std::fs::DirEntry) -> bool {
+    false
+}
+
+/// A `.desktop` file runs commands, so it counts as a program only when the
+/// person has made it executable (the desktop's own "trusted" rule).
+#[cfg(unix)]
+fn trusted_launcher(path: &Path) -> Option<Found> {
+    use std::os::unix::fs::PermissionsExt;
+    if path.extension()? != "desktop" || std::fs::metadata(path).ok()?.permissions().mode() & 0o100 == 0 {
+        return None;
+    }
+    let e = crate::discovery::parse_desktop(&std::fs::read_to_string(path).ok()?)?;
+    let mut f = Found::new(e.name, path.to_string_lossy(), ItemKind::App);
+    f.icon = e.icon;
+    Some(f)
+}
+
+#[cfg(not(unix))]
+fn trusted_launcher(_: &Path) -> Option<Found> {
+    None
+}
+
 /// "Artist - Title" from audio tags, when the file carries them.
 pub fn audio_detail(path: &str) -> Option<String> {
     use lofty::{file::TaggedFileExt, tag::Accessor};
@@ -90,21 +153,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn desktop_listing() {
+        let root = std::env::temp_dir().join(format!("vyron-desk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("Folder")).unwrap();
+        for f in ["a.txt", ".secret", "desktop.ini", "x.desktop"] {
+            std::fs::write(root.join(f), "[Desktop Entry]\nType=Application\nName=X\nExec=x\n").unwrap();
+        }
+        let mut v: Vec<(String, ItemKind)> = desktop_entries(&[root]).into_iter().map(|f| (f.name, f.kind)).collect();
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+        // The non-executable .desktop file is listed as a file, not run as a program.
+        assert_eq!(v, [("Folder".into(), ItemKind::Folder), ("a.txt".into(), ItemKind::File), ("x.desktop".into(), ItemKind::File)]);
+    }
+
+    #[test]
     fn scan_filters_types_hidden_and_excluded() {
         let root = std::env::temp_dir().join(format!("vyron-scan-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for d in ["keep", "skip", ".hidden"] {
             std::fs::create_dir_all(root.join(d)).unwrap();
         }
-        for f in ["a.PDF", "keep/b.txt", "keep/c.exe", "skip/d.pdf", ".hidden/e.pdf"] {
+        for f in ["a.PNG", "keep/b.jpg", "keep/c.exe", "skip/d.png", ".hidden/e.png"] {
             std::fs::write(root.join(f), b"x").unwrap();
         }
-        let mut names: Vec<String> = scan(std::slice::from_ref(&root), &[root.join("skip")], extensions("documents"))
+        let mut names: Vec<String> = scan(std::slice::from_ref(&root), &[root.join("skip")], extensions("images"))
             .into_iter()
             .map(|f| f.name)
             .collect();
         names.sort();
-        assert_eq!(names, ["a.PDF", "b.txt"]);
-        assert!(root.join("skip/d.pdf").exists());
+        assert_eq!(names, ["a.PNG", "b.jpg"]);
+        assert!(root.join("skip/d.png").exists());
     }
 }

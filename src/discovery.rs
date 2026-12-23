@@ -54,6 +54,8 @@ pub fn discover() -> Discovered {
     #[cfg(windows)]
     d.games.extend(epic_games());
     d.ai = d.apps.iter().filter(|a| is_ai(&a.name)).cloned().collect();
+    // AI programs live in their own category only.
+    d.apps.retain(|a| !is_ai(&a.name));
     for list in [&mut d.apps, &mut d.games, &mut d.ai] {
         let mut seen = HashSet::new();
         list.retain(|f| seen.insert(f.name.to_lowercase()));

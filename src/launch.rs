@@ -23,7 +23,12 @@ pub fn is_safe_url(u: &str) -> bool {
         .iter()
         .any(|p| u.starts_with(p))
         && !u.chars().any(|c| c.is_control() || c == '"' || c.is_whitespace())
+        || SHELL_PLACES.iter().any(|(_, p)| *p == u)
 }
+
+/// Windows desktop icons that are not files.
+pub const SHELL_PLACES: [(&str, &str); 2] =
+    [("This PC", "shell:MyComputerFolder"), ("Recycle Bin", "shell:RecycleBinFolder")];
 
 /// Splits a desktop-entry `Exec` value into arguments, dropping `%f`-style field codes.
 #[cfg(any(unix, test))]
@@ -92,6 +97,8 @@ mod tests {
     #[test]
     fn urls_and_paths_are_validated() {
         assert!(is_safe_url("https://claude.ai"));
+        assert!(is_safe_url("shell:RecycleBinFolder"));
+        assert!(!is_safe_url("shell:startup"));
         assert!(!is_safe_url("file:///etc/passwd"));
         assert!(!is_safe_url("javascript:alert(1)"));
         assert!(!is_safe_url("https://a b"));

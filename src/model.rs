@@ -44,11 +44,6 @@ pub struct Category {
     pub sort: String,
 }
 
-impl Category {
-    pub fn is_custom(&self) -> bool {
-        self.key == "custom"
-    }
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Item {
@@ -65,6 +60,9 @@ pub struct Item {
     pub favorite: bool,
     pub last_used: i64,
     pub mtime: i64,
+    /// Order chosen by the user.
+    #[serde(default)]
+    pub position: i64,
 }
 
 /// An entry found by discovery or indexing, before it is stored.

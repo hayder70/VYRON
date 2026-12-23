@@ -12,7 +12,12 @@ Hover a category to see its apps or files; click to open.
 
 ## Features
 
-- Categories: AI, Windows/Apps, Documents, Images, Video, Audio, Games, Tools, plus your own (name, icon, colour, order)
+- Categories: AI, Windows/Apps, Images, Video, Audio, Games, Tools, Desktop, plus your own; rename, hide, delete or restore any
+- Right-click an entry to move it to another category or change its order
+- Horizontal or vertical dock; unlock the padlock to drag it anywhere, lock it to keep it there
+- One button hides the desktop icons (they stay reachable in **Desktop**) and brings them back.
+  Windows; on Linux GNOME (desktop-icons extension), XFCE, Cinnamon and MATE. No file is moved or deleted.
+  If VYRON was killed while hidden: `vyron --restore-desktop`
 - Discovers Start Menu shortcuts (Windows) or `.desktop` files (Linux), Steam and Epic (Windows) games, and AI apps
 - Online AI shortcuts are labelled **WEB**
 - Virtual file libraries: choose folders to include or exclude; files are never moved, renamed or deleted

@@ -18,6 +18,12 @@ pub struct Settings {
     pub monitor: i32,
     pub opacity: i32,
     pub arabic: bool,
+    pub vertical: bool,
+    /// A locked dock cannot be dragged.
+    pub locked: bool,
+    /// Where the user dragged the dock (physical pixels); `None` = automatic.
+    pub position: Option<(i32, i32)>,
+    pub desktop_hidden: bool,
 }
 
 impl Default for Settings {
@@ -35,6 +41,10 @@ impl Default for Settings {
             monitor: 0,
             opacity: 96,
             arabic: system_is_arabic(),
+            vertical: false,
+            locked: true,
+            position: None,
+            desktop_hidden: false,
         }
     }
 }

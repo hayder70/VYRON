@@ -1,13 +1,17 @@
 # Testing and measurements
 
-Measured on 2026-12-23. Numbers are from a 2-core virtual machine and will differ on real hardware.
+Measured on 2026-12-23 (performance figures are from version 0.1.0). Numbers are from a 2-core virtual machine and will differ on real hardware.
 
 ## Automated
-`cargo test`: 15 unit tests (database, persistence, export/import, scanning, parsing, validation, thumbnails, hostile import).
+`cargo test`: 19 unit tests (upgrade, moving and ordering, desktop listing, panel placement, database, persistence, export/import, scanning, parsing, validation, thumbnails, hostile import).
 
 ## Manual, Linux (Ubuntu 24.04, virtual X display, openbox)
 Verified: dock at bottom centre; hover opens and switches panels; image thumbnails; click launches an app;
 panel closes when the pointer leaves; context menu; settings window; Arabic interface.
+
+Version 0.2.0 on Linux also verified: locked dock ignores dragging; unlocked dock drags and remembers its place;
+vertical layout; moving an app between categories; hide/restore desktop (XFCE, with a stand-in `xfconf-query`;
+GNOME, Cinnamon and MATE not tried).
 
 ## Windows build
 Cross-compiled (x86_64-pc-windows-gnu) and run under **Wine**, not real Windows: dock, AI and Tools panels

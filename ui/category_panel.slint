@@ -13,6 +13,7 @@ export struct Tile {
 }
 
 export struct TileRow { tiles: [Tile] }
+export struct Target { id: int, name: string }
 
 component Chip inherits Rectangle {
     in property <string> text;
@@ -46,6 +47,9 @@ export component PanelWindow inherits Window {
     in-out property <int> menu-id: -1;
     in property <string> menu-title;
     in property <bool> menu-favorite;
+    in property <[Target]> targets;
+    in-out property <bool> choosing;
+    callback move-to(int);
     in-out property <string> hint;
 
     callback launch(int);
@@ -167,12 +171,12 @@ export component PanelWindow inherits Window {
         }
     }
 
-    // Context menu for one entry.
+    // Context menu for one entry. A second page chooses the destination category.
     if root.menu-id >= 0: Rectangle {
         background: #000000a0;
         TouchArea { clicked => { root.menu-id = -1; } }
         Rectangle {
-            width: 220px;
+            width: 300px;
             height: menu.preferred-height;
             background: Theme.surface;
             border-radius: 10px;
@@ -182,18 +186,41 @@ export component PanelWindow inherits Window {
             menu := VerticalLayout {
                 padding: 6px;
                 spacing: 2px;
-                Text { text: root.menu-title; color: Theme.muted; font-size: 11px; height: 20px; overflow: elide; horizontal-alignment: center; }
-                for action in [
-                    { key: "open", label: L.ar ? "فتح" : "Open" },
-                    { key: "favorite", label: root.menu-favorite ? (L.ar ? "إزالة من المفضلة" : "Unfavorite") : (L.ar ? "إضافة للمفضلة" : "Favorite") },
-                    { key: "location", label: L.ar ? "فتح موقع الملف" : "Open file location" },
-                    { key: "remove", label: L.ar ? "إزالة من المكتبة فقط" : "Remove from library" },
-                ]: Rectangle {
-                    height: 26px;
-                    border-radius: 6px;
-                    background: mt.has-hover ? Theme.hover : transparent;
-                    Text { text: action.label; color: Theme.text; font-size: 12px; }
-                    mt := TouchArea { clicked => { root.menu-action(action.key); } }
+                Text {
+                    text: root.choosing ? (L.ar ? "انقل إلى:" : "Move to:") : root.menu-title;
+                    color: Theme.muted; font-size: 11px; height: 20px; overflow: elide; horizontal-alignment: center;
+                }
+                if !root.choosing: VerticalLayout {
+                    spacing: 2px;
+                    for action in [
+                        { key: "open", label: L.ar ? "فتح" : "Open" },
+                        { key: "choose", label: L.ar ? "نقل إلى تصنيف آخر…" : "Move to another category…" },
+                        { key: "earlier", label: L.ar ? "تقديم في الترتيب" : "Move earlier" },
+                        { key: "later", label: L.ar ? "تأخير في الترتيب" : "Move later" },
+                        { key: "favorite", label: root.menu-favorite ? (L.ar ? "إزالة من المفضلة" : "Unfavorite") : (L.ar ? "إضافة للمفضلة" : "Favorite") },
+                        { key: "location", label: L.ar ? "فتح موقع الملف" : "Open file location" },
+                        { key: "remove", label: L.ar ? "إزالة من المكتبة فقط" : "Remove from library" },
+                    ]: Rectangle {
+                        height: 25px;
+                        border-radius: 6px;
+                        background: mt.has-hover ? Theme.hover : transparent;
+                        Text { text: action.label; color: Theme.text; font-size: 12px; }
+                        mt := TouchArea {
+                            clicked => {
+                                if action.key == "choose" { root.choosing = true; } else { root.menu-action(action.key); }
+                            }
+                        }
+                    }
+                }
+                if root.choosing: VerticalLayout {
+                    spacing: 2px;
+                    for target in root.targets: Rectangle {
+                        height: 22px;
+                        border-radius: 6px;
+                        background: tt.has-hover ? Theme.hover : transparent;
+                        Text { text: target.name; color: Theme.text; font-size: 12px; }
+                        tt := TouchArea { clicked => { root.move-to(target.id); } }
+                    }
                 }
             }
         }

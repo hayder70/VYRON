@@ -100,7 +100,7 @@ mod tests {
     fn hostile_import_is_neutralised() {
         let item = |target: &str, kind| Item {
             id: 1, category_id: 1, name: "n".into(), target: target.into(), kind, source: "auto".into(),
-            icon: r"\\h\i.png".into(), detail: String::new(), favorite: false, last_used: 0, mtime: 0,
+            icon: r"\\h\i.png".into(), detail: String::new(), favorite: false, last_used: 0, mtime: 0, position: 0,
         };
         let ok = if cfg!(windows) { r"C:\ok.exe" } else { "/ok" };
         let e = Export {

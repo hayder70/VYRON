@@ -5,19 +5,20 @@ use rusqlite::{params, Connection, OptionalExtension, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
 
 /// (key, English name, icon, colour)
 const DEFAULT_CATEGORIES: &[(&str, &str, &str, &str)] = &[
     ("ai", "AI", "ai", "#9d7bff"),
     ("apps", "Apps", "apps", "#5b8cff"),
-    ("documents", "Documents", "documents", "#e0a84e"),
     ("images", "Images", "images", "#4ec9a5"),
     ("video", "Video", "video", "#e06c75"),
     ("audio", "Audio", "audio", "#d675c9"),
     ("games", "Games", "games", "#7fc45a"),
     ("tools", "Tools", "tools", "#8d99ae"),
 ];
+/// Added in schema 2: what lies on the desktop, so it stays reachable when hidden.
+const DESKTOP_CATEGORY: (&str, &str, &str, &str) = ("desktop", "Desktop", "desktop", "#56b6c2");
 
 /// Portable form of the user's configuration.
 #[derive(Debug, Serialize, Deserialize)]
@@ -56,6 +57,7 @@ impl Database {
             return Ok(());
         }
         let tx = self.conn.unchecked_transaction()?;
+        if version < 1 {
         tx.execute_batch(
             "CREATE TABLE categories(
                id INTEGER PRIMARY KEY, key TEXT NOT NULL, name TEXT NOT NULL, icon TEXT NOT NULL,
@@ -78,6 +80,21 @@ impl Database {
             tx.execute(
                 "INSERT INTO categories(key,name,icon,color,position,sort) VALUES(?1,?2,?3,?4,?5,?6)",
                 params![key, name, icon, color, i as i64, "name"],
+            )?;
+        }
+        }
+        if version < 2 {
+            let (key, name, icon, color) = DESKTOP_CATEGORY;
+            tx.execute(
+                "INSERT INTO categories(key,name,icon,color,position)
+                 VALUES(?1,?2,?3,?4,(SELECT COALESCE(MAX(position),-1)+1 FROM categories))",
+                params![key, name, icon, color],
+            )?;
+            // The Documents library was dropped. Files on disk are not affected.
+            tx.execute_batch(
+                "DELETE FROM categories WHERE key='documents';
+                 DELETE FROM folders WHERE category_key='documents';
+                 ALTER TABLE items ADD COLUMN position INTEGER NOT NULL DEFAULT 1000000;",
             )?;
         }
         tx.execute_batch(&format!("PRAGMA user_version={SCHEMA_VERSION}"))?;
@@ -160,9 +177,9 @@ impl Database {
         Ok(())
     }
 
-    /// Removes a custom category and its entries. Files on disk are never touched.
+    /// Removes a category and its entries. Files on disk are never touched.
     pub fn delete_category(&self, id: i64) -> Result<bool> {
-        Ok(self.conn.execute("DELETE FROM categories WHERE id=?1 AND key='custom'", [id])? > 0)
+        Ok(self.conn.execute("DELETE FROM categories WHERE id=?1", [id])? > 0)
     }
 
     pub fn move_category(&self, id: i64, delta: i64) -> Result<()> {
@@ -184,11 +201,14 @@ impl Database {
         let order = match sort {
             "recent" => "last_used DESC, name COLLATE NOCASE",
             "date" => "mtime DESC, name COLLATE NOCASE",
+            "custom" => "position, name COLLATE NOCASE",
             _ => "name COLLATE NOCASE",
         };
+        // In the user's own order, favourites stay wherever they were put.
+        let pinned = if sort == "custom" { "" } else { "favorite DESC, " };
         let mut st = self.conn.prepare(&format!(
-            "SELECT id,category_id,name,target,kind,source,icon,detail,favorite,last_used,mtime
-             FROM items WHERE category_id=?1 AND hidden=0 ORDER BY favorite DESC, {order}"
+            "SELECT id,category_id,name,target,kind,source,icon,detail,favorite,last_used,mtime,position
+             FROM items WHERE category_id=?1 AND hidden=0 ORDER BY {pinned}{order}"
         ))?;
         let rows = st.query_map([category_id], |r| {
             Ok(Item {
@@ -203,6 +223,7 @@ impl Database {
                 favorite: r.get(8)?,
                 last_used: r.get(9)?,
                 mtime: r.get(10)?,
+                position: r.get(11)?,
             })
         })?;
         rows.collect()
@@ -264,6 +285,53 @@ impl Database {
 
     pub fn mark_used(&self, id: i64, now: i64) -> Result<()> {
         self.conn.execute("UPDATE items SET last_used=?2 WHERE id=?1", params![id, now])?;
+        Ok(())
+    }
+
+    /// Puts an entry in another category. The old place remembers it (hidden=2),
+    /// so the next scan does not bring it back there.
+    pub fn move_item(&self, id: i64, to: i64) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        let moved = tx.execute(
+            "INSERT INTO items(category_id,name,target,kind,source,icon,detail,favorite,last_used,mtime)
+             SELECT ?2,name,target,kind,'manual',icon,detail,favorite,last_used,mtime FROM items
+             WHERE id=?1 AND category_id<>?2
+             ON CONFLICT(category_id,target) DO UPDATE SET hidden=0, source='manual'",
+            params![id, to],
+        )?;
+        if moved > 0 {
+            tx.execute("DELETE FROM items WHERE id=?1 AND source='manual'", [id])?;
+            tx.execute("UPDATE items SET hidden=2 WHERE id=?1", [id])?;
+        }
+        tx.commit()
+    }
+
+    /// Moves an entry earlier or later and switches the category to the user's order.
+    pub fn shift_item(&self, category_id: i64, sort: &str, id: i64, delta: i64) -> Result<()> {
+        let mut ids: Vec<i64> = self.items(category_id, sort)?.iter().map(|i| i.id).collect();
+        let Some(from) = ids.iter().position(|&x| x == id) else { return Ok(()) };
+        let to = (from as i64 + delta).clamp(0, ids.len() as i64 - 1) as usize;
+        let item = ids.remove(from);
+        ids.insert(to, item);
+        let tx = self.conn.unchecked_transaction()?;
+        for (position, item) in ids.iter().enumerate() {
+            tx.execute("UPDATE items SET position=?2 WHERE id=?1", params![item, position as i64])?;
+        }
+        tx.execute("UPDATE categories SET sort='custom' WHERE id=?1", [category_id])?;
+        tx.commit()
+    }
+
+    /// Brings back built-in categories that were deleted.
+    pub fn restore_default_categories(&self) -> Result<()> {
+        for (key, name, icon, color) in DEFAULT_CATEGORIES.iter().chain([&DESKTOP_CATEGORY]) {
+            if self.category_by_key(key)?.is_none() {
+                self.conn.execute(
+                    "INSERT INTO categories(key,name,icon,color,position)
+                     VALUES(?1,?2,?3,?4,(SELECT COALESCE(MAX(position),-1)+1 FROM categories))",
+                    params![key, name, icon, color],
+                )?;
+            }
+        }
         Ok(())
     }
 
@@ -353,10 +421,10 @@ impl Database {
                 .map_err(err)?;
             for i in e.items.iter().filter(|i| i.category_id == c.id) {
                 tx.execute(
-                    "INSERT INTO items(category_id,name,target,kind,source,icon,detail,favorite,mtime)
-                     VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)
-                     ON CONFLICT(category_id,target) DO UPDATE SET favorite=?8, hidden=0",
-                    params![id, i.name, i.target, i.kind.as_str(), i.source, i.icon, i.detail, i.favorite, i.mtime],
+                    "INSERT INTO items(category_id,name,target,kind,source,icon,detail,favorite,mtime,position)
+                     VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
+                     ON CONFLICT(category_id,target) DO UPDATE SET favorite=?8, position=?10, hidden=0",
+                    params![id, i.name, i.target, i.kind.as_str(), i.source, i.icon, i.detail, i.favorite, i.mtime, i.position],
                 )
                 .map_err(err)?;
             }
@@ -400,6 +468,49 @@ mod tests {
     }
 
     #[test]
+    fn upgrade_from_version_1_keeps_data() {
+        let p = temp("upgrade");
+        {
+            // Turn a fresh database back into the version 1 layout.
+            let db = Database::open(&p).unwrap();
+            db.add_category("Mine", "star", "#ffffff").unwrap();
+            db.conn
+                .execute_batch(
+                    "DELETE FROM categories WHERE key='desktop';
+                     INSERT INTO categories(key,name,icon,color,position) VALUES('documents','Documents','documents','#fff',2);
+                     ALTER TABLE items DROP COLUMN position;
+                     PRAGMA user_version=1;",
+                )
+                .unwrap();
+        }
+        let db = Database::open(&p).unwrap();
+        let cats = db.categories().unwrap();
+        assert!(cats.iter().any(|c| c.name == "Mine"));
+        assert!(cats.iter().all(|c| c.key != "documents"));
+        assert_eq!(cats.last().unwrap().key, "desktop");
+        assert!(p.with_extension("v1.bak").is_file());
+    }
+
+    #[test]
+    fn move_between_categories_and_custom_order() {
+        let db = Database::open(&temp("move")).unwrap();
+        let apps = db.category_by_key("apps").unwrap().unwrap();
+        let ai = db.category_by_key("ai").unwrap().unwrap();
+        let scan = [found("a"), found("b"), found("c")];
+        db.sync_found(apps, "auto", &scan).unwrap();
+        let a = db.items(apps, "name").unwrap()[0].id;
+        db.move_item(a, ai).unwrap();
+        db.sync_found(apps, "auto", &scan).unwrap();
+        db.restore_removed().unwrap();
+        let names = |c, s| db.items(c, s).unwrap().into_iter().map(|i| i.name).collect::<Vec<_>>();
+        assert_eq!(names(ai, "name"), ["a"]);
+        assert_eq!(names(apps, "name"), ["b", "c"]);
+        let c = db.items(apps, "name").unwrap()[1].id;
+        db.shift_item(apps, "name", c, -1).unwrap();
+        assert_eq!(names(apps, "custom"), ["c", "b"]);
+    }
+
+    #[test]
     fn rescan_keeps_favourites_and_removals() {
         let db = Database::open(&temp("sync")).unwrap();
         let c = db.category_by_key("apps").unwrap().unwrap();
@@ -422,7 +533,10 @@ mod tests {
         db.add_manual(id, &found("a")).unwrap();
         assert!(db.delete_category(id).unwrap());
         let builtin = db.category_by_key("ai").unwrap().unwrap();
-        assert!(!db.delete_category(builtin).unwrap(), "built-ins cannot be deleted");
+        assert!(db.delete_category(builtin).unwrap());
+        db.restore_default_categories().unwrap();
+        assert!(db.category_by_key("ai").unwrap().is_some());
+        assert!(db.category_by_key("documents").unwrap().is_none());
     }
 
     #[test]

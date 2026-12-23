@@ -6,7 +6,7 @@ use crate::security::{clean_label, is_remote_path};
 use crate::settings::Settings;
 use crate::thumbs::{Loader, Request};
 use crate::{discovery, files, launch};
-use crate::{CatRow, DockEntry, DockWindow, FolderRow, PanelWindow, Prefs, SettingsWindow, Tile, TileRow};
+use crate::{CatRow, DockEntry, DockWindow, FolderRow, PanelWindow, Prefs, SettingsWindow, Target, Tile, TileRow};
 use slint::winit_030::WinitWindowAccessor;
 use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
@@ -16,8 +16,9 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 const COLUMNS: usize = 5;
-const ICON_NAMES: [&str; 14] = [
-    "folder", "star", "heart", "code", "web", "work", "ai", "apps", "documents", "images", "video", "audio", "games", "tools",
+const RESTORE_KEY: &str = "desktop-restore";
+const ICON_NAMES: [&str; 15] = [
+    "folder", "star", "heart", "code", "web", "work", "ai", "apps", "documents", "images", "video", "audio", "games", "tools", "desktop",
 ];
 const PALETTE: [u32; 9] = [0x5b8cff, 0x9d7bff, 0x4ec9a5, 0x7fc45a, 0xe0a84e, 0xe06c75, 0xd675c9, 0x8d99ae, 0x56b6c2];
 
@@ -30,7 +31,7 @@ fn builtin_icon(name: &str) -> Option<Image> {
             }
         };
     }
-    icons!("folder", "star", "heart", "code", "web", "work", "ai", "apps", "documents", "images", "video", "audio", "games", "tools")
+    icons!("folder", "star", "heart", "code", "web", "work", "ai", "apps", "documents", "images", "video", "audio", "games", "tools", "desktop")
 }
 
 fn category_icon(icon: &str) -> Image {
@@ -54,12 +55,12 @@ fn display_name(c: &Category, ar: bool) -> String {
     let translated = match (c.key.as_str(), c.name.as_str()) {
         ("ai", "AI") => "الذكاء الاصطناعي",
         ("apps", "Apps") => "البرامج",
-        ("documents", "Documents") => "المستندات",
         ("images", "Images") => "الصور",
         ("video", "Video") => "الفيديو",
         ("audio", "Audio") => "الصوت",
         ("games", "Games") => "الألعاب",
         ("tools", "Tools") => "الأدوات",
+        ("desktop", "Desktop") => "سطح المكتب",
         _ => return c.name.clone(),
     };
     if ar {
@@ -108,6 +109,8 @@ struct State {
     scanned: HashSet<String>,
     scanning: HashSet<String>,
     message: String,
+    /// Cursor and dock origin when a drag began.
+    drag: Option<((i32, i32), (i32, i32))>,
 }
 
 struct App {
@@ -162,6 +165,9 @@ pub fn run(dir: &Path) -> Result<(), String> {
     app.connect();
     app.refresh_dock();
     app.dock.show().map_err(e)?;
+    if app.state.borrow().settings.desktop_hidden {
+        app.set_desktop_hidden(true);
+    }
     // The window and its monitor exist only once the event loop is running.
     Timer::single_shot(Duration::from_millis(30), || {
         with_app(|a| {
@@ -171,6 +177,8 @@ pub fn run(dir: &Path) -> Result<(), String> {
     });
     app.housekeeping.start(TimerMode::Repeated, Duration::from_secs(4), || with_app(|a| a.housekeeping_tick()));
     let result = slint::run_event_loop_until_quit().map_err(e);
+    // Never leave an empty desktop behind without the dock. The preference stays.
+    restore_icons(&app.db);
     APP.with(|a| *a.borrow_mut() = None);
     result
 }
@@ -191,9 +199,26 @@ impl App {
         });
         self.dock.on_settings_clicked(|| with_app(|a| a.open_settings(0)));
         self.dock.on_reveal(|| with_app(|a| a.set_collapsed(false)));
+        self.dock.on_lock_clicked(|| {
+            with_app(|a| {
+                a.close_panel();
+                a.update_settings(|s| s.locked = !s.locked);
+            })
+        });
+        self.dock.on_desktop_clicked(|| {
+            with_app(|a| {
+                let hide = !a.state.borrow().settings.desktop_hidden;
+                a.close_panel();
+                a.set_desktop_hidden(hide);
+            })
+        });
+        self.dock.on_drag_start(|| with_app(|a| a.drag_start()));
+        self.dock.on_drag_move(|| with_app(|a| a.drag_move()));
+        self.dock.on_drag_end(|| with_app(|a| a.drag_end()));
         self.panel.on_launch(|id| with_app(|a| a.launch(id as i64)));
         self.panel.on_menu_open(|id| with_app(|a| a.open_menu(id as i64)));
         self.panel.on_menu_action(|k| with_app(|a| a.menu_action(&k)));
+        self.panel.on_move_to(|c| with_app(|a| a.move_to(c as i64)));
         self.panel.on_add_clicked(|| {
             with_app(|a| {
                 let id = a.state.borrow().active;
@@ -235,17 +260,22 @@ impl App {
     /// Finds the chosen monitor's work area and places the dock at its bottom.
     fn layout_dock(&self) {
         let wanted = self.state.borrow().settings.monitor as usize;
+        let saved = self.state.borrow().settings.position;
         let found = self.dock.window().with_winit_window(|w| {
+            let rect = |m: &slint::winit_030::winit::monitor::MonitorHandle| {
+                let (p, s) = (m.position(), m.size());
+                Rect { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 }
+            };
             let monitors: Vec<_> = w.available_monitors().collect();
-            let m = monitors
-                .get(wanted)
-                .cloned()
+            // A dragged dock stays on the monitor it was dropped on.
+            let m = saved
+                .and_then(|(x, y)| monitors.iter().find(|m| rect(m).contains(x, y)).cloned())
+                .or_else(|| monitors.get(wanted).cloned())
                 .or_else(|| w.primary_monitor())
                 .or_else(|| monitors.first().cloned())?;
-            let (p, s) = (m.position(), m.size());
-            Some((Rect { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 }, w.scale_factor() as f32))
+            Some((rect(&m), w.scale_factor() as f32))
         });
-        let count = self.categories().iter().filter(|c| c.visible).count() as i32 + 1;
+        let entries = self.categories().iter().filter(|c| c.visible).count() as i32;
         let mut st = self.state.borrow_mut();
         if let Some(Some((monitor, scale))) = found {
             st.monitor = monitor;
@@ -256,28 +286,60 @@ impl App {
         }
         st.work = platform::work_area(st.monitor);
         let s = st.settings.clone();
-        let scale = st.scale;
-        let cell = (s.icon_size + 16 + s.spacing) as f32;
-        let max_width = st.work.w as f32 / scale - 16.0;
-        let width = (count as f32 * cell + 10.0).min(max_width);
-        let height = if st.collapsed { 4.0 } else { (s.icon_size + 30) as f32 };
-        let cell = ((width - 10.0) / count as f32).max(20.0);
+        let (scale, work) = (st.scale, st.work);
+        // Categories, plus desktop, lock and settings buttons, plus the move handle.
+        let count = entries + 3 + i32::from(!s.locked);
+        let available = (if s.vertical { work.h } else { work.w }) as f32 / scale - 16.0;
+        let cell = ((s.icon_size + 16 + s.spacing) as f32).min((available - 10.0) / count as f32).max(20.0);
+        let length = count as f32 * cell + 10.0;
+        let thickness = (s.icon_size + 30) as f32;
+        let thin = if st.collapsed { 4.0 } else { thickness };
+        let (width, height) = if s.vertical { (thin, length) } else { (length, thin) };
 
         let (w, h) = ((width * scale).round() as i32, (height * scale).round() as i32);
         let margin = (8.0 * scale) as i32;
-        let x = match s.align {
-            0 => st.work.x + margin,
-            2 => st.work.x + st.work.w - w - margin,
-            _ => st.work.x + (st.work.w - w) / 2,
+        let gap = (s.bottom_gap as f32 * scale) as i32;
+        let full = (thickness * scale).round() as i32;
+        // Where the expanded dock belongs.
+        let (full_w, full_h) = if s.vertical { (full, h) } else { (w, full) };
+        let (mut x, mut y) = match s.position {
+            Some(p) => p,
+            None if s.vertical => {
+                let x = if s.align == 2 { work.x + work.w - full_w - margin } else { work.x + margin };
+                (x, work.y + (work.h - full_h) / 2)
+            }
+            None => {
+                let x = match s.align {
+                    0 => work.x + margin,
+                    2 => work.x + work.w - full_w - margin,
+                    _ => work.x + (work.w - full_w) / 2,
+                };
+                (x, work.y + work.h - full_h - gap)
+            }
         };
-        let gap = if st.collapsed { 0 } else { (s.bottom_gap as f32 * scale) as i32 };
-        let rect = Rect { x, y: st.work.y + st.work.h - h - gap, w, h };
+        x = x.clamp(work.x, (work.x + work.w - full_w).max(work.x));
+        y = y.clamp(work.y, (work.y + work.h - full_h).max(work.y));
+        // The auto-hide strip sits on the side nearest to a screen edge.
+        if st.collapsed {
+            if s.vertical {
+                if x + full_w / 2 > work.x + work.w / 2 {
+                    x += full_w - w;
+                }
+            } else if y + full_h / 2 > work.y + work.h / 2 {
+                y += full_h - h;
+            }
+        }
+        let rect = Rect { x, y, w, h };
         st.dock_rect = rect;
         let collapsed = st.collapsed;
         drop(st);
 
         self.dock.set_icon_size(s.icon_size as f32);
         self.dock.set_cell(cell);
+        self.dock.set_thickness(thickness);
+        self.dock.set_vertical(s.vertical);
+        self.dock.set_locked(s.locked);
+        self.dock.set_desktop_hidden(s.desktop_hidden);
         self.dock.set_win_width(width);
         self.dock.set_win_height(height);
         self.dock.set_collapsed(collapsed);
@@ -322,6 +384,98 @@ impl App {
         }
     }
 
+    // ------------------------------------------------------------ moving and desktop
+
+    fn update_settings(&self, change: impl FnOnce(&mut Settings)) {
+        let s = {
+            let mut st = self.state.borrow_mut();
+            change(&mut st.settings);
+            st.settings.clone()
+        };
+        if let Err(e) = self.db.save_settings(&s) {
+            eprintln!("VYRON: {e}");
+        }
+        self.layout_dock();
+        self.sync_settings_window();
+    }
+
+    fn drag_start(&self) {
+        self.close_panel();
+        let cursor = platform::cursor_position();
+        let mut st = self.state.borrow_mut();
+        if !st.settings.locked {
+            st.drag = cursor.map(|c| (c, (st.dock_rect.x, st.dock_rect.y)));
+        }
+    }
+
+    fn drag_move(&self) {
+        let Some((cx, cy)) = platform::cursor_position() else { return };
+        let (x, y) = {
+            let mut st = self.state.borrow_mut();
+            let Some((start, origin)) = st.drag else { return };
+            st.dock_rect.x = origin.0 + cx - start.0;
+            st.dock_rect.y = origin.1 + cy - start.1;
+            (st.dock_rect.x, st.dock_rect.y)
+        };
+        self.dock.window().set_position(slint::PhysicalPosition::new(x, y));
+    }
+
+    fn drag_end(&self) {
+        let moved = {
+            let mut st = self.state.borrow_mut();
+            let r = st.dock_rect;
+            st.drag.take().filter(|(_, o)| *o != (r.x, r.y)).map(|_| (r.x, r.y))
+        };
+        if let Some(position) = moved {
+            self.update_settings(|s| s.position = Some(position));
+        }
+    }
+
+    /// Hides or restores the desktop icons. Files are never touched.
+    fn set_desktop_hidden(&self, hide: bool) {
+        let error = if hide {
+            let stored = self.db.value(RESTORE_KEY).ok().flatten().filter(|t| !t.is_empty());
+            match platform::hide_desktop_icons() {
+                Ok(token) => {
+                    // Keep the first token: it describes the state before VYRON.
+                    if stored.is_none() {
+                        let _ = self.db.set_value(RESTORE_KEY, &token);
+                    }
+                    None
+                }
+                // Already hidden by an earlier run that did not exit cleanly.
+                Err(e) => stored.is_none().then_some(e),
+            }
+        } else {
+            restore_icons(&self.db)
+        };
+        let ok = error.is_none();
+        self.update_settings(|s| s.desktop_hidden = hide && ok);
+        let desktop = self.db.category_by_key("desktop").ok().flatten();
+        if let Some(id) = desktop {
+            self.scan_desktop();
+            // Open the desktop category so the person sees where everything went.
+            if hide || error.is_some() {
+                self.open_panel(id);
+            }
+        }
+        if let Some(e) = error {
+            self.show_message(e);
+        }
+    }
+
+    /// Only the top level of the desktop folders, so it is fast enough to run on open.
+    fn scan_desktop(&self) {
+        let Ok(Some(id)) = self.db.category_by_key("desktop") else { return };
+        #[allow(unused_mut)]
+        let mut found = files::desktop_entries(&platform::desktop_folders());
+        #[cfg(windows)]
+        found.extend(launch::SHELL_PLACES.iter().map(|(n, u)| Found::new(*n, *u, ItemKind::Url)));
+        if let Err(e) = self.db.sync_found(id, "scan", &found) {
+            eprintln!("VYRON: {e}");
+        }
+    }
+
     // ------------------------------------------------------------ hover
 
     fn hover(&self, id: i64) {
@@ -349,6 +503,9 @@ impl App {
         self.panel.set_hint(SharedString::new());
         self.dock.set_active(id as i32);
         let key = self.categories().into_iter().find(|c| c.id == id).map(|c| c.key).unwrap_or_default();
+        if key == "desktop" {
+            self.scan_desktop();
+        }
         if files::FILE_CATEGORIES.contains(&key.as_str()) && !self.state.borrow().scanned.contains(&key) {
             self.scan_library(&key);
         }
@@ -384,14 +541,16 @@ impl App {
 
     fn check_pointer(&self) {
         let open = self.panel_open.get();
+        if self.state.borrow().drag.is_some() {
+            return;
+        }
         let (inside, delay, auto_hide, collapsed) = {
             let st = self.state.borrow();
             let inside = platform::cursor_position().is_none_or(|(x, y)| {
                 let d = st.dock_rect;
                 let p = st.panel_rect;
-                // The strip between panel and dock counts as inside.
-                let bridge = Rect { x: d.x, y: p.y + p.h, w: d.w, h: (d.y - p.y - p.h).max(0) };
-                d.contains(x, y) || (open && (p.contains(x, y) || bridge.contains(x, y)))
+                let strip = platform::bridge(d, p, st.settings.vertical);
+                d.contains(x, y) || (open && (p.contains(x, y) || strip.contains(x, y)))
             });
             (inside, st.settings.hide_delay_ms as u128, st.settings.auto_hide, st.collapsed)
         };
@@ -417,6 +576,10 @@ impl App {
             let st = self.state.borrow();
             (st.monitor, st.work, st.hidden_for_fullscreen)
         };
+        #[cfg(windows)]
+        if self.state.borrow().settings.desktop_hidden {
+            let _ = platform::hide_desktop_icons(); // Explorer may have restarted
+        }
         let full = platform::fullscreen_active();
         if full != was_hidden {
             self.state.borrow_mut().hidden_for_fullscreen = full;
@@ -486,7 +649,7 @@ impl App {
         self.panel.set_tint(parse_color(&cat.color));
         self.panel.set_count(count as i32);
         self.panel.set_rows(model(rows));
-        self.panel.set_can_refresh(files::FILE_CATEGORIES.contains(&cat.key.as_str()) || ["apps", "games", "ai"].contains(&cat.key.as_str()));
+        self.panel.set_can_refresh(files::FILE_CATEGORIES.contains(&cat.key.as_str()) || ["apps", "games", "ai", "desktop"].contains(&cat.key.as_str()));
         self.panel.set_busy(self.state.borrow().scanning.contains(&cat.key));
         self.panel.set_sort_label(
             match (cat.sort.as_str(), ar) {
@@ -494,6 +657,8 @@ impl App {
                 ("recent", true) => "الأحدث استخداماً",
                 ("date", false) => "Date",
                 ("date", true) => "التاريخ",
+                ("custom", false) => "My order",
+                ("custom", true) => "ترتيبي",
                 (_, false) => "A–Z",
                 (_, true) => "الاسم",
             }
@@ -501,6 +666,8 @@ impl App {
         );
         self.panel.set_message(self.state.borrow().message.as_str().into());
         self.panel.set_win_width(width);
+        // The context menu needs more room than a single row of tiles.
+        let height = if self.panel.get_menu_id() >= 0 { height.max(340.0) } else { height };
         self.panel.set_win_height(height);
 
         {
@@ -508,10 +675,7 @@ impl App {
             st.items = items;
             let scale = st.scale;
             let (w, h) = ((width * scale).round() as i32, (height * scale).round() as i32);
-            let d = st.dock_rect;
-            let x = (d.x + (d.w - w) / 2).clamp(st.work.x, (st.work.x + st.work.w - w).max(st.work.x));
-            let y = (d.y - h - (6.0 * scale) as i32).max(st.work.y);
-            st.panel_rect = Rect { x, y, w, h };
+            st.panel_rect = platform::place_panel(st.dock_rect, w, h, st.work, st.settings.vertical, (6.0 * scale) as i32);
             let p = st.panel_rect;
             self.panel.window().set_position(slint::PhysicalPosition::new(p.x, p.y));
         }
@@ -576,7 +740,18 @@ impl App {
         let Some(item) = self.state.borrow().items.iter().find(|i| i.id == id).cloned() else { return };
         self.panel.set_menu_title(clean_label(&item.name).into());
         self.panel.set_menu_favorite(item.favorite);
+        let ar = self.state.borrow().settings.arabic;
+        let targets = self
+            .categories()
+            .iter()
+            .filter(|c| c.id != item.category_id)
+            .map(|c| Target { id: c.id as i32, name: display_name(c, ar).into() })
+            .collect();
+        self.panel.set_targets(model(targets));
+        self.panel.set_choosing(false);
         self.panel.set_menu_id(id as i32);
+        self.fill_panel();
+        self.style(true);
     }
 
     fn menu_action(&self, action: &str) {
@@ -586,10 +761,24 @@ impl App {
         let result = match action {
             "open" => return self.launch(id),
             "location" => launch::reveal(&item),
+            "earlier" | "later" => {
+                let delta = if action == "earlier" { -1 } else { 1 };
+                let sort = self.categories().into_iter().find(|c| c.id == item.category_id).map(|c| c.sort).unwrap_or_default();
+                self.db.shift_item(item.category_id, &sort, id, delta).map_err(|e| e.to_string())
+            }
             "favorite" => self.db.toggle_favorite(id).map_err(|e| e.to_string()),
             "remove" => self.db.remove_item(id).map_err(|e| e.to_string()),
             _ => Ok(()),
         };
+        self.state.borrow_mut().message = result.err().unwrap_or_default();
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn move_to(&self, category: i64) {
+        let id = self.panel.get_menu_id() as i64;
+        self.panel.set_menu_id(-1);
+        let result = self.db.move_item(id, category).map_err(|e| e.to_string());
         self.state.borrow_mut().message = result.err().unwrap_or_default();
         self.fill_panel();
         self.style(true);
@@ -601,6 +790,7 @@ impl App {
         cat.sort = match cat.sort.as_str() {
             "name" => "recent",
             "recent" => "date",
+            "date" => "custom",
             _ => "name",
         }
         .into();
@@ -614,6 +804,8 @@ impl App {
         let Some(cat) = self.categories().into_iter().find(|c| c.id == id) else { return };
         if files::FILE_CATEGORIES.contains(&cat.key.as_str()) {
             self.scan_library(&cat.key);
+        } else if cat.key == "desktop" {
+            self.scan_desktop();
         } else {
             self.discover();
         }
@@ -769,6 +961,9 @@ impl App {
             opacity: s.opacity,
             arabic: s.arabic,
             autostart: platform::autostart_enabled(),
+            vertical: s.vertical,
+            locked: s.locked,
+            desktop_hidden: s.desktop_hidden,
         });
         let cats = self
             .categories()
@@ -780,7 +975,6 @@ impl App {
                 icon: category_icon(&c.icon),
                 icon_key: c.icon.as_str().into(),
                 visible: c.visible,
-                custom: c.is_custom(),
             })
             .collect();
         w.set_categories(model(cats));
@@ -812,7 +1006,13 @@ impl App {
 
     fn apply_prefs(&self) {
         let Some(p) = self.settings_window.borrow().as_ref().map(|w| w.get_prefs()) else { return };
+        let old = self.state.borrow().settings.clone();
         let s = Settings {
+            vertical: p.vertical,
+            locked: p.locked,
+            // Turning the dock around invalidates a dragged position.
+            position: old.position.filter(|_| old.vertical == p.vertical),
+            desktop_hidden: old.desktop_hidden,
             auto_hide: p.auto_hide,
             click_to_open: p.click_to_open,
             animations: p.animations,
@@ -837,6 +1037,9 @@ impl App {
             st.settings = s;
         }
         self.report(result);
+        if p.desktop_hidden != old.desktop_hidden {
+            self.set_desktop_hidden(p.desktop_hidden);
+        }
     }
 
     fn selected_category(&self) -> Option<Category> {
@@ -969,7 +1172,10 @@ impl App {
             self.db.import(&export)
         });
         if result.is_ok() {
-            if let Ok(s) = self.db.settings() {
+            if let Ok(mut s) = self.db.settings() {
+                // An imported file must not hide or reveal the desktop by itself.
+                s.desktop_hidden = self.state.borrow().settings.desktop_hidden;
+                let _ = self.db.save_settings(&s);
                 let mut st = self.state.borrow_mut();
                 st.collapsed = s.auto_hide;
                 st.settings = s;
@@ -993,6 +1199,26 @@ fn read_export(path: &Path) -> Result<crate::database::Export, String> {
     let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
     let export = serde_json::from_str(&text).map_err(|e| format!("Not a valid export file: {e}"))?;
     crate::security::sanitize_export(export)
+}
+
+fn restore_icons(db: &Database) -> Option<String> {
+    let token = db.value(RESTORE_KEY).ok().flatten().filter(|t| !t.is_empty())?;
+    match platform::show_desktop_icons(&token) {
+        Ok(()) => {
+            let _ = db.set_value(RESTORE_KEY, "");
+            None
+        }
+        Err(e) => Some(e),
+    }
+}
+
+/// `--restore-desktop`: brings the icons back and turns the preference off.
+pub fn restore_desktop(dir: &Path) -> Result<(), String> {
+    let db = Database::open(&dir.join("vyron.db")).map_err(|e| e.to_string())?;
+    let mut s = db.settings().map_err(|e| e.to_string())?;
+    s.desktop_hidden = false;
+    db.save_settings(&s).map_err(|e| e.to_string())?;
+    restore_icons(&db).map_or(Ok(()), Err)
 }
 
 fn connect_settings(w: &SettingsWindow) {
@@ -1030,6 +1256,19 @@ fn connect_settings(w: &SettingsWindow) {
             let result = a.db.remove_folder(&k, &p);
             a.state.borrow_mut().scanned.remove(k.as_str());
             a.report(result);
+        })
+    });
+    w.on_reset_position(|| {
+        with_app(|a| {
+            a.update_settings(|s| s.position = None);
+            a.settings_status("✓");
+        })
+    });
+    w.on_restore_categories(|| {
+        with_app(|a| {
+            let result = a.db.restore_default_categories();
+            a.report(result);
+            a.discover();
         })
     });
     w.on_rescan(|| with_app(|a| a.rescan()));
