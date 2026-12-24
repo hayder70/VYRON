@@ -1,8 +1,8 @@
 1 ICON "vyron.ico"
 1 24 "vyron.manifest"
 1 VERSIONINFO
-FILEVERSION 0,3,0,0
-PRODUCTVERSION 0,3,0,0
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -10,12 +10,14 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
+      VALUE "CompanyName", "URUK ARC-7"
       VALUE "ProductName", "VYRON"
-      VALUE "FileDescription", "VYRON desktop dock"
-      VALUE "FileVersion", "0.3.0"
-      VALUE "ProductVersion", "0.3.0"
+      VALUE "FileDescription", "VYRON"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0.0"
+      VALUE "InternalName", "VYRON"
       VALUE "OriginalFilename", "VYRON.exe"
-      VALUE "LegalCopyright", "GPL-3.0"
+      VALUE "LegalCopyright", "Copyright (C) 2026 URUK ARC-7. GPL-3.0."
     END
   END
   BLOCK "VarFileInfo"

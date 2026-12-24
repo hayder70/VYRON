@@ -14,7 +14,7 @@ jobs:
         include:
           - os: windows-latest
             file: target/release/vyron.exe
-            asset: VYRON.exe
+            asset: VYRON-Setup
             # Link the C runtime statically so no redistributable package is needed.
             rustflags: "-C target-feature=+crt-static"
           - os: ubuntu-22.04
@@ -35,7 +35,27 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-windows.ps1 target/release/vyron.exe
-      - shell: bash
+      - name: Build the installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          # Optional repository secrets; without them the installer is unsigned.
+          VYRON_PFX_BASE64: ${{ secrets.VYRON_PFX_BASE64 }}
+          VYRON_PFX_PASSWORD: ${{ secrets.VYRON_PFX_PASSWORD }}
+        run: |
+          choco install innosetup -y --no-progress
+          if ($env:VYRON_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'vyron.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:VYRON_PFX_BASE64))
+            try { ./scripts/build-installer.ps1 -SkipBuild -PfxFile $pfx } finally { Remove-Item $pfx }
+          } else {
+            ./scripts/build-installer.ps1 -SkipBuild
+          }
+      - name: Install, start and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-installer.ps1 (Get-Item dist/VYRON-Setup-*.exe).FullName
+      - if: runner.os == 'Linux'
         run: mkdir dist && cp "${{ matrix.file }}" "dist/${{ matrix.asset }}"
       - uses: actions/upload-artifact@v4
         with:
@@ -55,7 +75,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd dist && sha256sum * > SHA256SUMS
+          cd dist && rm -f SHA256SUMS.txt && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
           # The release may already exist when it was created on the website.
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes

@@ -15,6 +15,8 @@ pub struct Request {
     pub icon: String,
     /// Used to invalidate the cache when the file changes.
     pub mtime: i64,
+    /// Longest side in pixels.
+    pub size: u32,
 }
 
 pub struct Loader {
@@ -27,7 +29,7 @@ fn cache_name(r: &Request) -> String {
     format!("{:016x}.png", h.finish())
 }
 
-fn decode(path: &Path) -> Option<Pixels> {
+fn decode(path: &Path, size: u32) -> Option<Pixels> {
     if std::fs::metadata(path).ok()?.len() > MAX_SOURCE_BYTES {
         return None;
     }
@@ -39,14 +41,14 @@ fn decode(path: &Path) -> Option<Pixels> {
     reader.limits(limits);
     let img = reader.decode().ok()?;
     // `thumbnail` keeps the aspect ratio; never enlarge small icons.
-    let img = if img.width() > SIZE || img.height() > SIZE { img.thumbnail(SIZE, SIZE) } else { img };
+    let img = if img.width() > size || img.height() > size { img.thumbnail(size, size) } else { img };
     let img = img.into_rgba8();
     Some(Pixels { width: img.width(), height: img.height(), rgba: img.into_raw() })
 }
 
 pub fn produce(r: &Request, cache: &Path) -> Option<Pixels> {
     let cached = cache.join(cache_name(r));
-    if let Some(p) = decode(&cached) {
+    if let Some(p) = decode(&cached, r.size) {
         return Some(p);
     }
     let ext = crate::files::extension_of(&r.target);
@@ -54,13 +56,13 @@ pub fn produce(r: &Request, cache: &Path) -> Option<Pixels> {
     let mut made = None;
     #[cfg(unix)]
     if let Some(p) = platform::theme_icon(&r.icon) {
-        made = decode(&p);
+        made = decode(&p, r.size);
     }
     if made.is_none() && is_image {
-        made = decode(Path::new(&r.target));
+        made = decode(Path::new(&r.target), r.size);
     }
     if made.is_none() && !r.target.contains("://") && !r.target.ends_with(':') {
-        made = platform::shell_image(&r.target, SIZE as i32);
+        made = platform::shell_image(&r.target, r.size as i32);
     }
     let p = made?;
     let _ = image::save_buffer(&cached, &p.rgba, p.width, p.height, image::ExtendedColorType::Rgba8);
@@ -97,7 +99,7 @@ mod tests {
         std::fs::create_dir_all(&cache).unwrap();
         let src = dir.join("big.png");
         image::RgbaImage::from_pixel(400, 200, image::Rgba([1, 2, 3, 255])).save(&src).unwrap();
-        let r = Request { target: src.to_string_lossy().into(), icon: String::new(), mtime: 1 };
+        let r = Request { target: src.to_string_lossy().into(), icon: String::new(), mtime: 1, size: SIZE };
         let p = produce(&r, &cache).unwrap();
         assert_eq!((p.width, p.height), (64, 32));
         assert!(cache.join(cache_name(&r)).is_file());

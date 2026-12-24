@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+
+msgid "Off (manual)"
+msgstr "متوقف (يدوي)"
+
+msgid "By time of day"
+msgstr "حسب الوقت"
+
+msgid "Follow Windows light/dark"
+msgstr "حسب ويندوز فاتح/داكن"
+
+msgid "Everywhere"
+msgstr "كل الواجهة"
+
+msgid "Dock"
+msgstr "الشريط"
+
+msgid "Panels"
+msgstr "اللوحات"
+
+msgid "Desktop boxes"
+msgstr "صناديق سطح المكتب"
+
+msgid "Horizontal"
+msgstr "أفقي"
+
+msgid "Vertical"
+msgstr "عمودي"
+
+msgid "Left"
+msgstr "يسار"
+
+msgid "Centre"
+msgstr "وسط"
+
+msgid "Right"
+msgstr "يمين"
+
+msgid "Compact"
+msgstr "مدمج"
+
+msgid "Comfortable"
+msgstr "مريحة"
+
+msgid "Spacious"
+msgstr "واسعة"
+
+msgid "Manual"
+msgstr "يدوي"
+
+msgid "Balanced"
+msgstr "متوازن"
+
+msgid "Adaptive"
+msgstr "متكيّف"
+
+msgid "Images"
+msgstr "الصور"
+
+msgid "Video"
+msgstr "الفيديو"
+
+msgid "Audio"
+msgstr "الصوت"
+
+msgid "VYRON Settings"
+msgstr "إعدادات VYRON"
+
+msgid "General"
+msgstr "عام"
+
+msgid "Appearance Overview"
+msgstr "نظرة على المظهر"
+
+msgid "Themes"
+msgstr "الثيمات"
+
+msgid "Backgrounds"
+msgstr "الخلفيات"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "Panels & Layout"
+msgstr "اللوحات والترتيب"
+
+msgid "Animations & Effects"
+msgstr "الحركة والمؤثرات"
+
+msgid "Adaptive Behavior"
+msgstr "السلوك المتكيّف"
+
+msgid "Profiles"
+msgstr "ملفات المظهر"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "App Discovery"
+msgstr "اكتشاف البرامج"
+
+msgid "File Libraries"
+msgstr "مكتبات الملفات"
+
+msgid "Startup"
+msgstr "بدء التشغيل"
+
+msgid "Backup and Restore"
+msgstr "النسخ والاستعادة"
+
+msgid "About"
+msgstr "حول"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON مجاني ومفتوح المصدر، ويعمل دون إنترنت ودون حساب أو مفتاح تفعيل."
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "إخفاء أيقونات سطح المكتب (تظهر داخل VYRON)"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "ترتيب سطح المكتب في صناديق (عند إخفاء الأيقونات)"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "لا تُنقل أي ملفات ولا تُحذف. تعود الأيقونات عند الإلغاء أو إغلاق VYRON."
+
+msgid "Quit VYRON"
+msgstr "إغلاق VYRON"
+
+msgid "Remove from this computer"
+msgstr "الحذف من الجهاز"
+
+msgid "Also delete my settings"
+msgstr "احذف إعداداتي أيضاً"
+
+msgid "Remove VYRON from this computer…"
+msgstr "حذف VYRON من الجهاز…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "سيُحذف ما يلي، ويُلغى التشغيل مع النظام، وتعود أيقونات سطح المكتب. لا تُمسّ ملفاتك."
+
+msgid "Yes, remove now"
+msgstr "نعم، احذف الآن"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Panel preview"
+msgstr "معاينة اللوحة"
+
+msgid "Secondary text"
+msgstr "النص الثانوي"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "تُطبّق التغييرات مباشرة على الشريط. التراجع يعيد المظهر كما كان عند فتح الإعدادات."
+
+msgid "Undo changes made now"
+msgstr "تراجع عن تغييرات هذه الجلسة"
+
+msgid "Restore default appearance"
+msgstr "استعادة المظهر الافتراضي"
+
+msgid "Automatic switching"
+msgstr "التبديل التلقائي"
+
+msgid "Mode"
+msgstr "الطريقة"
+
+msgid "Day / light theme"
+msgstr "ثيم النهار / الفاتح"
+
+msgid "Night / dark theme"
+msgstr "ثيم الليل / الداكن"
+
+msgid "Day starts"
+msgstr "يبدأ النهار"
+
+msgid "Night starts"
+msgstr "يبدأ الليل"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "صورتك تُقرأ فقط من مكانها، ولا تُنقل ولا تُعدّل."
+
+msgid "Area"
+msgstr "المكان"
+
+msgid "Choose picture…"
+msgstr "اختيار صورة…"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Built-in backgrounds"
+msgstr "خلفيات جاهزة"
+
+msgid "Display mode"
+msgstr "طريقة العرض"
+
+msgid "Fill"
+msgstr "تعبئة"
+
+msgid "Fit"
+msgstr "احتواء"
+
+msgid "Stretch"
+msgstr "تمديد"
+
+msgid "Center"
+msgstr "توسيط"
+
+msgid "Tile"
+msgstr "تبليط"
+
+msgid "Brightness"
+msgstr "السطوع"
+
+msgid "Picture opacity"
+msgstr "وضوح الصورة"
+
+msgid "Blur"
+msgstr "التمويه"
+
+msgid "Tint amount"
+msgstr "قوة الصبغة"
+
+msgid "Tint colour"
+msgstr "لون الصبغة"
+
+msgid "Horizontal position"
+msgstr "الموضع الأفقي"
+
+msgid "Vertical position"
+msgstr "الموضع العمودي"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "انقر لوناً أو اكتب رمزه (‎#rrggbb) ثم Enter."
+
+msgid "Restore theme colours"
+msgstr "استعادة ألوان الثيم"
+
+msgid "Icon size"
+msgstr "حجم الأيقونات"
+
+msgid "Extra height"
+msgstr "ارتفاع إضافي"
+
+msgid "Icon spacing"
+msgstr "التباعد"
+
+msgid "Expanded layout (names under icons)"
+msgstr "وضع موسّع (أسماء تحت الأيقونات)"
+
+msgid "Orientation"
+msgstr "شكل الشريط"
+
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Gap above taskbar"
+msgstr "المسافة فوق شريط المهام"
+
+msgid "Monitor"
+msgstr "الشاشة"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "تثبيت الشريط (لا يتحرك بالخطأ)"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "لنقله: ألغِ التثبيت من زر القفل، ثم اسحب المقبض."
+
+msgid "Reset to default position"
+msgstr "إرجاع إلى الموضع الافتراضي"
+
+msgid "Auto-hide"
+msgstr "إخفاء تلقائي"
+
+msgid "Open panels by click instead of hover"
+msgstr "الفتح بالنقر بدل التمرير"
+
+msgid "Hover delay"
+msgstr "تأخير التمرير"
+
+msgid "Hide delay"
+msgstr "تأخير الإغلاق"
+
+msgid "Density"
+msgstr "الكثافة"
+
+msgid "Columns (most)"
+msgstr "أقصى عدد أعمدة"
+
+msgid "Rows before scrolling"
+msgstr "أقصى عدد صفوف"
+
+msgid "Corner radius"
+msgstr "استدارة الزوايا"
+
+msgid "Window opacity"
+msgstr "شفافية البرنامج"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "طريقة العرض (شبكة، قائمة، مدمج، معرض) تُختار من زر أعلى كل لوحة وتُحفظ لكل تصنيف."
+
+msgid "Subtle animation"
+msgstr "الحركة الخفيفة"
+
+msgid "Animation length"
+msgstr "مدة الحركة"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "وضع الأداء (بلا حركة ولا صور خلفية)"
+
+msgid "High contrast"
+msgstr "تباين عالٍ"
+
+msgid "Level"
+msgstr "المستوى"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "تبقى الأعمدة والأحجام كما اخترتها تماماً."
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "تصغر اللوحة عند قلة المحتوى وتبقى داخل الشاشة."
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "يختار VYRON أيضاً طريقة العرض المناسبة للتصنيفات التي لم تختر لها طريقة."
+
+msgid "No level ever changes the order of your items."
+msgstr "في كل المستويات لا يتغير ترتيب عناصرك أبداً."
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "يحفظ الملف الثيم والألوان والخلفيات والأحجام وطرق العرض."
+
+msgid "Profile name (for example Work)"
+msgstr "اسم الملف (مثلاً العمل)"
+
+msgid "Save current look"
+msgstr "حفظ المظهر الحالي"
+
+msgid "Import…"
+msgstr "استيراد…"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Rename"
+msgstr "تسمية"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Export…"
+msgstr "تصدير…"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "Show"
+msgstr "إظهار"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "حذف التصنيف لا يحذف أي ملف أو برنامج."
+
+msgid "Restore deleted categories"
+msgstr "استرجاع التصنيفات المحذوفة"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "لترتيب البرامج: انقر بالزر الأيمن ثم «نقل إلى» أو «تقديم/تأخير»."
+
+msgid "New category"
+msgstr "تصنيف جديد"
+
+msgid "Edit selected category"
+msgstr "تعديل التصنيف المحدد"
+
+msgid "Category name"
+msgstr "اسم التصنيف"
+
+msgid "Icon from file…"
+msgstr "أيقونة من ملف…"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "New"
+msgstr "جديد"
+
+msgid "Add to this category"
+msgstr "إضافة إلى هذا التصنيف"
+
+msgid "Application"
+msgstr "برنامج"
+
+msgid "File"
+msgstr "ملف"
+
+msgid "Folder"
+msgstr "مجلد"
+
+msgid "Add web link"
+msgstr "إضافة رابط"
+
+msgid "Application Discovery"
+msgstr "اكتشاف البرامج"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "يقرأ قائمة ابدأ (ويندوز) أو ملفات .desktop (لينكس) ومكتبات Steam و Epic. لا يعدّل أي شيء."
+
+msgid "Scan again now"
+msgstr "إعادة الفحص الآن"
+
+msgid "Restore removed entries"
+msgstr "استعادة العناصر المُزالة"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "تُفهرس المجلدات المختارة فقط. ملفاتك لا تُنقل ولا تُحذف."
+
+msgid "Include folder…"
+msgstr "تضمين مجلد…"
+
+msgid "Exclude folder…"
+msgstr "استثناء مجلد…"
+
+msgid "Refresh libraries"
+msgstr "تحديث المكتبات"
+
+msgid "Start VYRON when I sign in"
+msgstr "تشغيل VYRON مع النظام"
+
+msgid "Export settings…"
+msgstr "تصدير الإعدادات…"
+
+msgid "Import settings…"
+msgstr "استيراد الإعدادات…"
+
+msgid "Back up database…"
+msgstr "نسخة احتياطية لقاعدة البيانات…"
+
+msgid "Data is stored in: "
+msgstr "البيانات في: "
+
+msgid "Your apps and files, one hover away."
+msgstr "برامجك وملفاتك على بعد تمريرة."
+
+msgid "Done"
+msgstr "إلغاء التحديد"
+
+msgid "Select"
+msgstr "تحديد"
+
+msgid "Scanning…"
+msgstr "جارٍ الفحص…"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "+ Add"
+msgstr "+ إضافة"
+
+msgid "Looking…"
+msgstr "جارٍ البحث…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "لا توجد عناصر بعد. استخدم زر الإضافة."
+
+msgid "Selected: "
+msgstr "المحدد: "
+
+msgid "Move to…"
+msgstr "نقل إلى…"
+
+msgid "Move to:"
+msgstr "انقل إلى:"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Move to another category…"
+msgstr "نقل إلى تصنيف آخر…"
+
+msgid "Move earlier"
+msgstr "تقديم في الترتيب"
+
+msgid "Move later"
+msgstr "تأخير في الترتيب"
+
+msgid "Unfavorite"
+msgstr "إزالة من المفضلة"
+
+msgid "Favorite"
+msgstr "إضافة للمفضلة"
+
+msgid "Open file location"
+msgstr "فتح موقع الملف"
+
+msgid "Remove from library"
+msgstr "إزالة من المكتبة فقط"
+
+msgid "Uninstall program…"
+msgstr "إلغاء تثبيت البرنامج…"
+
+msgid "Uninstall"
+msgstr "إلغاء التثبيت"
+
+msgid "AI"
+msgstr "الذكاء الاصطناعي"
+
+msgid "Apps"
+msgstr "البرامج"
+
+msgid "Windows"
+msgstr "برامج ويندوز"
+
+msgid "Games"
+msgstr "الألعاب"
+
+msgid "Tools"
+msgstr "الأدوات"
+
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+msgid "Programs"
+msgstr "البرامج"
+
+msgid "Folders"
+msgstr "المجلدات"
+
+msgid "Documents and files"
+msgstr "المستندات والملفات"
+
+msgid "Grid"
+msgstr "شبكة"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Gallery"
+msgstr "معرض"
+
+msgid "Recent"
+msgstr "الأحدث استخداماً"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "My order"
+msgstr "ترتيبي"
+
+msgid "A–Z"
+msgstr "الاسم"
+
+msgid "WEB"
+msgstr "ويب"
+
+msgid "Moved to"
+msgstr "نُقل إلى"
+
+msgid "Drop on a category icon in the dock"
+msgstr "أفلِت فوق أيقونة التصنيف في الشريط"
+
+msgid "Looking for the uninstaller…"
+msgstr "جارٍ البحث عن أداة الإزالة…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "إلغاء تثبيت «{}»؟"
+
+msgid "The program's own uninstaller will run:"
+msgstr "ستعمل أداة الإزالة الخاصة بالبرنامج:"
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "لم أجد أداة إزالة بهذا الاسم. ستُفتح صفحة البرامج في ويندوز."
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "سيُطلب من Steam إزالة اللعبة رقم {}."
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "ستُزال الحزم التالية (قد يُطلب منك الإذن):"
+
+msgid "Primary accent"
+msgstr "اللون الأساسي"
+
+msgid "Secondary accent"
+msgstr "اللون الثانوي"
+
+msgid "Background"
+msgstr "الخلفية"
+
+msgid "Panel background"
+msgstr "خلفية اللوحات"
+
+msgid "Dock background"
+msgstr "خلفية الشريط"
+
+msgid "Text"
+msgstr "النص"
+
+msgid "Border"
+msgstr "الحدود"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "أدخل اسماً من 1 إلى 60 حرفاً."
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "استورد فقط الملفات التي صدّرتها بنفسك: قد تفتح عناصرها برامج على الجهاز. متابعة؟"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "تعذرت قراءة صورة الخلفية؛ يظهر اللون العادي."
+
+msgid "Choose a picture stored on this computer."
+msgstr "اختر صورة محفوظة على هذا الجهاز."
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "استخدم رمز لون مثل ‎#1a2b3c."
+
+msgid "No picture for this area"
+msgstr "لا توجد صورة لهذا المكان"
+
+msgid "Missing:"
+msgstr "مفقودة:"
+
+msgid "Show on the desktop"
+msgstr "إظهار على سطح المكتب"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "اسحب الصندوق من عنوانه لنقله. اسحب عنصراً إلى صندوق آخر لنقله إليه."
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "انقر بالزر الأيمن على عنصر لإخفائه. استخدم زر «+ سطح المكتب» في اللوحة لإظهار القسم على سطح المكتب."
+
+msgid "Show hidden boxes and reset positions"
+msgstr "إظهار الصناديق المخفية وإعادة المواضع"
+
+msgid "Desktop wallpaper"
+msgstr "خلفية سطح المكتب"
+
+msgid "Choose wallpaper…"
+msgstr "اختيار خلفية…"
+
+msgid "Restore previous wallpaper"
+msgstr "استعادة الخلفية السابقة"

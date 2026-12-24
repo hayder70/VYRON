@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgid "Off (manual)"
+msgstr "オフ（手動）"
+
+msgid "By time of day"
+msgstr "時刻で切り替え"
+
+msgid "Follow Windows light/dark"
+msgstr "Windows のライト/ダークに従う"
+
+msgid "Everywhere"
+msgstr "すべて"
+
+msgid "Dock"
+msgstr "ドック"
+
+msgid "Panels"
+msgstr "パネル"
+
+msgid "Desktop boxes"
+msgstr "デスクトップボックス"
+
+msgid "Horizontal"
+msgstr "横"
+
+msgid "Vertical"
+msgstr "縦"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Centre"
+msgstr "中央"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Compact"
+msgstr "コンパクト"
+
+msgid "Comfortable"
+msgstr "標準"
+
+msgid "Spacious"
+msgstr "ゆったり"
+
+msgid "Manual"
+msgstr "手動"
+
+msgid "Balanced"
+msgstr "バランス"
+
+msgid "Adaptive"
+msgstr "自動調整"
+
+msgid "Images"
+msgstr "画像"
+
+msgid "Video"
+msgstr "動画"
+
+msgid "Audio"
+msgstr "音声"
+
+msgid "VYRON Settings"
+msgstr "VYRON の設定"
+
+msgid "General"
+msgstr "全般"
+
+msgid "Appearance Overview"
+msgstr "外観の概要"
+
+msgid "Themes"
+msgstr "テーマ"
+
+msgid "Backgrounds"
+msgstr "背景"
+
+msgid "Colors"
+msgstr "色"
+
+msgid "Panels & Layout"
+msgstr "パネルとレイアウト"
+
+msgid "Animations & Effects"
+msgstr "アニメーションと効果"
+
+msgid "Adaptive Behavior"
+msgstr "自動調整の動作"
+
+msgid "Profiles"
+msgstr "プロファイル"
+
+msgid "Categories"
+msgstr "カテゴリ"
+
+msgid "App Discovery"
+msgstr "アプリの検出"
+
+msgid "File Libraries"
+msgstr "ファイルライブラリ"
+
+msgid "Startup"
+msgstr "スタートアップ"
+
+msgid "Backup and Restore"
+msgstr "バックアップと復元"
+
+msgid "About"
+msgstr "バージョン情報"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON は無料のオープンソースです。オフラインで動作し、アカウントもキーも不要です。"
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "デスクトップアイコンを隠す（VYRON 内に表示）"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "整理ボックスを表示（アイコン非表示中）"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "ファイルは移動も削除もされません。オフにするか VYRON を終了するとアイコンが戻ります。"
+
+msgid "Quit VYRON"
+msgstr "VYRON を終了"
+
+msgid "Remove from this computer"
+msgstr "このコンピューターから削除"
+
+msgid "Also delete my settings"
+msgstr "設定も削除する"
+
+msgid "Remove VYRON from this computer…"
+msgstr "VYRON をこのコンピューターから削除…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "次の項目を削除し、自動起動を解除してアイコンを戻します。あなたのファイルは変更しません。"
+
+msgid "Yes, remove now"
+msgstr "はい、今すぐ削除"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Panel preview"
+msgstr "パネルのプレビュー"
+
+msgid "Secondary text"
+msgstr "補助テキスト"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "変更はすぐに反映されます。元に戻すと設定を開いた時点の外観になります。"
+
+msgid "Undo changes made now"
+msgstr "今回の変更を元に戻す"
+
+msgid "Restore default appearance"
+msgstr "既定の外観に戻す"
+
+msgid "Automatic switching"
+msgstr "自動切り替え"
+
+msgid "Mode"
+msgstr "モード"
+
+msgid "Day / light theme"
+msgstr "昼/ライトテーマ"
+
+msgid "Night / dark theme"
+msgstr "夜/ダークテーマ"
+
+msgid "Day starts"
+msgstr "昼の開始"
+
+msgid "Night starts"
+msgstr "夜の開始"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "画像は元の場所から読み込むだけで、移動も変更もしません。"
+
+msgid "Area"
+msgstr "場所"
+
+msgid "Choose picture…"
+msgstr "画像を選択…"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Built-in backgrounds"
+msgstr "内蔵の背景"
+
+msgid "Display mode"
+msgstr "表示方法"
+
+msgid "Fill"
+msgstr "塗りつぶし"
+
+msgid "Fit"
+msgstr "合わせる"
+
+msgid "Stretch"
+msgstr "引き伸ばし"
+
+msgid "Center"
+msgstr "中央に表示"
+
+msgid "Tile"
+msgstr "並べて表示"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Picture opacity"
+msgstr "画像の不透明度"
+
+msgid "Blur"
+msgstr "ぼかし"
+
+msgid "Tint amount"
+msgstr "色味の強さ"
+
+msgid "Tint colour"
+msgstr "色味の色"
+
+msgid "Horizontal position"
+msgstr "横位置"
+
+msgid "Vertical position"
+msgstr "縦位置"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "色をクリックするか、#rrggbb を入力して Enter を押します。"
+
+msgid "Restore theme colours"
+msgstr "テーマの色に戻す"
+
+msgid "Icon size"
+msgstr "アイコンの大きさ"
+
+msgid "Extra height"
+msgstr "追加の高さ"
+
+msgid "Icon spacing"
+msgstr "アイコンの間隔"
+
+msgid "Expanded layout (names under icons)"
+msgstr "拡張表示（アイコンの下に名前）"
+
+msgid "Orientation"
+msgstr "向き"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Gap above taskbar"
+msgstr "タスクバーとの間隔"
+
+msgid "Monitor"
+msgstr "モニター"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "ドックを固定（誤移動防止）"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "移動するには南京錠ボタンで解除し、つまみをドラッグします。"
+
+msgid "Reset to default position"
+msgstr "既定の位置に戻す"
+
+msgid "Auto-hide"
+msgstr "自動的に隠す"
+
+msgid "Open panels by click instead of hover"
+msgstr "ホバーではなくクリックで開く"
+
+msgid "Hover delay"
+msgstr "ホバーの遅延"
+
+msgid "Hide delay"
+msgstr "閉じるまでの遅延"
+
+msgid "Density"
+msgstr "密度"
+
+msgid "Columns (most)"
+msgstr "最大列数"
+
+msgid "Rows before scrolling"
+msgstr "スクロール前の行数"
+
+msgid "Corner radius"
+msgstr "角の丸み"
+
+msgid "Window opacity"
+msgstr "ウィンドウの不透明度"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "グリッド・リストなどは各パネル上部のボタンで選び、カテゴリごとに保存されます。"
+
+msgid "Subtle animation"
+msgstr "控えめなアニメーション"
+
+msgid "Animation length"
+msgstr "アニメーションの長さ"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "軽量モード（アニメと画像なし）"
+
+msgid "High contrast"
+msgstr "ハイコントラスト"
+
+msgid "Level"
+msgstr "レベル"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "列と大きさは設定どおりのままです。"
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "内容が少ないとパネルは小さくなり、画面内に収まります。"
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "未指定のカテゴリには VYRON が適した表示を選びます。"
+
+msgid "No level ever changes the order of your items."
+msgstr "どのレベルでも項目の順序は変えません。"
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "プロファイルはテーマ、色、背景、大きさ、表示を保存します。"
+
+msgid "Profile name (for example Work)"
+msgstr "プロファイル名（例：仕事）"
+
+msgid "Save current look"
+msgstr "現在の外観を保存"
+
+msgid "Import…"
+msgstr "インポート…"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Export…"
+msgstr "エクスポート…"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Hide"
+msgstr "非表示"
+
+msgid "Show"
+msgstr "表示"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "カテゴリを削除してもファイルやプログラムは消えません。"
+
+msgid "Restore deleted categories"
+msgstr "削除したカテゴリを復元"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "並べ替えは右クリックから移動・前へ・後ろへを選びます。"
+
+msgid "New category"
+msgstr "新しいカテゴリ"
+
+msgid "Edit selected category"
+msgstr "選択中のカテゴリを編集"
+
+msgid "Category name"
+msgstr "カテゴリ名"
+
+msgid "Icon from file…"
+msgstr "ファイルからアイコン…"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "New"
+msgstr "新規"
+
+msgid "Add to this category"
+msgstr "このカテゴリに追加"
+
+msgid "Application"
+msgstr "アプリ"
+
+msgid "File"
+msgstr "ファイル"
+
+msgid "Folder"
+msgstr "フォルダー"
+
+msgid "Add web link"
+msgstr "Web リンクを追加"
+
+msgid "Application Discovery"
+msgstr "アプリの検出"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "スタートメニューや .desktop、Steam、Epic を読み取るだけで変更しません。"
+
+msgid "Scan again now"
+msgstr "今すぐ再スキャン"
+
+msgid "Restore removed entries"
+msgstr "削除した項目を復元"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "ここにあるフォルダーだけを必要時に読み込みます。ファイルは移動・削除しません。"
+
+msgid "Include folder…"
+msgstr "フォルダーを追加…"
+
+msgid "Exclude folder…"
+msgstr "フォルダーを除外…"
+
+msgid "Refresh libraries"
+msgstr "ライブラリを更新"
+
+msgid "Start VYRON when I sign in"
+msgstr "サインイン時に VYRON を起動"
+
+msgid "Export settings…"
+msgstr "設定をエクスポート…"
+
+msgid "Import settings…"
+msgstr "設定をインポート…"
+
+msgid "Back up database…"
+msgstr "データベースをバックアップ…"
+
+msgid "Data is stored in: "
+msgstr "データの保存先："
+
+msgid "Your apps and files, one hover away."
+msgstr "アプリもファイルもすぐそばに。"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Select"
+msgstr "選択"
+
+msgid "Scanning…"
+msgstr "スキャン中…"
+
+msgid "Refresh"
+msgstr "更新"
+
+msgid "+ Add"
+msgstr "+ 追加"
+
+msgid "Looking…"
+msgstr "検索中…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "まだ何もありません。「+ 追加」を使ってください。"
+
+msgid "Selected: "
+msgstr "選択中："
+
+msgid "Move to…"
+msgstr "移動先…"
+
+msgid "Move to:"
+msgstr "移動先："
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Move to another category…"
+msgstr "別のカテゴリへ移動…"
+
+msgid "Move earlier"
+msgstr "前へ"
+
+msgid "Move later"
+msgstr "後ろへ"
+
+msgid "Unfavorite"
+msgstr "お気に入りを解除"
+
+msgid "Favorite"
+msgstr "お気に入りに追加"
+
+msgid "Open file location"
+msgstr "ファイルの場所を開く"
+
+msgid "Remove from library"
+msgstr "ライブラリから削除"
+
+msgid "Uninstall program…"
+msgstr "プログラムをアンインストール…"
+
+msgid "Uninstall"
+msgstr "アンインストール"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "Apps"
+msgstr "アプリ"
+
+msgid "Windows"
+msgstr "Windows アプリ"
+
+msgid "Games"
+msgstr "ゲーム"
+
+msgid "Tools"
+msgstr "ツール"
+
+msgid "Desktop"
+msgstr "デスクトップ"
+
+msgid "Programs"
+msgstr "プログラム"
+
+msgid "Folders"
+msgstr "フォルダー"
+
+msgid "Documents and files"
+msgstr "ドキュメントとファイル"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "Gallery"
+msgstr "ギャラリー"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "My order"
+msgstr "自分の順"
+
+msgid "A–Z"
+msgstr "名前順"
+
+msgid "WEB"
+msgstr "WEB"
+
+msgid "Moved to"
+msgstr "移動しました："
+
+msgid "Drop on a category icon in the dock"
+msgstr "ドックのカテゴリアイコンにドロップ"
+
+msgid "Looking for the uninstaller…"
+msgstr "アンインストーラーを検索中…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "「{}」をアンインストールしますか？"
+
+msgid "The program's own uninstaller will run:"
+msgstr "プログラム付属のアンインストーラーを実行します："
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "該当するアンインストーラーがないため、Windows のアプリ一覧を開きます。"
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "Steam にゲーム {} のアンインストールを依頼します。"
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "次のパッケージを削除します（許可を求められる場合があります）："
+
+msgid "Primary accent"
+msgstr "メインのアクセント"
+
+msgid "Secondary accent"
+msgstr "サブのアクセント"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Panel background"
+msgstr "パネルの背景"
+
+msgid "Dock background"
+msgstr "ドックの背景"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Border"
+msgstr "枠線"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "1～60 文字の名前を入力してください。"
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "自分で書き出したファイルだけを読み込んでください。続行しますか？"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "背景画像を読み込めないため、単色を表示します。"
+
+msgid "Choose a picture stored on this computer."
+msgstr "このコンピューター内の画像を選んでください。"
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "#1a2b3c の形式で入力してください。"
+
+msgid "No picture for this area"
+msgstr "この場所の画像はありません"
+
+msgid "Missing:"
+msgstr "見つかりません："
+
+msgid "Show on the desktop"
+msgstr "デスクトップに表示"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "タイトルをドラッグでボックス移動、項目は別のボックスへドラッグできます。"
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "右クリックで項目を隠せます。パネルの「+ デスクトップ」ボタンでその区分をデスクトップに表示します。"
+
+msgid "Show hidden boxes and reset positions"
+msgstr "非表示のボックスを戻し位置をリセット"
+
+msgid "Desktop wallpaper"
+msgstr "デスクトップの壁紙"
+
+msgid "Choose wallpaper…"
+msgstr "壁紙を選択…"
+
+msgid "Restore previous wallpaper"
+msgstr "前の壁紙に戻す"

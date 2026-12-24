@@ -1,10 +1,12 @@
-import { Theme, L } from "theme.slint";
+import { Theme } from "theme.slint";
 
 export struct DockEntry {
     id: int,
     name: string,
     icon: image,
     color: color,
+    // Built-in symbols take the text colour; pictures keep their own.
+    tintable: bool,
 }
 
 component DockButton inherits Rectangle {
@@ -12,35 +14,49 @@ component DockButton inherits Rectangle {
     in property <color> tint;
     in property <length> icon-size;
     in property <bool> active;
-    in property <bool> animate-on;
     in property <bool> dim;
     in property <bool> vertical;
+    in property <bool> tintable: true;
+    in property <string> label;
     callback entered();
     callback left();
     callback clicked <=> touch.clicked;
 
-    border-radius: 12px;
+    border-radius: max(0px, Theme.radius - 4px);
     background: active ? Theme.hover : touch.has-hover ? Theme.surface : transparent;
+    animate background { duration: 120ms * Theme.motion; }
 
     Image {
-        property <length> s: touch.has-hover ? root.icon-size * 1.16 : root.icon-size;
+        property <length> s: touch.has-hover ? root.icon-size * 1.14 : root.icon-size;
         source: root.icon;
         width: s;
         height: s;
+        colorize: root.tintable ? Theme.text : transparent;
         x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2 - (root.vertical ? 0px : 2px);
+        y: (parent.height - self.height) / 2 - (root.label != "" ? 7px : root.vertical ? 0px : 2px);
         opacity: root.dim ? 0.6 : 1;
-        animate width, height { duration: root.animate-on ? 110ms : 0ms; easing: ease-out; }
+        animate width, height { duration: 110ms * Theme.motion; easing: ease-out; }
+    }
+    if root.label != "": Text {
+        x: 2px;
+        width: parent.width - 4px;
+        y: parent.height - self.height - 7px;
+        text: root.label;
+        color: root.active ? Theme.text : Theme.muted;
+        font-size: 9px;
+        horizontal-alignment: center;
+        overflow: elide;
     }
     // Colour mark: under the icon when horizontal, beside it when vertical.
     Rectangle {
-        property <length> long: root.active ? 16px : 6px;
+        property <length> long: root.active ? 16px : 4px;
         width: root.vertical ? 3px : long;
         height: root.vertical ? long : 3px;
         border-radius: 1.5px;
         x: root.vertical ? 2px : (parent.width - self.width) / 2;
-        y: root.vertical ? (parent.height - self.height) / 2 : parent.height - 5px;
+        y: root.vertical ? (parent.height - self.height) / 2 : parent.height - 4px;
         background: root.tint;
+        animate width, height { duration: 140ms * Theme.motion; easing: ease-out; }
     }
     touch := TouchArea {
         changed has-hover => {
@@ -54,7 +70,11 @@ export component DockWindow inherits Window {
     icon: @image-url("../assets/branding/vyron.png");
     no-frame: true;
     always-on-top: true;
-    background: Theme.bg;
+    background: Theme.dock-bg;
+
+    in property <image> wallpaper;
+    in property <bool> has-wallpaper;
+    in property <bool> labels;
 
     in property <[DockEntry]> entries;
     in property <int> active: -1;
@@ -64,7 +84,6 @@ export component DockWindow inherits Window {
     in property <length> win-width: 400px;
     in property <length> win-height: 58px;
     in property <bool> collapsed;
-    in property <bool> animate-on: true;
     in property <bool> vertical;
     in property <bool> locked: true;
     in property <bool> desktop-hidden;
@@ -96,10 +115,16 @@ export component DockWindow inherits Window {
             clicked => { root.reveal(); }
         }
     }
+    if root.has-wallpaper && !root.collapsed: Image {
+        source: root.wallpaper;
+        width: 100%;
+        height: 100%;
+        image-fit: fill;
+    }
     if !root.collapsed: Rectangle {
         border-width: 1px;
         border-color: root.locked ? Theme.line : Theme.accent;
-        border-radius: 16px;
+        border-radius: Theme.radius;
 
         // Dragging on empty dock space also moves it while unlocked.
         TouchArea {
@@ -145,7 +170,7 @@ export component DockWindow inherits Window {
             tint: entry.color;
             icon-size: root.icon-size;
             active: root.active == entry.id;
-            animate-on: root.animate-on;
+            
             entered => { root.entry-hovered(entry.id); }
             left => { root.entry-left(entry.id); }
             clicked => { root.entry-clicked(entry.id); }
@@ -163,7 +188,7 @@ export component DockWindow inherits Window {
             tint: root.desktop-hidden ? Theme.accent : transparent;
             active: root.desktop-hidden;
             icon-size: root.icon-size * 0.85;
-            animate-on: root.animate-on;
+            
             clicked => { root.desktop-clicked(); }
         }
         // Always visible (pin) or hidden until the pointer touches it.
@@ -177,7 +202,7 @@ export component DockWindow inherits Window {
             icon: root.auto-hide ? @image-url("../assets/icons/autohide.svg") : @image-url("../assets/icons/pin.svg");
             tint: root.auto-hide ? Theme.accent : transparent;
             icon-size: root.icon-size * 0.8;
-            animate-on: root.animate-on;
+            
             clicked => { root.autohide-clicked(); }
         }
         DockButton {
@@ -191,7 +216,7 @@ export component DockWindow inherits Window {
             tint: transparent;
             icon-size: root.icon-size * 0.75;
             dim: root.locked;
-            animate-on: root.animate-on;
+            
             clicked => { root.lock-clicked(); }
         }
         DockButton {
@@ -205,7 +230,7 @@ export component DockWindow inherits Window {
             tint: transparent;
             icon-size: root.icon-size * 0.8;
             dim: true;
-            animate-on: root.animate-on;
+            
             clicked => { root.settings-clicked(); }
         }
     }

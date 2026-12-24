@@ -4561,9 +4561,10 @@ dependencies = [
 
 [[package]]
 name = "vyron"
-version = "0.3.0"
+version = "1.0.0"
 dependencies = [
  "image",
+ "libc",
  "lofty",
  "rfd",
  "rusqlite",

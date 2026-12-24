@@ -12,15 +12,15 @@ const HEADER: i32 = 40;
 const MAX_ROWS: usize = 4;
 const GAP: i32 = 14;
 
-/// (English, Arabic, colour)
-pub const GROUPS: [(&str, &str, u32); 7] = [
-    ("Programs", "البرامج", 0x5b8cff),
-    ("AI", "الذكاء الاصطناعي", 0x9d7bff),
-    ("Folders", "المجلدات", 0xe0a84e),
-    ("Images", "الصور", 0x4ec9a5),
-    ("Video", "الفيديو", 0xe06c75),
-    ("Audio", "الصوت", 0xd675c9),
-    ("Documents and files", "المستندات والملفات", 0x8d99ae),
+/// (name, colour)
+pub const GROUPS: [(&str, u32); 7] = [
+    ("Programs", 0x5b8cff),
+    ("AI", 0x9d7bff),
+    ("Folders", 0xe0a84e),
+    ("Images", 0x4ec9a5),
+    ("Video", 0xe06c75),
+    ("Audio", 0xd675c9),
+    ("Documents and files", 0x8d99ae),
 ];
 
 fn group_of(f: &Found) -> usize {
@@ -41,10 +41,11 @@ fn group_of(f: &Found) -> usize {
 }
 
 /// Non-empty groups in display order, each sorted by name.
-pub fn group(entries: Vec<Found>) -> Vec<(usize, Vec<Found>)> {
+/// `chosen` is the group the person dragged an entry to, if any.
+pub fn group(entries: Vec<Found>, chosen: impl Fn(&Found) -> Option<usize>) -> Vec<(usize, Vec<Found>)> {
     let mut groups: Vec<Vec<Found>> = GROUPS.iter().map(|_| Vec::new()).collect();
     for f in entries {
-        let g = group_of(&f);
+        let g = chosen(&f).filter(|g| *g < GROUPS.len()).unwrap_or_else(|| group_of(&f));
         groups[g].push(f);
     }
     for g in &mut groups {
@@ -91,7 +92,7 @@ mod tests {
             f("Game", "/d/g.lnk", ItemKind::App),
             f("Stuff", "/d/Stuff", ItemKind::Folder),
             f("r.pdf", "/d/r.pdf", ItemKind::File),
-        ]);
+        ], |_| None);
         assert_eq!(g.iter().map(|(i, v)| (*i, v.len())).collect::<Vec<_>>(), [(0, 1), (1, 1), (2, 1), (3, 2), (6, 1)]);
         assert_eq!(g[3].1[0].name, "a.JPG");
     }

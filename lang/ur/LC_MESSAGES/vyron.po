@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ur\n"
+
+msgid "Off (manual)"
+msgstr "بند (دستی)"
+
+msgid "By time of day"
+msgstr "وقت کے مطابق"
+
+msgid "Follow Windows light/dark"
+msgstr "Windows لائٹ/ڈارک کے مطابق"
+
+msgid "Everywhere"
+msgstr "ہر جگہ"
+
+msgid "Dock"
+msgstr "ڈاک"
+
+msgid "Panels"
+msgstr "پینل"
+
+msgid "Desktop boxes"
+msgstr "ڈیسک ٹاپ باکس"
+
+msgid "Horizontal"
+msgstr "افقی"
+
+msgid "Vertical"
+msgstr "عمودی"
+
+msgid "Left"
+msgstr "بائیں"
+
+msgid "Centre"
+msgstr "درمیان"
+
+msgid "Right"
+msgstr "دائیں"
+
+msgid "Compact"
+msgstr "مختصر"
+
+msgid "Comfortable"
+msgstr "آرام دہ"
+
+msgid "Spacious"
+msgstr "کشادہ"
+
+msgid "Manual"
+msgstr "دستی"
+
+msgid "Balanced"
+msgstr "متوازن"
+
+msgid "Adaptive"
+msgstr "خودکار موافق"
+
+msgid "Images"
+msgstr "تصاویر"
+
+msgid "Video"
+msgstr "ویڈیو"
+
+msgid "Audio"
+msgstr "آڈیو"
+
+msgid "VYRON Settings"
+msgstr "VYRON ترتیبات"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "Appearance Overview"
+msgstr "ظاہری شکل کا جائزہ"
+
+msgid "Themes"
+msgstr "تھیمز"
+
+msgid "Backgrounds"
+msgstr "پس منظر"
+
+msgid "Colors"
+msgstr "رنگ"
+
+msgid "Panels & Layout"
+msgstr "پینل اور ترتیب"
+
+msgid "Animations & Effects"
+msgstr "حرکت اور اثرات"
+
+msgid "Adaptive Behavior"
+msgstr "موافق رویہ"
+
+msgid "Profiles"
+msgstr "پروفائلز"
+
+msgid "Categories"
+msgstr "زمرے"
+
+msgid "App Discovery"
+msgstr "ایپ کی دریافت"
+
+msgid "File Libraries"
+msgstr "فائل لائبریریاں"
+
+msgid "Startup"
+msgstr "اسٹارٹ اپ"
+
+msgid "Backup and Restore"
+msgstr "بیک اپ اور بحالی"
+
+msgid "About"
+msgstr "تعارف"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON مفت اور اوپن سورس ہے۔ یہ بغیر اکاؤنٹ یا کلید کے آف لائن چلتا ہے۔"
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "ڈیسک ٹاپ آئیکن چھپائیں (VYRON میں نظر آئیں گے)"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "ترتیب والے باکس (جب آئیکن چھپے ہوں)"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "کوئی فائل منتقل یا حذف نہیں ہوتی۔ اسے بند کرنے یا VYRON سے نکلنے پر آئیکن واپس آ جاتے ہیں۔"
+
+msgid "Quit VYRON"
+msgstr "VYRON بند کریں"
+
+msgid "Remove from this computer"
+msgstr "اس کمپیوٹر سے ہٹائیں"
+
+msgid "Also delete my settings"
+msgstr "میری ترتیبات بھی حذف کریں"
+
+msgid "Remove VYRON from this computer…"
+msgstr "اس کمپیوٹر سے VYRON ہٹائیں…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "درج ذیل حذف ہوگا، خودکار آغاز بند ہوگا اور آئیکن بحال ہوں گے۔ آپ کی فائلیں محفوظ رہیں گی۔"
+
+msgid "Yes, remove now"
+msgstr "ہاں، ابھی ہٹائیں"
+
+msgid "Cancel"
+msgstr "منسوخ کریں"
+
+msgid "Panel preview"
+msgstr "پینل کا پیش منظر"
+
+msgid "Secondary text"
+msgstr "ثانوی متن"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "تبدیلیاں فوراً لاگو ہوتی ہیں۔ واپس لینے پر ترتیبات کھولتے وقت کی شکل لوٹتی ہے۔"
+
+msgid "Undo changes made now"
+msgstr "ابھی کی تبدیلیاں واپس لیں"
+
+msgid "Restore default appearance"
+msgstr "طے شدہ شکل بحال کریں"
+
+msgid "Automatic switching"
+msgstr "خودکار تبدیلی"
+
+msgid "Mode"
+msgstr "طریقہ"
+
+msgid "Day / light theme"
+msgstr "دن / ہلکی تھیم"
+
+msgid "Night / dark theme"
+msgstr "رات / گہری تھیم"
+
+msgid "Day starts"
+msgstr "دن کا آغاز"
+
+msgid "Night starts"
+msgstr "رات کا آغاز"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "آپ کی تصویر صرف پڑھی جاتی ہے؛ منتقل یا تبدیل نہیں کی جاتی۔"
+
+msgid "Area"
+msgstr "جگہ"
+
+msgid "Choose picture…"
+msgstr "تصویر منتخب کریں…"
+
+msgid "Remove"
+msgstr "ہٹائیں"
+
+msgid "Built-in backgrounds"
+msgstr "شامل پس منظر"
+
+msgid "Display mode"
+msgstr "دکھانے کا طریقہ"
+
+msgid "Fill"
+msgstr "بھریں"
+
+msgid "Fit"
+msgstr "فٹ"
+
+msgid "Stretch"
+msgstr "پھیلائیں"
+
+msgid "Center"
+msgstr "مرکز"
+
+msgid "Tile"
+msgstr "ٹائل"
+
+msgid "Brightness"
+msgstr "روشنی"
+
+msgid "Picture opacity"
+msgstr "تصویر کی دھندلاہٹ"
+
+msgid "Blur"
+msgstr "دھندلا پن"
+
+msgid "Tint amount"
+msgstr "رنگت کی مقدار"
+
+msgid "Tint colour"
+msgstr "رنگت کا رنگ"
+
+msgid "Horizontal position"
+msgstr "افقی مقام"
+
+msgid "Vertical position"
+msgstr "عمودی مقام"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "رنگ پر کلک کریں یا #rrggbb لکھ کر Enter دبائیں۔"
+
+msgid "Restore theme colours"
+msgstr "تھیم کے رنگ بحال کریں"
+
+msgid "Icon size"
+msgstr "آئیکن کا سائز"
+
+msgid "Extra height"
+msgstr "اضافی اونچائی"
+
+msgid "Icon spacing"
+msgstr "آئیکن کا فاصلہ"
+
+msgid "Expanded layout (names under icons)"
+msgstr "توسیعی ترتیب (آئیکن کے نیچے نام)"
+
+msgid "Orientation"
+msgstr "سمت"
+
+msgid "Position"
+msgstr "مقام"
+
+msgid "Gap above taskbar"
+msgstr "ٹاسک بار سے فاصلہ"
+
+msgid "Monitor"
+msgstr "مانیٹر"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "ڈاک مقفل کریں (غلطی سے نہ ہلے)"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "منتقل کرنے کے لیے تالا کھولیں، پھر ہینڈل گھسیٹیں۔"
+
+msgid "Reset to default position"
+msgstr "طے شدہ مقام پر لائیں"
+
+msgid "Auto-hide"
+msgstr "خودکار چھپائیں"
+
+msgid "Open panels by click instead of hover"
+msgstr "ہوور کے بجائے کلک سے کھولیں"
+
+msgid "Hover delay"
+msgstr "ہوور کی تاخیر"
+
+msgid "Hide delay"
+msgstr "بند ہونے کی تاخیر"
+
+msgid "Density"
+msgstr "کثافت"
+
+msgid "Columns (most)"
+msgstr "زیادہ سے زیادہ کالم"
+
+msgid "Rows before scrolling"
+msgstr "اسکرول سے پہلے قطاریں"
+
+msgid "Corner radius"
+msgstr "کونوں کی گولائی"
+
+msgid "Window opacity"
+msgstr "ونڈو کی شفافیت"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "گرڈ، فہرست وغیرہ پینل کے اوپر والے بٹن سے چنیں؛ ہر زمرے کے لیے یاد رہتا ہے۔"
+
+msgid "Subtle animation"
+msgstr "ہلکی حرکت"
+
+msgid "Animation length"
+msgstr "حرکت کا دورانیہ"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "ہلکا موڈ (بغیر حرکت اور تصاویر)"
+
+msgid "High contrast"
+msgstr "زیادہ تضاد"
+
+msgid "Level"
+msgstr "سطح"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "کالم اور سائز آپ کی ترتیب کے مطابق رہتے ہیں۔"
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "کم مواد پر پینل چھوٹا ہو جاتا ہے اور اسکرین میں رہتا ہے۔"
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "جن زمروں میں آپ نے نہیں چنا، VYRON مناسب ترتیب چنتا ہے۔"
+
+msgid "No level ever changes the order of your items."
+msgstr "کوئی بھی سطح آپ کی اشیا کی ترتیب نہیں بدلتی۔"
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "پروفائل تھیم، رنگ، پس منظر، سائز اور ترتیب محفوظ کرتی ہے۔"
+
+msgid "Profile name (for example Work)"
+msgstr "پروفائل کا نام (مثلاً کام)"
+
+msgid "Save current look"
+msgstr "موجودہ شکل محفوظ کریں"
+
+msgid "Import…"
+msgstr "درآمد…"
+
+msgid "Apply"
+msgstr "لاگو کریں"
+
+msgid "Update"
+msgstr "تازہ کریں"
+
+msgid "Rename"
+msgstr "نام بدلیں"
+
+msgid "Duplicate"
+msgstr "نقل بنائیں"
+
+msgid "Export…"
+msgstr "برآمد…"
+
+msgid "Delete"
+msgstr "حذف کریں"
+
+msgid "Hide"
+msgstr "چھپائیں"
+
+msgid "Show"
+msgstr "دکھائیں"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "زمرہ حذف کرنے سے فائلیں یا پروگرام حذف نہیں ہوتے۔"
+
+msgid "Restore deleted categories"
+msgstr "حذف شدہ زمرے بحال کریں"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "ترتیب کے لیے رائٹ کلک کریں، پھر منتقل، آگے یا پیچھے چنیں۔"
+
+msgid "New category"
+msgstr "نیا زمرہ"
+
+msgid "Edit selected category"
+msgstr "منتخب زمرہ ترمیم کریں"
+
+msgid "Category name"
+msgstr "زمرے کا نام"
+
+msgid "Icon from file…"
+msgstr "فائل سے آئیکن…"
+
+msgid "Save"
+msgstr "محفوظ کریں"
+
+msgid "New"
+msgstr "نیا"
+
+msgid "Add to this category"
+msgstr "اس زمرے میں شامل کریں"
+
+msgid "Application"
+msgstr "ایپلیکیشن"
+
+msgid "File"
+msgstr "فائل"
+
+msgid "Folder"
+msgstr "فولڈر"
+
+msgid "Add web link"
+msgstr "ویب لنک شامل کریں"
+
+msgid "Application Discovery"
+msgstr "ایپ کی دریافت"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "اسٹارٹ مینو، .desktop، Steam اور Epic پڑھتا ہے؛ کچھ تبدیل نہیں کرتا۔"
+
+msgid "Scan again now"
+msgstr "ابھی دوبارہ اسکین کریں"
+
+msgid "Restore removed entries"
+msgstr "ہٹائی گئی اشیا بحال کریں"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "صرف یہاں درج فولڈر پڑھے جاتے ہیں؛ فائلیں منتقل یا حذف نہیں ہوتیں۔"
+
+msgid "Include folder…"
+msgstr "فولڈر شامل کریں…"
+
+msgid "Exclude folder…"
+msgstr "فولڈر خارج کریں…"
+
+msgid "Refresh libraries"
+msgstr "لائبریریاں تازہ کریں"
+
+msgid "Start VYRON when I sign in"
+msgstr "سائن اِن پر VYRON شروع کریں"
+
+msgid "Export settings…"
+msgstr "ترتیبات برآمد کریں…"
+
+msgid "Import settings…"
+msgstr "ترتیبات درآمد کریں…"
+
+msgid "Back up database…"
+msgstr "ڈیٹابیس کا بیک اپ…"
+
+msgid "Data is stored in: "
+msgstr "ڈیٹا یہاں ہے: "
+
+msgid "Your apps and files, one hover away."
+msgstr "آپ کی ایپس اور فائلیں، بس ایک اشارے پر۔"
+
+msgid "Done"
+msgstr "ہو گیا"
+
+msgid "Select"
+msgstr "منتخب کریں"
+
+msgid "Scanning…"
+msgstr "اسکین جاری…"
+
+msgid "Refresh"
+msgstr "تازہ کریں"
+
+msgid "+ Add"
+msgstr "+ شامل کریں"
+
+msgid "Looking…"
+msgstr "تلاش جاری…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "ابھی کچھ نہیں۔ + شامل کریں دبائیں۔"
+
+msgid "Selected: "
+msgstr "منتخب: "
+
+msgid "Move to…"
+msgstr "منتقل کریں…"
+
+msgid "Move to:"
+msgstr "یہاں منتقل کریں:"
+
+msgid "Open"
+msgstr "کھولیں"
+
+msgid "Move to another category…"
+msgstr "دوسرے زمرے میں منتقل کریں…"
+
+msgid "Move earlier"
+msgstr "آگے کریں"
+
+msgid "Move later"
+msgstr "پیچھے کریں"
+
+msgid "Unfavorite"
+msgstr "پسندیدہ سے ہٹائیں"
+
+msgid "Favorite"
+msgstr "پسندیدہ"
+
+msgid "Open file location"
+msgstr "فائل کا مقام کھولیں"
+
+msgid "Remove from library"
+msgstr "صرف لائبریری سے ہٹائیں"
+
+msgid "Uninstall program…"
+msgstr "پروگرام اَن انسٹال کریں…"
+
+msgid "Uninstall"
+msgstr "اَن انسٹال"
+
+msgid "AI"
+msgstr "مصنوعی ذہانت"
+
+msgid "Apps"
+msgstr "ایپس"
+
+msgid "Windows"
+msgstr "Windows ایپس"
+
+msgid "Games"
+msgstr "گیمز"
+
+msgid "Tools"
+msgstr "ٹولز"
+
+msgid "Desktop"
+msgstr "ڈیسک ٹاپ"
+
+msgid "Programs"
+msgstr "پروگرام"
+
+msgid "Folders"
+msgstr "فولڈرز"
+
+msgid "Documents and files"
+msgstr "دستاویزات اور فائلیں"
+
+msgid "Grid"
+msgstr "گرڈ"
+
+msgid "List"
+msgstr "فہرست"
+
+msgid "Gallery"
+msgstr "گیلری"
+
+msgid "Recent"
+msgstr "حالیہ"
+
+msgid "Date"
+msgstr "تاریخ"
+
+msgid "My order"
+msgstr "میری ترتیب"
+
+msgid "A–Z"
+msgstr "نام"
+
+msgid "WEB"
+msgstr "ویب"
+
+msgid "Moved to"
+msgstr "منتقل کیا گیا:"
+
+msgid "Drop on a category icon in the dock"
+msgstr "ڈاک کے زمرہ آئیکن پر چھوڑیں"
+
+msgid "Looking for the uninstaller…"
+msgstr "اَن انسٹالر تلاش کیا جا رہا ہے…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "\"{}\" اَن انسٹال کریں؟"
+
+msgid "The program's own uninstaller will run:"
+msgstr "پروگرام کا اپنا اَن انسٹالر چلے گا:"
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "اس نام کا اَن انسٹالر نہیں ملا؛ Windows کا ایپس صفحہ کھلے گا۔"
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "Steam سے گیم {} ہٹانے کو کہا جائے گا۔"
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "یہ پیکج ہٹائے جائیں گے (اجازت مانگی جا سکتی ہے):"
+
+msgid "Primary accent"
+msgstr "بنیادی نمایاں رنگ"
+
+msgid "Secondary accent"
+msgstr "ثانوی نمایاں رنگ"
+
+msgid "Background"
+msgstr "پس منظر"
+
+msgid "Panel background"
+msgstr "پینل کا پس منظر"
+
+msgid "Dock background"
+msgstr "ڈاک کا پس منظر"
+
+msgid "Text"
+msgstr "متن"
+
+msgid "Border"
+msgstr "حاشیہ"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "1 سے 60 حروف کا نام لکھیں۔"
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "صرف اپنی برآمد کردہ فائلیں درآمد کریں۔ جاری رکھیں؟"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "پس منظر تصویر نہیں پڑھی جا سکی؛ سادہ رنگ دکھایا گیا۔"
+
+msgid "Choose a picture stored on this computer."
+msgstr "اس کمپیوٹر پر محفوظ تصویر چنیں۔"
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "#1a2b3c جیسا رنگ کوڈ لکھیں۔"
+
+msgid "No picture for this area"
+msgstr "اس جگہ کوئی تصویر نہیں"
+
+msgid "Missing:"
+msgstr "غائب:"
+
+msgid "Show on the desktop"
+msgstr "ڈیسک ٹاپ پر دکھائیں"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "باکس کو عنوان سے گھسیٹیں؛ چیز کو دوسرے باکس پر گھسیٹیں۔"
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "چیز چھپانے کے لیے دائیں کلک کریں۔ حصہ ڈیسک ٹاپ پر دکھانے کے لیے پینل میں «+ ڈیسک ٹاپ» بٹن دبائیں۔"
+
+msgid "Show hidden boxes and reset positions"
+msgstr "چھپے باکس دکھائیں اور مقام ری سیٹ کریں"
+
+msgid "Desktop wallpaper"
+msgstr "ڈیسک ٹاپ وال پیپر"
+
+msgid "Choose wallpaper…"
+msgstr "وال پیپر چنیں…"
+
+msgid "Restore previous wallpaper"
+msgstr "پچھلا وال پیپر بحال کریں"

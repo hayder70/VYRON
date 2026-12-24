@@ -6,7 +6,10 @@ import { TileRow } from "category_panel.slint";
 export component BoxWindow inherits Window {
     title: "VYRON Desktop";
     no-frame: true;
-    background: Theme.bg;
+    background: Theme.panel-bg;
+
+    in property <image> wallpaper;
+    in property <bool> has-wallpaper;
 
     in property <string> heading;
     in property <color> tint;
@@ -15,25 +18,54 @@ export component BoxWindow inherits Window {
     in property <length> win-width: 368px;
     in property <length> win-height: 120px;
     callback launch(int);
+    callback hide-item(int);
+    callback hide-box();
+    callback move-begin();
+    callback move-update();
+    callback move-end();
+    callback drag-begin(int);
+    callback drag-update();
+    callback drag-drop();
+    callback drag-cancel();
 
     width: root.win-width;
     height: root.win-height;
 
-    Rectangle { border-width: 1px; border-color: Theme.line; border-radius: 14px; }
+    if root.has-wallpaper: Image { source: root.wallpaper; width: 100%; height: 100%; image-fit: fill; }
+    Rectangle { border-width: 1px; border-color: Theme.line; border-radius: Theme.radius; }
 
     VerticalLayout {
         padding: 6px;
         padding-top: 8px;
-        HorizontalLayout {
+        Rectangle {
             height: 24px;
-            padding-left: 6px;
-            padding-right: 6px;
-            spacing: 8px;
-            Rectangle { width: 4px; border-radius: 2px; background: root.tint; }
-            Text { text: root.heading; color: Theme.text; font-size: 13px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
-            Text { text: root.count; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
+            // The title is the handle that moves the box.
+            move-area := TouchArea {
+                mouse-cursor: self.pressed ? grabbing : grab;
+                moved => { root.move-update(); }
+                pointer-event(ev) => {
+                    if ev.button == PointerEventButton.left && ev.kind == PointerEventKind.down { root.move-begin(); }
+                    if ev.kind == PointerEventKind.cancel || (ev.button == PointerEventButton.left && ev.kind == PointerEventKind.up) { root.move-end(); }
+                }
+            }
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 2px;
+                spacing: 8px;
+                Rectangle { width: 4px; border-radius: 2px; background: root.tint; }
+                Text { text: root.heading; color: Theme.text; font-size: 13px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: root.count; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
+                Rectangle {
+                    width: 20px;
+                    border-radius: 6px;
+                    background: hide.has-hover ? Theme.hover : transparent;
+                    Text { text: "\u{d7}"; color: Theme.muted; font-size: 14px; }
+                    hide := TouchArea { mouse-cursor: pointer; clicked => { root.hide-box(); } }
+                }
+            }
         }
         ListView {
+            mouse-drag-pan-enabled: false;
             for row in root.rows: Rectangle {
                 height: 78px;
                 for tile[i] in row.tiles: Rectangle {
@@ -65,7 +97,30 @@ export component BoxWindow inherits Window {
                         horizontal-alignment: center;
                         overflow: elide;
                     }
-                    ta := TouchArea { mouse-cursor: pointer; clicked => { root.launch(tile.id); } }
+                    ta := TouchArea {
+                        property <bool> dragged;
+                        mouse-cursor: self.dragged && self.pressed ? grabbing : pointer;
+                        clicked => {
+                            if self.dragged { return; }
+                            root.launch(tile.id);
+                        }
+                        moved => {
+                            if self.pressed && !self.dragged && (abs(self.mouse-x - self.pressed-x) > 8px || abs(self.mouse-y - self.pressed-y) > 8px) {
+                                self.dragged = true;
+                                root.drag-begin(tile.id);
+                            }
+                            if self.dragged { root.drag-update(); }
+                        }
+                        pointer-event(ev) => {
+                            if ev.button == PointerEventButton.right && ev.kind == PointerEventKind.up { root.hide-item(tile.id); }
+                            if ev.button == PointerEventButton.left && ev.kind == PointerEventKind.down { self.dragged = false; }
+                            if self.dragged && ev.kind == PointerEventKind.cancel {
+                                self.dragged = false;
+                                root.drag-cancel();
+                            }
+                            if self.dragged && ev.button == PointerEventButton.left && ev.kind == PointerEventKind.up { root.drag-drop(); }
+                        }
+                    }
                 }
             }
         }

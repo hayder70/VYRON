@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+
+msgid "Off (manual)"
+msgstr "关闭（手动）"
+
+msgid "By time of day"
+msgstr "按时间"
+
+msgid "Follow Windows light/dark"
+msgstr "跟随 Windows 浅色/深色"
+
+msgid "Everywhere"
+msgstr "全部界面"
+
+msgid "Dock"
+msgstr "程序坞"
+
+msgid "Panels"
+msgstr "面板"
+
+msgid "Desktop boxes"
+msgstr "桌面收纳盒"
+
+msgid "Horizontal"
+msgstr "水平"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Left"
+msgstr "左侧"
+
+msgid "Centre"
+msgstr "居中"
+
+msgid "Right"
+msgstr "右侧"
+
+msgid "Compact"
+msgstr "紧凑"
+
+msgid "Comfortable"
+msgstr "舒适"
+
+msgid "Spacious"
+msgstr "宽松"
+
+msgid "Manual"
+msgstr "手动"
+
+msgid "Balanced"
+msgstr "均衡"
+
+msgid "Adaptive"
+msgstr "自适应"
+
+msgid "Images"
+msgstr "图片"
+
+msgid "Video"
+msgstr "视频"
+
+msgid "Audio"
+msgstr "音频"
+
+msgid "VYRON Settings"
+msgstr "VYRON 设置"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Appearance Overview"
+msgstr "外观总览"
+
+msgid "Themes"
+msgstr "主题"
+
+msgid "Backgrounds"
+msgstr "背景"
+
+msgid "Colors"
+msgstr "颜色"
+
+msgid "Panels & Layout"
+msgstr "面板与布局"
+
+msgid "Animations & Effects"
+msgstr "动画与效果"
+
+msgid "Adaptive Behavior"
+msgstr "自适应行为"
+
+msgid "Profiles"
+msgstr "外观配置"
+
+msgid "Categories"
+msgstr "分类"
+
+msgid "App Discovery"
+msgstr "应用发现"
+
+msgid "File Libraries"
+msgstr "文件库"
+
+msgid "Startup"
+msgstr "开机启动"
+
+msgid "Backup and Restore"
+msgstr "备份与恢复"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON 免费开源，可离线使用，无需账户或激活密钥。"
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "隐藏桌面图标（在 VYRON 中显示）"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "整理收纳盒（图标隐藏时）"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "不会移动或删除任何文件。关闭此项或退出 VYRON 后图标恢复。"
+
+msgid "Quit VYRON"
+msgstr "退出 VYRON"
+
+msgid "Remove from this computer"
+msgstr "从此电脑卸载"
+
+msgid "Also delete my settings"
+msgstr "同时删除我的设置"
+
+msgid "Remove VYRON from this computer…"
+msgstr "从此电脑卸载 VYRON…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "以下内容将被删除，开机启动会关闭，桌面图标将恢复。您的文件不受影响。"
+
+msgid "Yes, remove now"
+msgstr "是，立即卸载"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Panel preview"
+msgstr "面板预览"
+
+msgid "Secondary text"
+msgstr "次要文字"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "更改会立即应用。撤销可恢复到打开设置时的外观。"
+
+msgid "Undo changes made now"
+msgstr "撤销本次更改"
+
+msgid "Restore default appearance"
+msgstr "恢复默认外观"
+
+msgid "Automatic switching"
+msgstr "自动切换"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Day / light theme"
+msgstr "日间/浅色主题"
+
+msgid "Night / dark theme"
+msgstr "夜间/深色主题"
+
+msgid "Day starts"
+msgstr "白天开始"
+
+msgid "Night starts"
+msgstr "夜晚开始"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "仅从原位置读取图片，绝不移动或修改。"
+
+msgid "Area"
+msgstr "区域"
+
+msgid "Choose picture…"
+msgstr "选择图片…"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Built-in backgrounds"
+msgstr "内置背景"
+
+msgid "Display mode"
+msgstr "显示方式"
+
+msgid "Fill"
+msgstr "填充"
+
+msgid "Fit"
+msgstr "适应"
+
+msgid "Stretch"
+msgstr "拉伸"
+
+msgid "Center"
+msgstr "居中"
+
+msgid "Tile"
+msgstr "平铺"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Picture opacity"
+msgstr "图片不透明度"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Tint amount"
+msgstr "色调强度"
+
+msgid "Tint colour"
+msgstr "色调颜色"
+
+msgid "Horizontal position"
+msgstr "水平位置"
+
+msgid "Vertical position"
+msgstr "垂直位置"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "点击色块，或输入颜色代码 (#rrggbb) 后按 Enter。"
+
+msgid "Restore theme colours"
+msgstr "恢复主题颜色"
+
+msgid "Icon size"
+msgstr "图标大小"
+
+msgid "Extra height"
+msgstr "额外高度"
+
+msgid "Icon spacing"
+msgstr "图标间距"
+
+msgid "Expanded layout (names under icons)"
+msgstr "展开布局（图标下显示名称）"
+
+msgid "Orientation"
+msgstr "方向"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Gap above taskbar"
+msgstr "与任务栏的间距"
+
+msgid "Monitor"
+msgstr "显示器"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "锁定程序坞（防止误移）"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "移动方法：点锁形按钮解锁，然后拖动手柄。"
+
+msgid "Reset to default position"
+msgstr "恢复默认位置"
+
+msgid "Auto-hide"
+msgstr "自动隐藏"
+
+msgid "Open panels by click instead of hover"
+msgstr "单击打开面板（而非悬停）"
+
+msgid "Hover delay"
+msgstr "悬停延迟"
+
+msgid "Hide delay"
+msgstr "关闭延迟"
+
+msgid "Density"
+msgstr "密度"
+
+msgid "Columns (most)"
+msgstr "最多列数"
+
+msgid "Rows before scrolling"
+msgstr "滚动前行数"
+
+msgid "Corner radius"
+msgstr "圆角半径"
+
+msgid "Window opacity"
+msgstr "窗口不透明度"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "网格、列表、紧凑或画廊视图可在面板顶部切换，按分类记忆。"
+
+msgid "Subtle animation"
+msgstr "轻微动画"
+
+msgid "Animation length"
+msgstr "动画时长"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "低特效模式（无动画、无图片）"
+
+msgid "High contrast"
+msgstr "高对比度"
+
+msgid "Level"
+msgstr "级别"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "列数和大小完全按您的设置。"
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "内容少时面板会缩小，并保持在屏幕内。"
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "VYRON 还会为未指定视图的分类选择合适的布局。"
+
+msgid "No level ever changes the order of your items."
+msgstr "任何级别都不会改变项目顺序。"
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "配置会保存主题、颜色、背景、大小和布局。"
+
+msgid "Profile name (for example Work)"
+msgstr "配置名称（如：工作）"
+
+msgid "Save current look"
+msgstr "保存当前外观"
+
+msgid "Import…"
+msgstr "导入…"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Duplicate"
+msgstr "复制"
+
+msgid "Export…"
+msgstr "导出…"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "删除分类不会删除任何文件或程序。"
+
+msgid "Restore deleted categories"
+msgstr "恢复已删除的分类"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "排列应用：右键点击，然后选择移动、前移或后移。"
+
+msgid "New category"
+msgstr "新分类"
+
+msgid "Edit selected category"
+msgstr "编辑所选分类"
+
+msgid "Category name"
+msgstr "分类名称"
+
+msgid "Icon from file…"
+msgstr "从文件选择图标…"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "New"
+msgstr "新建"
+
+msgid "Add to this category"
+msgstr "添加到此分类"
+
+msgid "Application"
+msgstr "应用程序"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Add web link"
+msgstr "添加网页链接"
+
+msgid "Application Discovery"
+msgstr "应用发现"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "读取开始菜单或 .desktop 文件以及 Steam、Epic 库，不做任何修改。"
+
+msgid "Scan again now"
+msgstr "立即重新扫描"
+
+msgid "Restore removed entries"
+msgstr "恢复已移除的项目"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "仅按需索引此处列出的文件夹，绝不移动或删除文件。"
+
+msgid "Include folder…"
+msgstr "添加文件夹…"
+
+msgid "Exclude folder…"
+msgstr "排除文件夹…"
+
+msgid "Refresh libraries"
+msgstr "刷新文件库"
+
+msgid "Start VYRON when I sign in"
+msgstr "登录时启动 VYRON"
+
+msgid "Export settings…"
+msgstr "导出设置…"
+
+msgid "Import settings…"
+msgstr "导入设置…"
+
+msgid "Back up database…"
+msgstr "备份数据库…"
+
+msgid "Data is stored in: "
+msgstr "数据位置："
+
+msgid "Your apps and files, one hover away."
+msgstr "应用与文件，一触即达。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Scanning…"
+msgstr "扫描中…"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "+ Add"
+msgstr "+ 添加"
+
+msgid "Looking…"
+msgstr "查找中…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "还没有内容，请点“+ 添加”。"
+
+msgid "Selected: "
+msgstr "已选："
+
+msgid "Move to…"
+msgstr "移动到…"
+
+msgid "Move to:"
+msgstr "移动到："
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Move to another category…"
+msgstr "移动到其他分类…"
+
+msgid "Move earlier"
+msgstr "前移"
+
+msgid "Move later"
+msgstr "后移"
+
+msgid "Unfavorite"
+msgstr "取消收藏"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Open file location"
+msgstr "打开文件位置"
+
+msgid "Remove from library"
+msgstr "仅从库中移除"
+
+msgid "Uninstall program…"
+msgstr "卸载程序…"
+
+msgid "Uninstall"
+msgstr "卸载"
+
+msgid "AI"
+msgstr "人工智能"
+
+msgid "Apps"
+msgstr "应用"
+
+msgid "Windows"
+msgstr "Windows 程序"
+
+msgid "Games"
+msgstr "游戏"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "Programs"
+msgstr "程序"
+
+msgid "Folders"
+msgstr "文件夹"
+
+msgid "Documents and files"
+msgstr "文档与文件"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Gallery"
+msgstr "画廊"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "My order"
+msgstr "我的顺序"
+
+msgid "A–Z"
+msgstr "名称"
+
+msgid "WEB"
+msgstr "网页"
+
+msgid "Moved to"
+msgstr "已移动到"
+
+msgid "Drop on a category icon in the dock"
+msgstr "拖到程序坞的分类图标上"
+
+msgid "Looking for the uninstaller…"
+msgstr "正在查找卸载程序…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "要卸载“{}”吗？"
+
+msgid "The program's own uninstaller will run:"
+msgstr "将运行该程序自带的卸载程序："
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "未找到同名卸载程序，将打开 Windows 已安装应用页面。"
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "将请求 Steam 卸载游戏 {}。"
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "将删除以下软件包（可能需要授权）："
+
+msgid "Primary accent"
+msgstr "主强调色"
+
+msgid "Secondary accent"
+msgstr "次强调色"
+
+msgid "Background"
+msgstr "背景色"
+
+msgid "Panel background"
+msgstr "面板背景"
+
+msgid "Dock background"
+msgstr "程序坞背景"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Border"
+msgstr "边框"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "请输入 1 到 60 个字符的名称。"
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "仅导入您自己导出的文件：其中的项目可打开本机程序。继续？"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "无法读取背景图片，显示纯色。"
+
+msgid "Choose a picture stored on this computer."
+msgstr "请选择本机上的图片。"
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "请使用 #1a2b3c 这样的颜色代码。"
+
+msgid "No picture for this area"
+msgstr "此区域没有图片"
+
+msgid "Missing:"
+msgstr "缺失："
+
+msgid "Show on the desktop"
+msgstr "显示在桌面"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "拖动标题可移动收纳盒；把项目拖到另一个盒子即可移入。"
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "右键单击项目可将其隐藏。使用面板中的“+ 桌面”按钮把该分区显示在桌面上。"
+
+msgid "Show hidden boxes and reset positions"
+msgstr "显示隐藏的盒子并重置位置"
+
+msgid "Desktop wallpaper"
+msgstr "桌面壁纸"
+
+msgid "Choose wallpaper…"
+msgstr "选择壁纸…"
+
+msgid "Restore previous wallpaper"
+msgstr "恢复之前的壁纸"

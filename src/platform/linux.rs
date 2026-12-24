@@ -317,3 +317,28 @@ pub fn shell_image(path: &str, size: i32) -> Option<Pixels> {
     let img = image::load_from_memory(&out.stdout).ok()?.into_rgba8();
     Some(Pixels { width: img.width(), height: img.height(), rgba: img.into_raw() })
 }
+
+pub fn local_hour() -> u32 {
+    let now = unsafe { libc::time(std::ptr::null_mut()) };
+    let mut t: libc::tm = unsafe { std::mem::zeroed() };
+    unsafe { libc::localtime_r(&now, &mut t) };
+    t.tm_hour as u32
+}
+
+/// Desktops report this in incompatible ways, so it is not offered on Linux.
+pub fn system_uses_light() -> Option<bool> {
+    None
+}
+
+/// Each Linux desktop sets its wallpaper differently; VYRON leaves it alone.
+pub const CAN_SET_WALLPAPER: bool = false;
+
+pub fn wallpaper() -> Option<String> {
+    None
+}
+
+pub fn set_wallpaper(_path: &str) -> Result<(), String> {
+    Err("Changing the wallpaper is available on Windows only.".into())
+}
+
+pub fn mark_running() {}

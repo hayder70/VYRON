@@ -1,5 +1,5 @@
 import { ListView } from "std-widgets.slint";
-import { Theme, L } from "theme.slint";
+import { Theme } from "theme.slint";
 
 export struct Tile {
     id: int,
@@ -32,7 +32,19 @@ export component PanelWindow inherits Window {
     title: "VYRON Panel";
     no-frame: true;
     always-on-top: true;
-    background: Theme.bg;
+    background: Theme.panel-bg;
+
+    in property <image> wallpaper;
+    in property <bool> has-wallpaper;
+    // 0 grid, 1 list, 2 compact, 3 gallery
+    in property <int> arrangement;
+    in property <length> cell-w: 92px;
+    in property <length> cell-h: 78px;
+    in property <length> art: 38px;
+    in property <string> layout-label;
+    callback layout-clicked();
+    in property <bool> pinned;
+    callback pin-clicked();
 
     in property <string> heading;
     in property <color> tint: Theme.accent;
@@ -77,10 +89,16 @@ export component PanelWindow inherits Window {
     width: root.win-width;
     height: root.win-height;
 
+    if root.has-wallpaper: Image {
+        source: root.wallpaper;
+        width: 100%;
+        height: 100%;
+        image-fit: fill;
+    }
     Rectangle {
         border-width: 1px;
         border-color: Theme.line;
-        border-radius: 14px;
+        border-radius: Theme.radius;
     }
 
     VerticalLayout {
@@ -101,24 +119,30 @@ export component PanelWindow inherits Window {
                 horizontal-stretch: 1;
             }
             Chip {
-                text: root.selecting ? (L.ar ? "إلغاء التحديد" : "Done") : (L.ar ? "تحديد" : "Select");
+                text: (root.pinned ? "\u{2713} " : "+ ") + @tr("Desktop");
+                fg: root.pinned ? Theme.accent : Theme.muted;
+                clicked => { root.pin-clicked(); }
+            }
+            Chip {
+                text: root.selecting ? (@tr("Done")) : (@tr("Select"));
                 fg: root.selecting ? Theme.accent : Theme.text;
                 clicked => { root.select-mode(); }
             }
+            Chip { text: root.layout-label; fg: Theme.muted; clicked => { root.layout-clicked(); } }
             Chip { text: root.sort-label; fg: Theme.muted; clicked => { root.sort-clicked(); } }
             if root.can-refresh: Chip {
-                text: root.busy ? (L.ar ? "جارٍ الفحص…" : "Scanning…") : (L.ar ? "تحديث" : "Refresh");
+                text: root.busy ? (@tr("Scanning…")) : (@tr("Refresh"));
                 clicked => { root.refresh-clicked(); }
             }
-            Chip { text: L.ar ? "+ إضافة" : "+ Add"; clicked => { root.add-clicked(); } }
+            Chip { text: @tr("+ Add"); clicked => { root.add-clicked(); } }
         }
 
         Rectangle {
             vertical-stretch: 1;
             if root.count == 0: Text {
                 text: root.busy
-                    ? (L.ar ? "جارٍ البحث…" : "Looking…")
-                    : (L.ar ? "لا توجد عناصر بعد. استخدم زر الإضافة." : "Nothing here yet. Use + Add.");
+                    ? (@tr("Looking…"))
+                    : (@tr("Nothing here yet. Use + Add."));
                 color: Theme.muted;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -127,20 +151,22 @@ export component PanelWindow inherits Window {
             ListView {
                 mouse-drag-pan-enabled: false;
                 for row in root.rows: Rectangle {
-                    height: 78px;
+                    height: root.cell-h;
                     for tile[i] in row.tiles: Rectangle {
-                        x: i * 92px;
-                        width: 90px;
-                        height: 76px;
-                        border-radius: 9px;
+                        property <bool> line: root.arrangement == 1;
+                        x: i * root.cell-w;
+                        width: root.cell-w - 2px;
+                        height: root.cell-h - 2px;
+                        border-radius: max(0px, Theme.radius - 5px);
                         background: ta.has-hover || root.menu-id == tile.id || tile.selected ? Theme.hover : transparent;
+                        animate background { duration: 100ms * Theme.motion; }
                         border-width: tile.selected ? 2px : 0px;
                         border-color: Theme.accent;
                         Rectangle {
-                            width: 38px;
-                            height: 38px;
-                            x: (parent.width - self.width) / 2;
-                            y: 6px;
+                            width: root.art;
+                            height: root.art;
+                            x: parent.line ? 8px : (parent.width - self.width) / 2;
+                            y: parent.line ? (parent.height - self.height) / 2 : 6px;
                             if tile.has-icon: Image {
                                 source: tile.icon;
                                 width: parent.width;
@@ -149,29 +175,30 @@ export component PanelWindow inherits Window {
                             }
                             if !tile.has-icon: Rectangle {
                                 background: Theme.surface;
-                                border-radius: 9px;
+                                border-radius: max(0px, Theme.radius - 5px);
                                 border-width: 1px;
                                 border-color: root.tint;
-                                Text { text: tile.letter; color: Theme.text; font-size: 11px; font-weight: 700; }
+                                Text { text: tile.letter; color: Theme.text; font-size: root.art < 30px ? 8px : 11px; font-weight: 700; }
                             }
                         }
                         if tile.favorite: Text { text: "★"; color: #f2c14e; font-size: 10px; x: parent.width - 16px; y: 3px; }
                         if root.selecting: Rectangle {
-                            x: parent.width - 18px; y: 26px; width: 14px; height: 14px; border-radius: 7px;
+                            x: parent.width - 18px; y: parent.height - 18px; width: 14px; height: 14px; border-radius: 7px;
                             border-width: 1px; border-color: Theme.accent;
-                            background: tile.selected ? Theme.accent : Theme.bg;
-                            Text { text: tile.selected ? "✓" : ""; color: white; font-size: 9px; }
+                            background: tile.selected ? Theme.accent : Theme.panel-bg;
+                            Text { text: tile.selected ? "✓" : ""; color: Theme.panel-bg; font-size: 9px; }
                         }
-                        if tile.badge != "": Text { text: tile.badge; color: Theme.accent; font-size: 9px; x: 6px; y: 3px; }
-                        Text {
-                            x: 3px;
-                            y: 48px;
-                            width: parent.width - 6px;
-                            height: 26px;
+                        if tile.badge != "": Text { text: tile.badge; color: Theme.accent2; font-size: 9px; x: 6px; y: 3px; }
+                        if root.arrangement != 2: Text {
+                            x: parent.line ? root.art + 18px : 3px;
+                            y: parent.line ? 0px : root.art + 10px;
+                            width: parent.width - self.x - 3px;
+                            height: parent.line ? parent.height : parent.height - self.y;
                             text: tile.name;
                             color: Theme.text;
                             font-size: 11px;
-                            horizontal-alignment: center;
+                            horizontal-alignment: parent.line ? left : center;
+                            vertical-alignment: parent.line ? center : top;
                             overflow: elide;
                         }
                         ta := TouchArea {
@@ -215,11 +242,11 @@ export component PanelWindow inherits Window {
             height: 24px;
             spacing: 6px;
             Text {
-                text: (L.ar ? "المحدد: " : "Selected: ") + root.selected-count;
+                text: (@tr("Selected: ")) + root.selected-count;
                 color: Theme.text; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1;
             }
-            Chip { text: L.ar ? "نقل إلى…" : "Move to…"; clicked => { root.move-selected(); } }
-            Chip { text: L.ar ? "إزالة من المكتبة" : "Remove"; fg: Theme.danger; clicked => { root.remove-selected(); } }
+            Chip { text: @tr("Move to…"); clicked => { root.move-selected(); } }
+            Chip { text: @tr("Remove"); fg: Theme.danger; clicked => { root.remove-selected(); } }
         }
 
         // Tooltip and error line.
@@ -240,7 +267,7 @@ export component PanelWindow inherits Window {
             width: 300px;
             height: menu.preferred-height;
             background: Theme.surface;
-            border-radius: 10px;
+            border-radius: max(0px, Theme.radius - 4px);
             border-width: 1px;
             border-color: Theme.line;
             TouchArea { }
@@ -248,20 +275,20 @@ export component PanelWindow inherits Window {
                 padding: 6px;
                 spacing: 2px;
                 Text {
-                    text: root.choosing ? (L.ar ? "انقل إلى:" : "Move to:") : root.menu-title;
+                    text: root.choosing ? (@tr("Move to:")) : root.menu-title;
                     color: Theme.muted; font-size: 11px; height: 20px; overflow: elide; horizontal-alignment: center;
                 }
                 if !root.choosing: VerticalLayout {
                     spacing: 2px;
                     for action in [
-                        { key: "open", label: L.ar ? "فتح" : "Open" },
-                        { key: "choose", label: L.ar ? "نقل إلى تصنيف آخر…" : "Move to another category…" },
-                        { key: "earlier", label: L.ar ? "تقديم في الترتيب" : "Move earlier" },
-                        { key: "later", label: L.ar ? "تأخير في الترتيب" : "Move later" },
-                        { key: "favorite", label: root.menu-favorite ? (L.ar ? "إزالة من المفضلة" : "Unfavorite") : (L.ar ? "إضافة للمفضلة" : "Favorite") },
-                        { key: "location", label: L.ar ? "فتح موقع الملف" : "Open file location" },
-                        { key: "remove", label: L.ar ? "إزالة من المكتبة فقط" : "Remove from library" },
-                        { key: "uninstall", label: L.ar ? "إلغاء تثبيت البرنامج…" : "Uninstall program…" },
+                        { key: "open", label: @tr("Open") },
+                        { key: "choose", label: @tr("Move to another category…") },
+                        { key: "earlier", label: @tr("Move earlier") },
+                        { key: "later", label: @tr("Move later") },
+                        { key: "favorite", label: root.menu-favorite ? (@tr("Unfavorite")) : (@tr("Favorite")) },
+                        { key: "location", label: @tr("Open file location") },
+                        { key: "remove", label: @tr("Remove from library") },
+                        { key: "uninstall", label: @tr("Uninstall program…") },
                     ]: Rectangle {
                         visible: action.key != "uninstall" || root.menu-can-uninstall;
                         height: action.key != "uninstall" || root.menu-can-uninstall ? 25px : 0px;
@@ -297,7 +324,7 @@ export component PanelWindow inherits Window {
             width: 320px;
             height: box.preferred-height;
             background: Theme.surface;
-            border-radius: 10px;
+            border-radius: max(0px, Theme.radius - 4px);
             border-width: 1px;
             border-color: Theme.danger;
             box := VerticalLayout {
@@ -308,8 +335,8 @@ export component PanelWindow inherits Window {
                 HorizontalLayout {
                     alignment: center;
                     spacing: 10px;
-                    Chip { text: L.ar ? "إلغاء" : "Cancel"; clicked => { root.confirm(false); } }
-                    Chip { text: L.ar ? "إلغاء التثبيت" : "Uninstall"; fg: Theme.danger; clicked => { root.confirm(true); } }
+                    Chip { text: @tr("Cancel"); clicked => { root.confirm(false); } }
+                    Chip { text: @tr("Uninstall"); fg: Theme.danger; clicked => { root.confirm(true); } }
                 }
             }
         }

@@ -1,15 +1,18 @@
+// The live palette. Rust writes these into every window when the look changes.
 export global Theme {
-    out property <color> bg: #15171c;
-    out property <color> surface: #1d2027;
-    out property <color> hover: #2a2e38;
-    out property <color> line: #31353f;
-    out property <color> text: #e8ecf4;
-    out property <color> muted: #8b93a5;
-    out property <color> accent: #5b8cff;
-    out property <color> danger: #ff8087;
-}
-
-// Interface language. All strings are written inline as `L.ar ? arabic : english`.
-export global L {
-    in-out property <bool> ar;
+    in-out property <color> bg: #101114;
+    in-out property <color> panel-bg: #101114;
+    in-out property <color> dock-bg: #101114;
+    in-out property <color> surface: #1a1c21;
+    in-out property <color> hover: #272a31;
+    in-out property <color> line: #30333b;
+    in-out property <color> text: #eceef2;
+    in-out property <color> muted: #8f949e;
+    in-out property <color> accent: #c3cad6;
+    in-out property <color> accent2: #7f8899;
+    in-out property <color> danger: #ff8087;
+    in-out property <length> radius: 14px;
+    // Multiplies every animation; 0 stops them.
+    in-out property <float> motion: 1;
+    in-out property <bool> light;
 }

@@ -7,7 +7,9 @@ use crate::settings::Settings;
 use crate::thumbs::{Loader, Request};
 use crate::uninstall::{self, Uninstall};
 use crate::{discovery, files, launch};
+use crate::appearance::{self, Painter};
 use crate::board;
+use crate::i18n::{self, tr};
 use crate::{BoxWindow, CatRow, DockEntry, DockWindow, FolderRow, PanelWindow, Prefs, SettingsWindow, Target, Tile, TileRow};
 use slint::winit_030::WinitWindowAccessor;
 use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel};
@@ -17,7 +19,6 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-const COLUMNS: usize = 5;
 const RESTORE_KEY: &str = "desktop-restore";
 const ICON_NAMES: [&str; 15] = [
     "folder", "star", "heart", "code", "web", "work", "ai", "apps", "documents", "images", "video", "audio", "games", "tools", "desktop",
@@ -53,25 +54,23 @@ fn hex_color(c: slint::Color) -> String {
 }
 
 /// Built-in categories are translated; names the user typed are left alone.
-fn display_name(c: &Category, ar: bool) -> String {
-    let translated = match (c.key.as_str(), c.name.as_str()) {
-        ("ai", "AI") => "الذكاء الاصطناعي",
-        ("apps", "Apps") => "البرامج",
-        ("images", "Images") => "الصور",
-        ("video", "Video") => "الفيديو",
-        ("audio", "Audio") => "الصوت",
-        ("games", "Games") => "الألعاب",
-        ("tools", "Tools") => "الأدوات",
-        ("desktop", "Desktop") => "سطح المكتب",
+fn display_name(c: &Category, lang: &str) -> String {
+    let default = match c.key.as_str() {
+        "ai" => "AI",
+        "apps" => "Apps",
+        "images" => "Images",
+        "video" => "Video",
+        "audio" => "Audio",
+        "games" => "Games",
+        "tools" => "Tools",
+        "desktop" => "Desktop",
         _ => return c.name.clone(),
     };
-    if ar {
-        translated.into()
-    } else if c.key == "apps" && cfg!(windows) {
-        "Windows".into()
-    } else {
-        c.name.clone()
+    // A name the person typed is never replaced.
+    if c.name != default {
+        return c.name.clone();
     }
+    i18n::tr(lang, if c.key == "apps" && cfg!(windows) { "Windows" } else { default })
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -84,11 +83,11 @@ fn to_image(p: &Pixels) -> Image {
 }
 
 fn board_request(f: &Found) -> Request {
-    Request { target: f.target.clone(), icon: f.icon.clone(), mtime: f.mtime }
+    Request { target: f.target.clone(), icon: f.icon.clone(), mtime: f.mtime, size: crate::thumbs::SIZE }
 }
 
 fn request_for(i: &Item) -> Request {
-    Request { target: i.target.clone(), icon: i.icon.clone(), mtime: i.mtime }
+    Request { target: i.target.clone(), icon: i.icon.clone(), mtime: i.mtime, size: crate::thumbs::SIZE }
 }
 
 fn now() -> i64 {
@@ -97,8 +96,17 @@ fn now() -> i64 {
         .map_or(0, |d| d.as_secs() as i64)
 }
 
+mod desk;
+mod look;
+
 #[derive(Default)]
 struct State {
+    /// Finished backgrounds; `None` while one is being made or could not be.
+    wallpapers: HashMap<String, Option<Image>>,
+    /// The look when Settings was opened.
+    undo: Option<Settings>,
+    /// Set when the person confirmed removing VYRON; true also deletes data.
+    remove: Option<bool>,
     settings: Settings,
     active: Option<i64>,
     items: Vec<Item>,
@@ -139,13 +147,14 @@ struct App {
     settings_window: RefCell<Option<SettingsWindow>>,
     state: RefCell<State>,
     loader: Loader,
+    painter: Painter,
     hover_timer: Timer,
     leave_timer: Timer,
     housekeeping: Timer,
     panel_open: Cell<bool>,
-    boxes: RefCell<Vec<BoxWindow>>,
+    boxes: RefCell<Vec<desk::DeskBox>>,
     /// Entries shown in the boxes; a tile's id is its index here.
-    board_items: RefCell<Vec<Found>>,
+    board_items: RefCell<Vec<desk::DeskEntry>>,
 }
 
 thread_local! {
@@ -161,7 +170,8 @@ fn with_app(f: impl FnOnce(&Rc<App>)) {
     }
 }
 
-pub fn run(dir: &Path) -> Result<(), String> {
+/// Returns `Some(delete_data)` when the person asked to remove VYRON.
+pub fn run(dir: &Path) -> Result<Option<bool>, String> {
     let e = |x: slint::PlatformError| x.to_string();
     let db = Database::open(&dir.join("vyron.db"))
         .map_err(|x| format!("The settings database could not be opened: {x}"))?;
@@ -177,6 +187,9 @@ pub fn run(dir: &Path) -> Result<(), String> {
         db,
         dir: dir.to_owned(),
         loader,
+        painter: Painter::start(|job, picture| {
+            let _ = slint::invoke_from_event_loop(move || with_app(|a| a.wallpaper_ready(job, picture)));
+        }),
         hover_timer: Timer::default(),
         leave_timer: Timer::default(),
         housekeeping: Timer::default(),
@@ -186,6 +199,8 @@ pub fn run(dir: &Path) -> Result<(), String> {
     });
     APP.with(|a| *a.borrow_mut() = Some(app.clone()));
     app.connect();
+    app.paint_all();
+    app.run_schedule();
     app.refresh_dock();
     app.dock.show().map_err(e)?;
     #[cfg(unix)]
@@ -206,7 +221,8 @@ pub fn run(dir: &Path) -> Result<(), String> {
     // Never leave an empty desktop behind without the dock. The preference stays.
     restore_icons(&app.db);
     APP.with(|a| *a.borrow_mut() = None);
-    result
+    let remove = app.state.borrow().remove;
+    result.map(|()| remove)
 }
 
 impl App {
@@ -267,11 +283,13 @@ impl App {
         self.panel.on_toggle_select(|id| with_app(|a| a.toggle_select(id as i64)));
         self.panel.on_move_selected(|| with_app(|a| a.choose_for_selection()));
         self.panel.on_remove_selected(|| with_app(|a| a.remove_selected()));
+        self.panel.on_pin_clicked(|| with_app(|a| a.toggle_pinned()));
         self.panel.on_drag_begin(|id| with_app(|a| a.entry_drag_begin(id as i64)));
         self.panel.on_drag_update(|| with_app(|a| a.entry_drag_update()));
         self.panel.on_drag_drop(|| with_app(|a| a.entry_drag_drop()));
         self.panel.on_drag_cancel(|| with_app(|a| a.entry_drag_cancel()));
         self.panel.on_confirm(|yes| with_app(|a| a.confirm_uninstall(yes)));
+        self.panel.on_layout_clicked(|| with_app(|a| a.cycle_layout()));
         self.panel.on_add_clicked(|| {
             with_app(|a| {
                 let id = a.state.borrow().active;
@@ -293,21 +311,21 @@ impl App {
     }
 
     fn refresh_dock(&self) {
-        let ar = self.state.borrow().settings.arabic;
+        let lang = self.state.borrow().settings.language.clone();
         let entries: Vec<DockEntry> = self
             .categories()
             .iter()
             .filter(|c| c.visible)
             .map(|c| DockEntry {
                 id: c.id as i32,
-                name: display_name(c, ar).into(),
+                name: display_name(c, &lang).into(),
                 icon: category_icon(&c.icon),
                 color: parse_color(&c.color),
+                tintable: builtin_icon(&c.icon).is_some(),
             })
             .collect();
         self.dock.set_entries(model(entries));
-        self.dock.global::<crate::L>().set_ar(ar);
-        self.panel.global::<crate::L>().set_ar(ar);
+        i18n::select(&lang);
     }
 
     /// Finds the chosen monitor's work area and places the dock at its bottom.
@@ -344,9 +362,11 @@ impl App {
         // Categories, plus desktop, auto-hide, lock and settings buttons, plus the move handle.
         let count = entries + 4 + i32::from(!s.locked);
         let available = (if s.vertical { work.h } else { work.w }) as f32 / scale - 16.0;
-        let cell = ((s.icon_size + 16 + s.spacing) as f32).min((available - 10.0) / count as f32).max(20.0);
+        let labels = s.dock_labels && !s.vertical;
+        let wanted_cell = (s.icon_size + 16 + s.spacing).max(if labels { 58 + s.spacing } else { 0 });
+        let cell = (wanted_cell as f32).min((available - 10.0) / count as f32).max(20.0);
         let length = count as f32 * cell + 10.0;
-        let thickness = (s.icon_size + 30) as f32;
+        let thickness = (s.icon_size + 26 + s.dock_padding + if labels { 14 } else { 0 }) as f32;
         let thin = if st.collapsed { 4.0 } else { thickness };
         let (width, height) = if s.vertical { (thin, length) } else { (length, thin) };
 
@@ -400,8 +420,9 @@ impl App {
         self.dock.set_win_width(width);
         self.dock.set_win_height(height);
         self.dock.set_collapsed(collapsed);
-        self.dock.set_animate_on(s.animations);
+        self.dock.set_labels(labels);
         self.dock.window().set_position(slint::PhysicalPosition::new(rect.x, rect.y));
+        self.apply_dock_wallpaper();
         self.style(false);
     }
 
@@ -416,7 +437,7 @@ impl App {
                 };
                 let window = if panel { a.panel.window() } else { a.dock.window() };
                 window.set_position(slint::PhysicalPosition::new(rect.x, rect.y));
-                let radius = if !panel && collapsed { 0 } else { (if panel { 14.0 } else { 16.0 } * scale) as i32 };
+                let radius = if !panel && collapsed { 0 } else { (a.state.borrow().settings.radius as f32 * scale) as i32 };
                 if let Some(handle) = window.with_winit_window(native_handle).flatten() {
                     platform::style_window(handle, rect.w, rect.h, radius, opacity, false);
                 }
@@ -539,137 +560,6 @@ impl App {
         }
     }
 
-    // ------------------------------------------------------------ tidy desktop
-
-    /// Shows, updates or removes the group boxes. With `force` false it only
-    /// rebuilds when the desktop's content changed.
-    fn refresh_board(&self, force: bool) {
-        let (wanted, ar) = {
-            let st = self.state.borrow();
-            (st.settings.desktop_hidden && st.settings.board && !st.hidden_for_fullscreen, st.settings.arabic)
-        };
-        if !wanted {
-            for b in self.boxes.borrow_mut().drain(..) {
-                let _ = b.hide();
-            }
-            self.board_items.borrow_mut().clear();
-            return;
-        }
-        #[allow(unused_mut)] // extended on Windows only
-        let mut entries = files::desktop_entries(&platform::desktop_folders());
-        #[cfg(windows)]
-        entries.extend(launch::SHELL_PLACES.iter().map(|(n, u)| Found::new(*n, *u, ItemKind::Url)));
-        let groups = board::group(entries);
-        let flat: Vec<Found> = groups.iter().flat_map(|(_, g)| g.iter().cloned()).collect();
-        if !force && *self.board_items.borrow() == flat {
-            return;
-        }
-        let (dock, work, scale, vertical) = {
-            let st = self.state.borrow();
-            (st.dock_rect, st.work, st.scale.max(0.5), st.settings.vertical)
-        };
-        // Keep clear of the dock.
-        let mut area = work;
-        if vertical {
-            if dock.x + dock.w / 2 < work.x + work.w / 2 {
-                area.x = dock.x + dock.w;
-                area.w = work.x + work.w - area.x;
-            } else {
-                area.w = dock.x - work.x;
-            }
-        } else if dock.y + dock.h / 2 > work.y + work.h / 2 {
-            area.h = dock.y - work.y;
-        } else {
-            area.y = dock.y + dock.h;
-            area.h = work.y + work.h - area.y;
-        }
-        let logical = |v: i32| (v as f32 / scale) as i32;
-        let counts: Vec<usize> = groups.iter().map(|(_, g)| g.len()).collect();
-        let rects = board::layout(&counts, Rect { x: 0, y: 0, w: logical(area.w), h: logical(area.h) });
-
-        let mut wanted_icons = Vec::new();
-        let mut next_id = 0;
-        let mut boxes = self.boxes.borrow_mut();
-        while boxes.len() > groups.len() {
-            if let Some(b) = boxes.pop() {
-                let _ = b.hide();
-            }
-        }
-        for (n, ((kind, entries), r)) in groups.iter().zip(rects).enumerate() {
-            if boxes.len() == n {
-                let Ok(b) = BoxWindow::new() else { break };
-                b.on_launch(|id| with_app(|a| a.launch_from_board(id as usize)));
-                b.window().on_close_requested(|| slint::CloseRequestResponse::KeepWindowShown);
-                boxes.push(b);
-            }
-            let tiles: Vec<Tile> = entries
-                .iter()
-                .map(|f| {
-                    let request = board_request(f);
-                    let cached = self.state.borrow().icons.get(&request).cloned();
-                    if cached.is_none() && f.kind != ItemKind::Url && !is_remote_path(&f.target) {
-                        wanted_icons.push(request);
-                    }
-                    let icon = cached.flatten();
-                    let letter: String = if f.kind == ItemKind::File {
-                        files::extension_of(&f.target).to_uppercase().chars().take(4).collect()
-                    } else {
-                        f.name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()
-                    };
-                    let id = next_id;
-                    next_id += 1;
-                    Tile {
-                        id,
-                        name: clean_label(&f.name).into(),
-                        letter: letter.into(),
-                        has_icon: icon.is_some(),
-                        icon: icon.unwrap_or_default(),
-                        ..Tile::default()
-                    }
-                })
-                .collect();
-            let (english, arabic, color) = board::GROUPS[*kind];
-            let b = &boxes[n];
-            b.set_heading(if ar { arabic } else { english }.into());
-            b.set_tint(parse_color(&format!("{color:06x}")));
-            b.set_count(tiles.len() as i32);
-            b.set_rows(model(tiles.chunks(board::TILES_PER_ROW).map(|c| TileRow { tiles: model(c.to_vec()) }).collect()));
-            b.set_win_width(r.w as f32);
-            b.set_win_height(r.h as f32);
-            let px = |v: i32| (v as f32 * scale).round() as i32;
-            let rect = Rect { x: area.x + px(r.x), y: area.y + px(r.y), w: px(r.w), h: px(r.h) };
-            b.window().set_position(slint::PhysicalPosition::new(rect.x, rect.y));
-            let _ = b.show();
-            let weak = b.as_weak();
-            Timer::single_shot(Duration::from_millis(20), move || {
-                let Some(b) = weak.upgrade() else { return };
-                b.window().set_position(slint::PhysicalPosition::new(rect.x, rect.y));
-                if let Some(handle) = b.window().with_winit_window(native_handle).flatten() {
-                    platform::style_window(handle, rect.w, rect.h, (14.0 * scale) as i32, 235, true);
-                }
-            });
-        }
-        drop(boxes);
-        *self.board_items.borrow_mut() = flat;
-        for request in wanted_icons.into_iter().take(400) {
-            if self.state.borrow_mut().pending.insert(request.clone()) {
-                self.loader.request(request);
-            }
-        }
-    }
-
-    fn launch_from_board(&self, index: usize) {
-        let Some(f) = self.board_items.borrow().get(index).cloned() else { return };
-        std::thread::spawn(move || {
-            let result = launch::validate(&f.target, f.kind).and_then(|()| platform::open(&f.target, f.kind));
-            if let Err(e) = result {
-                let _ = slint::invoke_from_event_loop(move || {
-                    rfd::MessageDialog::new().set_title("VYRON").set_description(e).show();
-                });
-            }
-        });
-    }
-
     // ------------------------------------------------------------ hover
 
     fn hover(&self, id: i64) {
@@ -789,6 +679,7 @@ impl App {
     }
 
     fn housekeeping_tick(&self) {
+        self.run_schedule();
         let (monitor, old, was_hidden) = {
             let st = self.state.borrow();
             (st.monitor, st.work, st.hidden_for_fullscreen)
@@ -828,15 +719,20 @@ impl App {
         let Some(id) = self.state.borrow().active else { return };
         let Some(cat) = self.categories().into_iter().find(|c| c.id == id) else { return };
         let items = self.db.items(id, &cat.sort).unwrap_or_default();
-        let ar = self.state.borrow().settings.arabic;
-        let web = if ar { "ويب" } else { "WEB" };
+        let lang = self.state.borrow().settings.language.clone();
+        let web = tr(&lang, "WEB");
 
         let mut wanted = Vec::new();
         let mut tiles = Vec::with_capacity(items.len());
         {
             let st = self.state.borrow();
+            let large = st.settings.layouts.get(&id.to_string()).copied() == Some(3)
+                || (st.settings.adapt == 2 && !st.settings.layouts.contains_key(&id.to_string()) && ["images", "video"].contains(&cat.key.as_str()));
             for item in &items {
-                let request = request_for(item);
+                let mut request = request_for(item);
+                if large {
+                    request.size = 128;
+                }
                 let icon = st.icons.get(&request).cloned();
                 // Network paths are only touched when the person clicks them.
                 if icon.is_none() && item.kind != ItemKind::Url && !is_remote_path(&item.target) {
@@ -857,7 +753,7 @@ impl App {
                     id: item.id as i32,
                     name: clean_label(&item.name).into(),
                     detail: clean_label(&detail).into(),
-                    badge: if cat.key == "ai" && item.kind == ItemKind::Url { web.into() } else { SharedString::new() },
+                    badge: if cat.key == "ai" && item.kind == ItemKind::Url { web.as_str().into() } else { SharedString::new() },
                     letter: SharedString::from(letter as String),
                     has_icon: icon.is_some(),
                     icon: icon.unwrap_or_default(),
@@ -868,28 +764,63 @@ impl App {
         }
 
         let count = tiles.len();
-        let rows: Vec<TileRow> = tiles.chunks(COLUMNS).map(|c| TileRow { tiles: model(c.to_vec()) }).collect();
-        let visible_rows = rows.len().clamp(1, 4) as f32;
-        let width = (COLUMNS * 92 + 22) as f32 + 20.0;
-        let height = 24.0 + 15.0 + 12.0 + 20.0 + visible_rows * 78.0;
+        let (arrangement, columns, rows_shown, density, work_h, scale) = {
+            let st = self.state.borrow();
+            let s = &st.settings;
+            let arrangement = s.layouts.get(&id.to_string()).copied().unwrap_or_else(|| {
+                if s.adapt < 2 {
+                    0
+                } else if ["images", "video"].contains(&cat.key.as_str()) {
+                    3
+                } else if count > 30 {
+                    2
+                } else if cat.key == "tools" {
+                    1
+                } else {
+                    0
+                }
+            });
+            (arrangement, s.columns as usize, s.rows as usize, s.density, st.work.h, st.scale.max(0.5))
+        };
+        // (width, height, picture size) of one entry, then the density step.
+        let (cw, ch, art) = [(92, 78, 38), (230, 38, 26), (56, 50, 32), (140, 128, 92)][arrangement as usize];
+        let step = [-6, 0, 10][density as usize];
+        let (cw, ch) = (cw + step, ch + step / if arrangement == 1 { 2 } else { 1 });
+        let columns = match arrangement {
+            1 => (columns / 2).max(2),
+            2 => columns + 3,
+            3 => columns.min(5).saturating_sub(1).max(2),
+            _ => columns,
+        };
+        // Balanced and Adaptive shrink around little content.
+        let columns = if self.state.borrow().settings.adapt == 0 { columns } else { columns.min(count.max(1)) };
+        let rows: Vec<TileRow> = tiles.chunks(columns).map(|c| TileRow { tiles: model(c.to_vec()) }).collect();
+        let fit = (((work_h as f32 / scale) as i32 - 190) / ch).max(1) as usize;
+        let visible_rows = rows.len().clamp(1, rows_shown.min(fit)) as f32;
+        // The header needs room for its buttons.
+        let width = (columns as i32 * cw + 22).max(500) as f32;
+        let height = 24.0 + 15.0 + 12.0 + 20.0 + visible_rows * ch as f32;
 
-        self.panel.set_heading(display_name(&cat, ar).into());
+        self.panel.set_arrangement(arrangement);
+        self.panel.set_cell_w(cw as f32);
+        self.panel.set_cell_h(ch as f32);
+        self.panel.set_art(art as f32);
+        let names = ["Grid", "List", "Compact", "Gallery"];
+        self.panel.set_layout_label(tr(&lang, names[arrangement as usize]).into());
+        self.panel.set_heading(display_name(&cat, &lang).into());
         self.panel.set_tint(parse_color(&cat.color));
+        self.panel.set_pinned(self.state.borrow().settings.pinned_boxes.contains(&cat.id));
         self.panel.set_count(count as i32);
         self.panel.set_rows(model(rows));
         self.panel.set_can_refresh(files::FILE_CATEGORIES.contains(&cat.key.as_str()) || ["apps", "games", "ai", "desktop"].contains(&cat.key.as_str()));
         self.panel.set_busy(self.state.borrow().scanning.contains(&cat.key));
         self.panel.set_sort_label(
-            match (cat.sort.as_str(), ar) {
-                ("recent", false) => "Recent",
-                ("recent", true) => "الأحدث استخداماً",
-                ("date", false) => "Date",
-                ("date", true) => "التاريخ",
-                ("custom", false) => "My order",
-                ("custom", true) => "ترتيبي",
-                (_, false) => "A–Z",
-                (_, true) => "الاسم",
-            }
+            tr(&lang, match cat.sort.as_str() {
+                "recent" => "Recent",
+                "date" => "Date",
+                "custom" => "My order",
+                _ => "A–Z",
+            })
             .into(),
         );
         self.panel.set_message(self.state.borrow().message.as_str().into());
@@ -905,6 +836,10 @@ impl App {
         let overlay = self.panel.get_menu_id() >= 0 || self.state.borrow().uninstall.is_some();
         let height = if overlay { height.max(380.0) } else { height };
         self.panel.set_win_height(height);
+        let picture_scale = self.state.borrow().scale;
+        let picture = self.wallpaper("panel", (width * picture_scale).round() as i32, (height * picture_scale).round() as i32);
+        self.panel.set_has_wallpaper(picture.is_some());
+        self.panel.set_wallpaper(picture.unwrap_or_default());
 
         {
             let mut st = self.state.borrow_mut();
@@ -936,7 +871,7 @@ impl App {
             st.icons.insert(request.clone(), pixels.as_ref().map(to_image));
             st.items.iter().any(|i| request_for(i) == request)
         };
-        if self.board_items.borrow().iter().any(|f| board_request(f) == request) && self.state.borrow().pending.is_empty() {
+        if self.board_items.borrow().iter().any(|e| board_request(&e.found) == request) && self.state.borrow().pending.is_empty() {
             self.refresh_board(true);
         }
         if used && self.panel_open.get() && self.state.borrow().pending.len().is_multiple_of(24) {
@@ -979,12 +914,12 @@ impl App {
         let Some(item) = self.state.borrow().items.iter().find(|i| i.id == id).cloned() else { return };
         self.panel.set_menu_title(clean_label(&item.name).into());
         self.panel.set_menu_favorite(item.favorite);
-        let ar = self.state.borrow().settings.arabic;
+        let lang = self.state.borrow().settings.language.clone();
         let targets = self
             .categories()
             .iter()
             .filter(|c| c.id != item.category_id)
-            .map(|c| Target { id: c.id as i32, name: display_name(c, ar).into() })
+            .map(|c| Target { id: c.id as i32, name: display_name(c, &lang).into() })
             .collect();
         self.panel.set_targets(model(targets));
         self.panel.set_choosing(false);
@@ -1036,8 +971,8 @@ impl App {
 
     fn move_entries(&self, ids: &[i64], category: i64) {
         let result = ids.iter().try_for_each(|&id| self.db.move_item(id, category));
-        let ar = self.state.borrow().settings.arabic;
-        let name = self.categories().into_iter().find(|c| c.id == category).map(|c| display_name(&c, ar));
+        let lang = self.state.borrow().settings.language.clone();
+        let name = self.categories().into_iter().find(|c| c.id == category).map(|c| display_name(&c, &lang));
         {
             let mut st = self.state.borrow_mut();
             st.selected.clear();
@@ -1045,9 +980,10 @@ impl App {
             st.message = result.err().map(|e| e.to_string()).unwrap_or_default();
         }
         if let Some(name) = name {
-            let done = if ar { "نُقل إلى" } else { "Moved to" };
+            let done = tr(&lang, "Moved to");
             self.panel.set_hint(format!("{done}: {name} ({})", ids.len()).into());
         }
+        self.refresh_board(false);
         self.fill_panel();
         self.style(true);
     }
@@ -1078,12 +1014,12 @@ impl App {
         if self.state.borrow().selected.is_empty() {
             return;
         }
-        let ar = self.state.borrow().settings.arabic;
+        let lang = self.state.borrow().settings.language.clone();
         let targets = self
             .categories()
             .iter()
             .filter(|c| c.id != active)
-            .map(|c| Target { id: c.id as i32, name: display_name(c, ar).into() })
+            .map(|c| Target { id: c.id as i32, name: display_name(c, &lang).into() })
             .collect();
         self.panel.set_targets(model(targets));
         self.panel.set_choosing(true);
@@ -1110,8 +1046,8 @@ impl App {
     /// Dragging a selected entry takes the whole selection with it.
     fn entry_drag_begin(&self, id: i64) {
         let ids = if self.state.borrow().selected.contains(&id) { self.selection() } else { vec![id] };
-        let ar = self.state.borrow().settings.arabic;
-        let text = if ar { "أفلِت فوق أيقونة التصنيف في الشريط" } else { "Drop on a category icon in the dock" };
+        let lang = self.state.borrow().settings.language.clone();
+        let text = tr(&lang, "Drop on a category icon in the dock");
         self.panel.set_hint(format!("{text} ({})", ids.len()).into());
         self.hover_timer.stop();
         self.state.borrow_mut().dragging = ids;
@@ -1162,7 +1098,7 @@ impl App {
         };
         self.dock.set_active(active.map_or(-1, |i| i as i32));
         self.panel.set_hint(SharedString::new());
-        let Some(target) = target else { return };
+        let Some(target) = target.or_else(|| self.pinned_box_under_pointer().filter(|t| Some(*t) != active)) else { return };
         // The tile that reported the release is rebuilt: do it after it returns.
         Timer::single_shot(Duration::ZERO, move || with_app(|a| a.move_entries(&ids, target)));
     }
@@ -1171,8 +1107,8 @@ impl App {
 
     /// Looking up the uninstaller can take a moment, so it runs on its own thread.
     fn ask_uninstall(&self, item: Item) {
-        let ar = self.state.borrow().settings.arabic;
-        self.show_message(if ar { "جارٍ البحث عن أداة الإزالة…".into() } else { "Looking for the uninstaller…".into() });
+        let lang = self.state.borrow().settings.language.clone();
+        self.show_message(tr(&lang, "Looking for the uninstaller…"));
         let request = {
             let mut st = self.state.borrow_mut();
             st.uninstall_request += 1;
@@ -1189,12 +1125,12 @@ impl App {
         if !self.panel_open.get() || self.state.borrow().active != Some(category) || self.state.borrow().uninstall_request != request {
             return;
         }
-        let ar = self.state.borrow().settings.arabic;
+        let lang = self.state.borrow().settings.language.clone();
         match found {
             Ok(u) => {
-                let title = if ar { format!("إلغاء تثبيت «{}»؟", clean_label(&u.name)) } else { format!("Uninstall \"{}\"?", clean_label(&u.name)) };
+                let title = i18n::trf(&lang, "Uninstall \"{}\"?", &clean_label(&u.name));
                 self.panel.set_confirm_title(title.into());
-                self.panel.set_confirm_text(u.description(ar).into());
+                self.panel.set_confirm_text(u.description(&lang).into());
                 let mut st = self.state.borrow_mut();
                 st.uninstall = Some(u);
                 st.message.clear();
@@ -1369,6 +1305,7 @@ impl App {
                 Err(e) => return eprintln!("VYRON: {e}"),
             };
             connect_settings(&w);
+            Self::connect_look(&w);
             w.set_icon_names(model(ICON_NAMES.iter().map(|n| SharedString::from(*n)).collect()));
             w.set_icon_images(model(ICON_NAMES.iter().map(|n| category_icon(n)).collect()));
             w.set_palette(model(
@@ -1377,6 +1314,11 @@ impl App {
             w.set_data_path(self.dir.to_string_lossy().as_ref().into());
             w.set_version(env!("CARGO_PKG_VERSION").into());
             *self.settings_window.borrow_mut() = Some(w);
+        }
+        let was_open = self.settings_window.borrow().as_ref().is_some_and(|w| w.window().is_visible());
+        if !was_open {
+            let now = self.state.borrow().settings.clone();
+            self.state.borrow_mut().undo = Some(now);
         }
         self.ensure_default_folders();
         self.sync_settings_window();
@@ -1391,7 +1333,8 @@ impl App {
         let borrow = self.settings_window.borrow();
         let Some(w) = borrow.as_ref() else { return };
         let s = self.state.borrow().settings.clone();
-        w.global::<crate::L>().set_ar(s.arabic);
+        i18n::select(&s.language);
+        w.set_language_names(model(i18n::LANGUAGES.iter().map(|l| SharedString::from(l.1)).collect()));
         w.set_prefs(Prefs {
             auto_hide: s.auto_hide,
             click_to_open: s.click_to_open,
@@ -1404,19 +1347,36 @@ impl App {
             bottom_gap: s.bottom_gap,
             monitor: s.monitor,
             opacity: s.opacity,
-            arabic: s.arabic,
+            language: i18n::LANGUAGES.iter().position(|l| l.0 == s.language).unwrap_or(0) as i32,
             autostart: platform::autostart_enabled(),
             vertical: s.vertical,
             locked: s.locked,
             desktop_hidden: s.desktop_hidden,
             board: s.board,
+            theme: appearance::theme_index(&s.theme) as i32,
+            radius: s.radius,
+            density: s.density,
+            dock_labels: s.dock_labels,
+            dock_padding: s.dock_padding,
+            anim_speed: s.anim_speed,
+            low_effects: s.low_effects,
+            high_contrast: s.high_contrast,
+            adapt: s.adapt,
+            columns: s.columns,
+            rows: s.rows,
+            schedule_mode: s.schedule_mode,
+            day_theme: appearance::theme_index(&s.day_theme) as i32,
+            night_theme: appearance::theme_index(&s.night_theme) as i32,
+            day_hour: s.day_hour,
+            night_hour: s.night_hour,
         });
+        self.sync_look(w);
         let cats = self
             .categories()
             .iter()
             .map(|c| CatRow {
                 id: c.id as i32,
-                name: display_name(c, s.arabic).into(),
+                name: display_name(c, &s.language).into(),
                 color: parse_color(&c.color),
                 icon: category_icon(&c.icon),
                 icon_key: c.icon.as_str().into(),
@@ -1434,9 +1394,11 @@ impl App {
         w.set_folders(model(folders));
     }
 
+    /// Fixed messages are translated here; others are shown as they are.
     fn settings_status(&self, text: &str) {
+        let text = tr(&self.state.borrow().settings.language, text);
         if let Some(w) = self.settings_window.borrow().as_ref() {
-            w.set_status(text.into());
+            w.set_status(text.as_str().into());
         }
     }
 
@@ -1472,7 +1434,25 @@ impl App {
             bottom_gap: p.bottom_gap,
             monitor: p.monitor,
             opacity: p.opacity,
-            arabic: p.arabic,
+            language: i18n::LANGUAGES.get(p.language as usize).map_or_else(|| old.language.clone(), |l| l.0.into()),
+            radius: p.radius,
+            density: p.density,
+            dock_labels: p.dock_labels,
+            dock_padding: p.dock_padding,
+            anim_speed: p.anim_speed,
+            low_effects: p.low_effects,
+            high_contrast: p.high_contrast,
+            adapt: p.adapt,
+            columns: p.columns,
+            rows: p.rows,
+            schedule_mode: p.schedule_mode,
+            day_theme: appearance::THEMES.get(p.day_theme as usize).map_or_else(|| old.day_theme.clone(), |t| t.id.into()),
+            night_theme: appearance::THEMES.get(p.night_theme as usize).map_or_else(|| old.night_theme.clone(), |t| t.id.into()),
+            day_hour: p.day_hour,
+            night_hour: p.night_hour,
+            // A changed schedule applies at once.
+            schedule_applied: if (old.schedule_mode, old.day_hour, old.night_hour) == (p.schedule_mode, p.day_hour, p.night_hour) { old.schedule_applied.clone() } else { String::new() },
+            ..old.clone()
         }
         .sanitized();
         let mut result = self.db.save_settings(&s).map_err(|e| e.to_string());
@@ -1485,7 +1465,8 @@ impl App {
             st.settings = s;
         }
         self.report(result);
-        self.refresh_board(true);
+        self.run_schedule();
+        self.restyle();
         if p.desktop_hidden != old.desktop_hidden {
             self.set_desktop_hidden(p.desktop_hidden);
         }
@@ -1521,7 +1502,7 @@ impl App {
             return;
         };
         if name.is_empty() || name.chars().count() > 60 {
-            return self.settings_status("Enter a name of 1 to 60 characters / أدخل اسماً");
+            return self.settings_status("Enter a name of 1 to 60 characters.");
         }
         let result = match self.selected_category() {
             Some(mut c) => {
@@ -1605,9 +1586,10 @@ impl App {
     fn import_settings(&self) {
         let Some(path) = rfd::FileDialog::new().add_filter("JSON", &["json"]).pick_file() else { return };
         // An import file can point at any program, so the person must agree first.
+        let lang = self.state.borrow().settings.language.clone();
         let agreed = rfd::MessageDialog::new()
             .set_title("VYRON")
-            .set_description("Import only files you exported yourself: entries in the file can open programs on this computer. Continue?\n\nاستورد فقط الملفات التي صدّرتها بنفسك. هل تريد المتابعة؟")
+            .set_description(tr(&lang, "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"))
             .set_level(rfd::MessageLevel::Warning)
             .set_buttons(rfd::MessageButtons::YesNo)
             .show()
@@ -1629,6 +1611,7 @@ impl App {
                 st.collapsed = s.auto_hide;
                 st.settings = s;
             }
+            self.restyle();
         }
         self.report(result);
     }

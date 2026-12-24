@@ -1,5 +1,5 @@
-import { Button, CheckBox, ComboBox, LineEdit, ScrollView, Slider } from "std-widgets.slint";
-import { Theme, L } from "theme.slint";
+import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView, Slider } from "std-widgets.slint";
+import { Theme } from "theme.slint";
 
 export struct Prefs {
     auto-hide: bool,
@@ -13,12 +13,48 @@ export struct Prefs {
     bottom-gap: int,
     monitor: int,
     opacity: int,
-    arabic: bool,
+    language: int,
     autostart: bool,
     vertical: bool,
     locked: bool,
     desktop-hidden: bool,
     board: bool,
+    theme: int,
+    radius: int,
+    density: int,
+    dock-labels: bool,
+    dock-padding: int,
+    anim-speed: int,
+    low-effects: bool,
+    high-contrast: bool,
+    adapt: int,
+    columns: int,
+    rows: int,
+    schedule-mode: int,
+    day-theme: int,
+    night-theme: int,
+    day-hour: int,
+    night-hour: int,
+}
+
+export struct ColorRow {
+    key: string,
+    name: string,
+    value: color,
+    hex: string,
+    changed: bool,
+}
+
+export struct BgPrefs {
+    source: string,
+    fit: int,
+    brightness: int,
+    opacity: int,
+    blur: int,
+    tint: string,
+    tint-amount: int,
+    x: int,
+    y: int,
 }
 
 export struct CatRow {
@@ -42,6 +78,20 @@ component Title inherits Text { color: Theme.text; font-size: 17px; font-weight:
 
 component Check inherits CheckBox { }
 
+component Choice inherits HorizontalLayout {
+    in property <string> label;
+    in property <[string]> model;
+    in-out property <int> index;
+    callback picked(int);
+    spacing: 10px;
+    Label { text: root.label; width: 170px; }
+    box := ComboBox {
+        model: root.model;
+        current-index: root.index;
+        selected => { root.index = self.current-index; root.picked(self.current-index); }
+    }
+}
+
 component SliderRow inherits HorizontalLayout {
     in property <string> label;
     in property <float> minimum;
@@ -62,12 +112,12 @@ component SliderRow inherits HorizontalLayout {
 }
 
 export component SettingsWindow inherits Window {
-    title: L.ar ? "إعدادات VYRON" : "VYRON Settings";
+    title: @tr("VYRON Settings");
     icon: @image-url("../assets/branding/vyron.png");
-    preferred-width: 720px;
-    preferred-height: 500px;
+    preferred-width: 760px;
+    preferred-height: 560px;
     min-width: 640px;
-    min-height: 420px;
+    min-height: 460px;
     background: Theme.bg;
 
     in-out property <int> page: 0;
@@ -106,6 +156,45 @@ export component SettingsWindow inherits Window {
     callback reset-position();
     callback restore-categories();
 
+    in property <[string]> theme-names;
+    in property <[string]> language-names;
+    in property <[color]> theme-swatches;
+    in property <[ColorRow]> colors;
+    in property <[string]> preset-names;
+    in property <bool> has-system-theme;
+    in-out property <int> area: 0;
+    in-out property <BgPrefs> background-prefs;
+    in property <[string]> profiles;
+    in-out property <int> selected-profile: -1;
+    in-out property <string> profile-name;
+    in property <string> removal-list;
+    in-out property <bool> removal-asked;
+    in-out property <bool> removal-data: true;
+    callback theme-picked(int);
+    callback color-set(string, string);
+    callback colors-reset();
+    callback area-picked(int);
+    callback bg-apply();
+    callback bg-choose();
+    callback bg-preset(int);
+    callback bg-clear();
+    callback profile-new(string);
+    callback profile-action(string, int, string);
+    callback profile-import();
+    callback restore-appearance();
+    callback undo-appearance();
+    in property <bool> can-set-wallpaper;
+    callback reset-boxes();
+    callback wallpaper-choose();
+    callback wallpaper-restore();
+    callback removal-preview(bool);
+    callback remove-vyron(bool);
+
+    // The standard controls follow the theme.
+    property <bool> light: Theme.light;
+    changed light => { Palette.color-scheme = self.light ? ColorScheme.light : ColorScheme.dark; }
+    init => { Palette.color-scheme = self.light ? ColorScheme.light : ColorScheme.dark; }
+
     property <[string]> file-keys: ["images", "video", "audio"];
 
     HorizontalLayout {
@@ -118,20 +207,27 @@ export component SettingsWindow inherits Window {
                 spacing: 3px;
                 alignment: start;
                 for name[i] in [
-                    L.ar ? "عام" : "General",
-                    L.ar ? "المظهر" : "Appearance",
-                    L.ar ? "سلوك الشريط" : "Dock Behavior",
-                    L.ar ? "التصنيفات" : "Categories",
-                    L.ar ? "اكتشاف البرامج" : "Application Discovery",
-                    L.ar ? "مكتبات الملفات" : "File Libraries",
-                    L.ar ? "بدء التشغيل" : "Startup",
-                    L.ar ? "النسخ والاستعادة" : "Backup and Restore",
-                    L.ar ? "حول" : "About",
+                    @tr("General"),
+                    @tr("Appearance Overview"),
+                    @tr("Themes"),
+                    @tr("Backgrounds"),
+                    @tr("Colors"),
+                    @tr("Dock"),
+                    @tr("Panels & Layout"),
+                    @tr("Animations & Effects"),
+                    @tr("Adaptive Behavior"),
+                    @tr("Profiles"),
+                    @tr("Categories"),
+                    @tr("App Discovery"),
+                    @tr("File Libraries"),
+                    @tr("Startup"),
+                    @tr("Backup and Restore"),
+                    @tr("About"),
                 ]: Rectangle {
-                    height: 30px;
+                    height: 27px;
                     border-radius: 7px;
                     background: root.page == i ? Theme.hover : transparent;
-                    Text { text: name; color: Theme.text; }
+                    Text { text: name; color: Theme.text; font-size: 12px; }
                     TouchArea { clicked => { root.page = i; } }
                 }
             }
@@ -148,77 +244,281 @@ export component SettingsWindow inherits Window {
 
                     if root.page == 0: VerticalLayout {
                         spacing: 10px;
-                        Title { text: L.ar ? "عام" : "General"; }
-                        Check {
-                            text: "العربية / Arabic interface";
-                            checked: root.prefs.arabic;
-                            toggled => { root.prefs.arabic = self.checked; root.apply(); }
+                        Title { text: @tr("General"); }
+                        Choice {
+                            label: @tr("Language");
+                            model: root.language-names;
+                            index: root.prefs.language;
+                            picked(n) => { root.prefs.language = n; root.apply(); }
                         }
-                        Note { text: L.ar ? "VYRON مجاني ومفتوح المصدر، ويعمل دون إنترنت ودون حساب أو مفتاح تفعيل." : "VYRON is free and open source. It works offline, with no account and no activation key."; }
+                        Note { text: @tr("VYRON is free and open source. It works offline, with no account and no activation key."); }
                         Check {
-                            text: L.ar ? "إخفاء أيقونات سطح المكتب (تظهر داخل VYRON)" : "Hide desktop icons (they appear inside VYRON)";
+                            text: @tr("Hide desktop icons (they appear inside VYRON)");
                             checked: root.prefs.desktop-hidden;
                             toggled => { root.prefs.desktop-hidden = self.checked; root.apply(); }
                         }
                         Check {
-                            text: L.ar ? "ترتيب سطح المكتب في صناديق (عند إخفاء الأيقونات)" : "Tidy desktop boxes (while icons are hidden)";
+                            text: @tr("Tidy desktop boxes (while icons are hidden)");
                             checked: root.prefs.board;
                             toggled => { root.prefs.board = self.checked; root.apply(); }
                         }
-                        Note { text: L.ar ? "لا تُنقل أي ملفات ولا تُحذف. تعود الأيقونات عند إلغاء التفعيل أو إغلاق VYRON." : "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."; }
-                        Button { text: L.ar ? "إغلاق VYRON" : "Quit VYRON"; clicked => { root.quit-app(); } }
+                        Note { text: @tr("Drag a box by its title to move it. Drag an item onto another box to move it there."); }
+                        Note { text: @tr("Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."); }
+                        Button { text: @tr("Show hidden boxes and reset positions"); clicked => { root.reset-boxes(); } }
+                        Note { text: @tr("No file is moved or deleted. Icons come back when you turn this off or quit VYRON."); }
+                        Button { text: @tr("Quit VYRON"); clicked => { root.quit-app(); } }
+                        Title { text: @tr("Remove from this computer"); }
+                        Check { text: @tr("Also delete my settings"); checked: root.removal-data; toggled => { root.removal-data = self.checked; if root.removal-asked { root.removal-preview(self.checked); } } }
+                        if !root.removal-asked: Button { text: @tr("Remove VYRON from this computer…"); clicked => { root.removal-preview(root.removal-data); } }
+                        if root.removal-asked: VerticalLayout {
+                            spacing: 8px;
+                            Label { text: @tr("This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."); }
+                            Text { text: root.removal-list; color: Theme.muted; font-size: 11px; wrap: word-wrap; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+                                Button { text: @tr("Yes, remove now"); clicked => { root.remove-vyron(root.removal-data); } }
+                                Button { text: @tr("Cancel"); clicked => { root.removal-asked = false; } }
+                            }
+                        }
                     }
 
                     if root.page == 1: VerticalLayout {
                         spacing: 10px;
-                        Title { text: L.ar ? "المظهر" : "Appearance"; }
-                        SliderRow { label: L.ar ? "حجم الأيقونات" : "Icon size"; minimum: 20; maximum: 56; unit: "px"; value: root.prefs.icon-size; changed-value => { root.prefs.icon-size = self.value; root.apply(); } }
-                        SliderRow { label: L.ar ? "عرض الشريط (التباعد)" : "Dock width (spacing)"; minimum: 0; maximum: 32; unit: "px"; value: root.prefs.spacing; changed-value => { root.prefs.spacing = self.value; root.apply(); } }
-                        SliderRow { label: L.ar ? "عتامة النوافذ" : "Opacity"; minimum: 60; maximum: 100; unit: "%"; value: root.prefs.opacity; changed-value => { root.prefs.opacity = self.value; root.apply(); } }
-                        Check { text: L.ar ? "الحركة الخفيفة" : "Subtle animation"; checked: root.prefs.animations; toggled => { root.prefs.animations = self.checked; root.apply(); } }
+                        Title { text: @tr("Appearance Overview"); }
+                        preview := Rectangle {
+                            height: 150px;
+                            border-radius: 10px;
+                            background: Theme.surface;
+                            Rectangle {
+                                x: 20px; y: 14px; width: parent.width - 40px; height: 82px;
+                                background: Theme.panel-bg; border-radius: Theme.radius; border-width: 1px; border-color: Theme.line;
+                                Rectangle { x: 12px; y: 10px; width: 4px; height: 16px; border-radius: 2px; background: Theme.accent; }
+                                Text { x: 22px; y: 11px; text: @tr("Panel preview"); color: Theme.text; font-weight: 700; }
+                                Text { x: 22px; y: 32px; text: @tr("Secondary text"); color: Theme.muted; font-size: 11px; }
+                                for n in 4: Rectangle { x: 22px + n * 40px; y: 52px; width: 24px; height: 24px; border-radius: max(0px, Theme.radius - 6px); background: n == 1 ? Theme.accent2 : Theme.hover; }
+                            }
+                            Rectangle {
+                                x: (parent.width - self.width) / 2; y: 104px; width: 220px; height: 36px;
+                                background: Theme.dock-bg; border-radius: Theme.radius; border-width: 1px; border-color: Theme.line;
+                                for n in 5: Rectangle { x: 16px + n * 40px; y: 10px; width: 16px; height: 16px; border-radius: 4px; background: n == 0 ? Theme.accent : Theme.muted; }
+                            }
+                        }
+                        Note { text: @tr("Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."); }
+                        Button { text: @tr("Undo changes made now"); clicked => { root.undo-appearance(); } }
+                        Button { text: @tr("Restore default appearance"); clicked => { root.restore-appearance(); } }
                     }
 
                     if root.page == 2: VerticalLayout {
-                        spacing: 10px;
-                        Title { text: L.ar ? "سلوك الشريط" : "Dock Behavior"; }
+                        spacing: 8px;
+                        Title { text: @tr("Themes"); }
+                        for name[i] in root.theme-names: Rectangle {
+                            height: 32px;
+                            border-radius: 8px;
+                            background: root.prefs.theme == i ? Theme.hover : Theme.surface;
+                            border-width: root.prefs.theme == i ? 1px : 0px;
+                            border-color: Theme.accent;
+                            Rectangle { x: 10px; y: 7px; width: 18px; height: 18px; border-radius: 9px; background: root.theme-swatches[i * 2]; border-width: 1px; border-color: Theme.line; }
+                            Rectangle { x: 24px; y: 7px; width: 18px; height: 18px; border-radius: 9px; background: root.theme-swatches[i * 2 + 1]; }
+                            Text { x: 52px; text: name; color: Theme.text; height: parent.height; vertical-alignment: center; }
+                            TouchArea { clicked => { root.theme-picked(i); } }
+                        }
+                        Title { text: @tr("Automatic switching"); }
+                        Choice {
+                            label: @tr("Mode");
+                            model: root.has-system-theme
+                                ? ([@tr("Off (manual)"), @tr("By time of day"), @tr("Follow Windows light/dark")])
+                                : ([@tr("Off (manual)"), @tr("By time of day")]);
+                            index: root.prefs.schedule-mode;
+                            picked(n) => { root.prefs.schedule-mode = n; root.apply(); }
+                        }
+                        if root.prefs.schedule-mode != 0: VerticalLayout {
+                            spacing: 8px;
+                            Choice { label: @tr("Day / light theme"); model: root.theme-names; index: root.prefs.day-theme; picked(n) => { root.prefs.day-theme = n; root.apply(); } }
+                            Choice { label: @tr("Night / dark theme"); model: root.theme-names; index: root.prefs.night-theme; picked(n) => { root.prefs.night-theme = n; root.apply(); } }
+                            if root.prefs.schedule-mode == 1: SliderRow { label: @tr("Day starts"); minimum: 0; maximum: 23; unit: ":00"; value: root.prefs.day-hour; changed-value => { root.prefs.day-hour = self.value; root.apply(); } }
+                            if root.prefs.schedule-mode == 1: SliderRow { label: @tr("Night starts"); minimum: 0; maximum: 23; unit: ":00"; value: root.prefs.night-hour; changed-value => { root.prefs.night-hour = self.value; root.apply(); } }
+                        }
+                    }
+
+                    if root.page == 3: VerticalLayout {
+                        spacing: 8px;
+                        Title { text: @tr("Backgrounds"); }
+                        if root.can-set-wallpaper: Label { text: @tr("Desktop wallpaper"); }
+                        if root.can-set-wallpaper: HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button { text: @tr("Choose wallpaper…"); clicked => { root.wallpaper-choose(); } }
+                            Button { text: @tr("Restore previous wallpaper"); clicked => { root.wallpaper-restore(); } }
+                        }
+                        Note { text: @tr("Your picture is only read from where it is; it is never moved or changed."); }
+                        Choice {
+                            label: @tr("Area");
+                            model: [@tr("Everywhere"), @tr("Dock"), @tr("Panels"), @tr("Desktop boxes")];
+                            index: root.area;
+                            picked(n) => { root.area = n; root.area-picked(n); }
+                        }
+                        Label { text: root.background-prefs.source; wrap: no-wrap; overflow: elide; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button { text: @tr("Choose picture…"); primary: true; clicked => { root.bg-choose(); } }
+                            Button { text: @tr("Remove"); clicked => { root.bg-clear(); } }
+                        }
+                        Label { text: @tr("Built-in backgrounds"); }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            alignment: start;
+                            Button { text: root.preset-names.length > 0 ? root.preset-names[0] : ""; clicked => { root.bg-preset(0); } }
+                            Button { text: root.preset-names.length > 1 ? root.preset-names[1] : ""; clicked => { root.bg-preset(1); } }
+                            Button { text: root.preset-names.length > 2 ? root.preset-names[2] : ""; clicked => { root.bg-preset(2); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            alignment: start;
+                            Button { text: root.preset-names.length > 3 ? root.preset-names[3] : ""; clicked => { root.bg-preset(3); } }
+                            Button { text: root.preset-names.length > 4 ? root.preset-names[4] : ""; clicked => { root.bg-preset(4); } }
+                            Button { text: root.preset-names.length > 5 ? root.preset-names[5] : ""; clicked => { root.bg-preset(5); } }
+                        }
+                        Choice { label: @tr("Display mode"); model: [@tr("Fill"), @tr("Fit"), @tr("Stretch"), @tr("Center"), @tr("Tile")]; index: root.background-prefs.fit; picked(n) => { root.background-prefs.fit = n; root.bg-apply(); } }
+                        SliderRow { label: @tr("Brightness"); minimum: 20; maximum: 180; unit: "%"; value: root.background-prefs.brightness; changed-value => { root.background-prefs.brightness = self.value; root.bg-apply(); } }
+                        SliderRow { label: @tr("Picture opacity"); minimum: 0; maximum: 100; unit: "%"; value: root.background-prefs.opacity; changed-value => { root.background-prefs.opacity = self.value; root.bg-apply(); } }
+                        SliderRow { label: @tr("Blur"); minimum: 0; maximum: 30; unit: "px"; value: root.background-prefs.blur; changed-value => { root.background-prefs.blur = self.value; root.bg-apply(); } }
+                        SliderRow { label: @tr("Tint amount"); minimum: 0; maximum: 90; unit: "%"; value: root.background-prefs.tint-amount; changed-value => { root.background-prefs.tint-amount = self.value; root.bg-apply(); } }
                         HorizontalLayout {
                             spacing: 10px;
-                            Label { text: L.ar ? "شكل الشريط" : "Orientation"; width: 170px; }
-                            ComboBox {
-                                model: L.ar ? ["أفقي", "عمودي"] : ["Horizontal", "Vertical"];
-                                current-index: root.prefs.vertical ? 1 : 0;
-                                selected => { root.prefs.vertical = self.current-index == 1; root.apply(); }
+                            Label { text: @tr("Tint colour"); width: 170px; }
+                            LineEdit { text: root.background-prefs.tint; placeholder-text: "#000000"; accepted(t) => { root.background-prefs.tint = t; root.bg-apply(); } }
+                        }
+                        SliderRow { label: @tr("Horizontal position"); minimum: 0; maximum: 100; unit: "%"; value: root.background-prefs.x; changed-value => { root.background-prefs.x = self.value; root.bg-apply(); } }
+                        SliderRow { label: @tr("Vertical position"); minimum: 0; maximum: 100; unit: "%"; value: root.background-prefs.y; changed-value => { root.background-prefs.y = self.value; root.bg-apply(); } }
+                    }
+
+                    if root.page == 4: VerticalLayout {
+                        spacing: 6px;
+                        Title { text: @tr("Colors"); }
+                        Note { text: @tr("Click a swatch, or type a colour code (#rrggbb) and press Enter."); }
+                        for row in root.colors: VerticalLayout {
+                            spacing: 3px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Rectangle { width: 26px; height: 26px; border-radius: 13px; background: row.value; border-width: 1px; border-color: Theme.text; }
+                                Label { text: row.name + (row.changed ? " •" : ""); width: 134px; }
+                                LineEdit { text: row.hex; accepted(t) => { root.color-set(row.key, t); } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                padding-left: 34px;
+                                spacing: 5px;
+                                for c[n] in ["#0f1115", "#f5f6f8", "#8f949e", "#5b8cff", "#4ec9a5", "#c7ae6a", "#e06c75", "#b58cf0"]: Rectangle {
+                                    width: 17px; height: 17px; border-radius: 9px; border-width: 1px; border-color: Theme.line;
+                                    background: [#0f1115, #f5f6f8, #8f949e, #5b8cff, #4ec9a5, #c7ae6a, #e06c75, #b58cf0][n];
+                                    TouchArea { clicked => { root.color-set(row.key, c); } }
+                                }
                             }
                         }
-                        Check { text: L.ar ? "تثبيت الشريط (لا يتحرك بالخطأ)" : "Lock the dock (prevents accidental moves)"; checked: root.prefs.locked; toggled => { root.prefs.locked = self.checked; root.apply(); } }
-                        Note { text: L.ar ? "لنقله: ألغِ التثبيت من زر القفل، ثم اسحب المقبض إلى أي مكان." : "To move it: unlock with the padlock button, then drag the handle anywhere."; }
-                        Button { text: L.ar ? "إرجاع إلى الموضع الافتراضي" : "Reset to default position"; clicked => { root.reset-position(); } }
-                        Check { text: L.ar ? "إخفاء تلقائي" : "Auto-hide"; checked: root.prefs.auto-hide; toggled => { root.prefs.auto-hide = self.checked; root.apply(); } }
-                        Check { text: L.ar ? "الفتح بالنقر بدل التمرير" : "Open panels by click instead of hover"; checked: root.prefs.click-to-open; toggled => { root.prefs.click-to-open = self.checked; root.apply(); } }
-                        SliderRow { label: L.ar ? "تأخير التمرير" : "Hover delay"; minimum: 0; maximum: 1500; unit: "ms"; value: root.prefs.hover-delay; changed-value => { root.prefs.hover-delay = self.value; root.apply(); } }
-                        SliderRow { label: L.ar ? "تأخير الإغلاق" : "Hide delay"; minimum: 100; maximum: 3000; unit: "ms"; value: root.prefs.hide-delay; changed-value => { root.prefs.hide-delay = self.value; root.apply(); } }
+                        Button { text: @tr("Restore theme colours"); clicked => { root.colors-reset(); } }
+                    }
+
+                    if root.page == 5: VerticalLayout {
+                        spacing: 9px;
+                        Title { text: @tr("Dock"); }
+                        SliderRow { label: @tr("Icon size"); minimum: 20; maximum: 56; unit: "px"; value: root.prefs.icon-size; changed-value => { root.prefs.icon-size = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Extra height"); minimum: 0; maximum: 24; unit: "px"; value: root.prefs.dock-padding; changed-value => { root.prefs.dock-padding = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Icon spacing"); minimum: 0; maximum: 32; unit: "px"; value: root.prefs.spacing; changed-value => { root.prefs.spacing = self.value; root.apply(); } }
+                        Check { text: @tr("Expanded layout (names under icons)"); checked: root.prefs.dock-labels; toggled => { root.prefs.dock-labels = self.checked; root.apply(); } }
+                        Choice { label: @tr("Orientation"); model: [@tr("Horizontal"), @tr("Vertical")]; index: root.prefs.vertical ? 1 : 0; picked(n) => { root.prefs.vertical = n == 1; root.apply(); } }
                         HorizontalLayout {
                             spacing: 10px;
-                            Label { text: L.ar ? "الموضع" : "Position"; width: 170px; }
+                            Label { text: @tr("Position"); width: 170px; }
                             if !root.prefs.vertical: ComboBox {
-                                model: L.ar ? ["يسار", "وسط", "يمين"] : ["Left", "Centre", "Right"];
+                                model: [@tr("Left"), @tr("Centre"), @tr("Right")];
                                 current-index: root.prefs.align;
                                 selected => { root.prefs.align = self.current-index; root.apply(); }
                             }
                             // A vertical dock sits on one side, so there is no centre.
                             if root.prefs.vertical: ComboBox {
-                                model: L.ar ? ["يسار", "يمين"] : ["Left", "Right"];
+                                model: [@tr("Left"), @tr("Right")];
                                 current-index: root.prefs.align == 2 ? 1 : 0;
                                 selected => { root.prefs.align = self.current-index == 1 ? 2 : 0; root.apply(); }
                             }
                         }
-                        SliderRow { label: L.ar ? "المسافة فوق شريط المهام" : "Gap above taskbar"; minimum: 0; maximum: 200; unit: "px"; value: root.prefs.bottom-gap; changed-value => { root.prefs.bottom-gap = self.value; root.apply(); } }
-                        SliderRow { label: L.ar ? "الشاشة" : "Monitor"; minimum: 0; maximum: 5; unit: ""; value: root.prefs.monitor; changed-value => { root.prefs.monitor = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Gap above taskbar"); minimum: 0; maximum: 200; unit: "px"; value: root.prefs.bottom-gap; changed-value => { root.prefs.bottom-gap = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Monitor"); minimum: 0; maximum: 5; unit: ""; value: root.prefs.monitor; changed-value => { root.prefs.monitor = self.value; root.apply(); } }
+                        Check { text: @tr("Lock the dock (prevents accidental moves)"); checked: root.prefs.locked; toggled => { root.prefs.locked = self.checked; root.apply(); } }
+                        Note { text: @tr("To move it: unlock with the padlock button, then drag the handle."); }
+                        Button { text: @tr("Reset to default position"); clicked => { root.reset-position(); } }
+                        Check { text: @tr("Auto-hide"); checked: root.prefs.auto-hide; toggled => { root.prefs.auto-hide = self.checked; root.apply(); } }
+                        Check { text: @tr("Open panels by click instead of hover"); checked: root.prefs.click-to-open; toggled => { root.prefs.click-to-open = self.checked; root.apply(); } }
+                        SliderRow { label: @tr("Hover delay"); minimum: 0; maximum: 1500; unit: "ms"; value: root.prefs.hover-delay; changed-value => { root.prefs.hover-delay = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Hide delay"); minimum: 100; maximum: 3000; unit: "ms"; value: root.prefs.hide-delay; changed-value => { root.prefs.hide-delay = self.value; root.apply(); } }
                     }
 
-                    if root.page == 3: VerticalLayout {
+                    if root.page == 6: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: @tr("Panels & Layout"); }
+                        Choice { label: @tr("Density"); model: [@tr("Compact"), @tr("Comfortable"), @tr("Spacious")]; index: root.prefs.density; picked(n) => { root.prefs.density = n; root.apply(); } }
+                        SliderRow { label: @tr("Columns (most)"); minimum: 3; maximum: 8; unit: ""; value: root.prefs.columns; changed-value => { root.prefs.columns = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Rows before scrolling"); minimum: 2; maximum: 8; unit: ""; value: root.prefs.rows; changed-value => { root.prefs.rows = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Corner radius"); minimum: 0; maximum: 22; unit: "px"; value: root.prefs.radius; changed-value => { root.prefs.radius = self.value; root.apply(); } }
+                        SliderRow { label: @tr("Window opacity"); minimum: 40; maximum: 100; unit: "%"; value: root.prefs.opacity; changed-value => { root.prefs.opacity = self.value; root.apply(); } }
+                        Note { text: @tr("Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."); }
+                    }
+
+                    if root.page == 7: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: @tr("Animations & Effects"); }
+                        Check { text: @tr("Subtle animation"); checked: root.prefs.animations; toggled => { root.prefs.animations = self.checked; root.apply(); } }
+                        SliderRow { label: @tr("Animation length"); minimum: 0; maximum: 200; unit: "%"; value: root.prefs.anim-speed; changed-value => { root.prefs.anim-speed = self.value; root.apply(); } }
+                        Check { text: @tr("Low-effects mode (no animation, no pictures)"); checked: root.prefs.low-effects; toggled => { root.prefs.low-effects = self.checked; root.apply(); } }
+                        Check { text: @tr("High contrast"); checked: root.prefs.high-contrast; toggled => { root.prefs.high-contrast = self.checked; root.apply(); } }
+                    }
+
+                    if root.page == 8: VerticalLayout {
+                        spacing: 10px;
+                        Title { text: @tr("Adaptive Behavior"); }
+                        Choice { label: @tr("Level"); model: [@tr("Manual"), @tr("Balanced"), @tr("Adaptive")]; index: root.prefs.adapt; picked(n) => { root.prefs.adapt = n; root.apply(); } }
+                        Note { text: root.prefs.adapt == 0
+                            ? (@tr("Columns and sizes stay exactly as you set them."))
+                            : root.prefs.adapt == 1
+                            ? (@tr("A panel shrinks around little content and stays inside the screen."))
+                            : (@tr("VYRON also picks a suitable arrangement for categories where you have not chosen one.")); }
+                        Note { text: @tr("No level ever changes the order of your items."); }
+                    }
+
+                    if root.page == 9: VerticalLayout {
                         spacing: 8px;
-                        Title { text: L.ar ? "التصنيفات" : "Categories"; }
+                        Title { text: @tr("Profiles"); }
+                        Note { text: @tr("A profile remembers theme, colours, backgrounds, sizes and layouts."); }
+                        for name[i] in root.profiles: Rectangle {
+                            height: 30px;
+                            border-radius: 7px;
+                            background: root.selected-profile == i ? Theme.hover : Theme.surface;
+                            Text { x: 10px; height: parent.height; text: name; color: Theme.text; vertical-alignment: center; }
+                            TouchArea { clicked => { root.selected-profile = i; root.profile-name = name; } }
+                        }
+                        LineEdit { text <=> root.profile-name; placeholder-text: @tr("Profile name (for example Work)"); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button { text: @tr("Save current look"); primary: true; clicked => { root.profile-new(root.profile-name); } }
+                            Button { text: @tr("Import…"); clicked => { root.profile-import(); } }
+                        }
+                        if root.selected-profile >= 0: HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button { text: @tr("Apply"); primary: true; clicked => { root.profile-action("apply", root.selected-profile, root.profile-name); } }
+                            Button { text: @tr("Update"); clicked => { root.profile-action("update", root.selected-profile, root.profile-name); } }
+                            Button { text: @tr("Rename"); clicked => { root.profile-action("rename", root.selected-profile, root.profile-name); } }
+                            Button { text: @tr("Duplicate"); clicked => { root.profile-action("duplicate", root.selected-profile, root.profile-name); } }
+                            Button { text: @tr("Export…"); clicked => { root.profile-action("export", root.selected-profile, root.profile-name); } }
+                            Button { text: @tr("Delete"); clicked => { root.profile-action("delete", root.selected-profile, root.profile-name); } }
+                        }
+                    }
+
+                    if root.page == 10: VerticalLayout {
+                        spacing: 8px;
+                        Title { text: @tr("Categories"); }
                         for cat in root.categories: Rectangle {
                             height: 42px;
                             border-radius: 7px;
@@ -232,15 +532,15 @@ export component SettingsWindow inherits Window {
                                 Label { text: cat.name; horizontal-stretch: 1; overflow: elide; wrap: no-wrap; }
                                 Button { text: "▲"; clicked => { root.category-move(cat.id, -1); } }
                                 Button { text: "▼"; clicked => { root.category-move(cat.id, 1); } }
-                                Button { text: cat.visible ? (L.ar ? "إخفاء" : "Hide") : (L.ar ? "إظهار" : "Show"); clicked => { root.category-toggle(cat.id); } }
-                                Button { text: L.ar ? "حذف" : "Delete"; clicked => { root.category-delete(cat.id); } }
+                                Button { text: cat.visible ? (@tr("Hide")) : (@tr("Show")); clicked => { root.category-toggle(cat.id); } }
+                                Button { text: @tr("Delete"); clicked => { root.category-delete(cat.id); } }
                             }
                         }
-                        Note { text: L.ar ? "حذف التصنيف لا يحذف أي ملف أو برنامج." : "Deleting a category never deletes files or programs."; }
-                        Button { text: L.ar ? "استرجاع التصنيفات المحذوفة" : "Restore deleted categories"; clicked => { root.restore-categories(); } }
-                        Note { text: L.ar ? "لترتيب البرامج: انقر بالزر الأيمن على أي برنامج ثم «نقل إلى» أو «تقديم/تأخير»." : "To arrange apps: right-click one, then Move to, Earlier or Later."; }
-                        Label { text: root.selected-category < 0 ? (L.ar ? "تصنيف جديد" : "New category") : (L.ar ? "تعديل التصنيف المحدد" : "Edit selected category"); }
-                        LineEdit { text <=> root.edit-name; placeholder-text: L.ar ? "اسم التصنيف" : "Category name"; }
+                        Note { text: @tr("Deleting a category never deletes files or programs."); }
+                        Button { text: @tr("Restore deleted categories"); clicked => { root.restore-categories(); } }
+                        Note { text: @tr("To arrange apps: right-click one, then Move to, Earlier or Later."); }
+                        Label { text: root.selected-category < 0 ? (@tr("New category")) : (@tr("Edit selected category")); }
+                        LineEdit { text <=> root.edit-name; placeholder-text: @tr("Category name"); }
                         HorizontalLayout {
                             alignment: start;
                             spacing: 4px;
@@ -269,76 +569,77 @@ export component SettingsWindow inherits Window {
                         HorizontalLayout {
                             spacing: 6px;
                             alignment: start;
-                            Button { text: L.ar ? "أيقونة من ملف…" : "Icon from file…"; clicked => { root.browse-icon(); } }
-                            Button { text: L.ar ? "حفظ" : "Save"; primary: true; clicked => { root.category-save(); } }
-                            Button { text: L.ar ? "جديد" : "New"; clicked => { root.category-new(); } }
+                            Button { text: @tr("Icon from file…"); clicked => { root.browse-icon(); } }
+                            Button { text: @tr("Save"); primary: true; clicked => { root.category-save(); } }
+                            Button { text: @tr("New"); clicked => { root.category-new(); } }
                         }
                         if root.selected-category >= 0: VerticalLayout {
                             spacing: 6px;
-                            Label { text: L.ar ? "إضافة إلى هذا التصنيف" : "Add to this category"; }
+                            Label { text: @tr("Add to this category"); }
                             HorizontalLayout {
                                 spacing: 6px;
                                 alignment: start;
-                                Button { text: L.ar ? "برنامج" : "Application"; clicked => { root.add-item("app", ""); } }
-                                Button { text: L.ar ? "ملف" : "File"; clicked => { root.add-item("file", ""); } }
-                                Button { text: L.ar ? "مجلد" : "Folder"; clicked => { root.add-item("folder", ""); } }
+                                Button { text: @tr("Application"); clicked => { root.add-item("app", ""); } }
+                                Button { text: @tr("File"); clicked => { root.add-item("file", ""); } }
+                                Button { text: @tr("Folder"); clicked => { root.add-item("folder", ""); } }
                             }
                             HorizontalLayout {
                                 spacing: 6px;
                                 url := LineEdit { placeholder-text: "https://…"; }
-                                Button { text: L.ar ? "إضافة رابط" : "Add web link"; clicked => { root.add-item("url", url.text); url.text = ""; } }
+                                Button { text: @tr("Add web link"); clicked => { root.add-item("url", url.text); url.text = ""; } }
                             }
                         }
                     }
 
-                    if root.page == 4: VerticalLayout {
+                    if root.page == 11: VerticalLayout {
                         spacing: 10px;
-                        Title { text: L.ar ? "اكتشاف البرامج" : "Application Discovery"; }
-                        Note { text: L.ar ? "يقرأ قائمة ابدأ (ويندوز) أو ملفات ‎.desktop (لينكس) ومكتبات Steam و Epic. لا يعدّل أي برنامج." : "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."; }
-                        Button { text: L.ar ? "إعادة الفحص الآن" : "Scan again now"; clicked => { root.rescan(); } }
-                        Button { text: L.ar ? "استعادة العناصر المُزالة" : "Restore removed entries"; clicked => { root.restore-removed(); } }
+                        Title { text: @tr("Application Discovery"); }
+                        Note { text: @tr("Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."); }
+                        Button { text: @tr("Scan again now"); clicked => { root.rescan(); } }
+                        Button { text: @tr("Restore removed entries"); clicked => { root.restore-removed(); } }
                     }
 
-                    if root.page == 5: VerticalLayout {
+                    if root.page == 12: VerticalLayout {
                         spacing: 8px;
-                        Title { text: L.ar ? "مكتبات الملفات" : "File Libraries"; }
-                        Note { text: L.ar ? "تُفهرس المجلدات المختارة فقط، عند الطلب. ملفاتك لا تُنقل ولا تُحذف." : "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."; }
+                        Title { text: @tr("File Libraries"); }
+                        Note { text: @tr("Only the folders listed here are indexed, on demand. Your files are never moved or deleted."); }
                         HorizontalLayout {
                             spacing: 6px;
                             alignment: start;
-                            lib := ComboBox { model: L.ar ? ["الصور", "الفيديو", "الصوت"] : ["Images", "Video", "Audio"]; current-index: 0; }
-                            Button { text: L.ar ? "تضمين مجلد…" : "Include folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], false); } }
-                            Button { text: L.ar ? "استثناء مجلد…" : "Exclude folder…"; clicked => { root.add-folder(root.file-keys[lib.current-index], true); } }
+                            lib := ComboBox { model: [@tr("Images"), @tr("Video"), @tr("Audio")]; current-index: 0; }
+                            Button { text: @tr("Include folder…"); clicked => { root.add-folder(root.file-keys[lib.current-index], false); } }
+                            Button { text: @tr("Exclude folder…"); clicked => { root.add-folder(root.file-keys[lib.current-index], true); } }
                         }
                         for f in root.folders: HorizontalLayout {
                             spacing: 6px;
                             Label { text: (f.excluded ? "− " : "+ ") + f.key + ": " + f.path; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; }
                             Button { text: "✕"; clicked => { root.remove-folder(f.key, f.path); } }
                         }
-                        Button { text: L.ar ? "تحديث المكتبات" : "Refresh libraries"; clicked => { root.rescan(); } }
+                        Button { text: @tr("Refresh libraries"); clicked => { root.rescan(); } }
                     }
 
-                    if root.page == 6: VerticalLayout {
+                    if root.page == 13: VerticalLayout {
                         spacing: 10px;
-                        Title { text: L.ar ? "بدء التشغيل" : "Startup"; }
-                        Check { text: L.ar ? "تشغيل VYRON مع النظام" : "Start VYRON when I sign in"; checked: root.prefs.autostart; toggled => { root.prefs.autostart = self.checked; root.apply(); } }
+                        Title { text: @tr("Startup"); }
+                        Check { text: @tr("Start VYRON when I sign in"); checked: root.prefs.autostart; toggled => { root.prefs.autostart = self.checked; root.apply(); } }
                     }
 
-                    if root.page == 7: VerticalLayout {
+                    if root.page == 14: VerticalLayout {
                         spacing: 10px;
-                        Title { text: L.ar ? "النسخ والاستعادة" : "Backup and Restore"; }
-                        Button { text: L.ar ? "تصدير الإعدادات…" : "Export settings…"; clicked => { root.export-settings(); } }
-                        Button { text: L.ar ? "استيراد الإعدادات…" : "Import settings…"; clicked => { root.import-settings(); } }
-                        Button { text: L.ar ? "نسخة احتياطية لقاعدة البيانات…" : "Back up database…"; clicked => { root.backup(); } }
-                        Note { text: (L.ar ? "البيانات في: " : "Data is stored in: ") + root.data-path; }
+                        Title { text: @tr("Backup and Restore"); }
+                        Button { text: @tr("Export settings…"); clicked => { root.export-settings(); } }
+                        Button { text: @tr("Import settings…"); clicked => { root.import-settings(); } }
+                        Button { text: @tr("Back up database…"); clicked => { root.backup(); } }
+                        Note { text: (@tr("Data is stored in: ")) + root.data-path; }
                     }
 
-                    if root.page == 8: VerticalLayout {
+                    if root.page == 15: VerticalLayout {
                         spacing: 10px;
                         Image { source: @image-url("../assets/branding/vyron.png"); width: 72px; height: 72px; }
                         Title { text: "VYRON " + root.version; horizontal-alignment: center; }
                         Label { text: "Velocity · Your · Resource · Organization · Nexus"; horizontal-alignment: center; }
-                        Note { text: L.ar ? "السرعة · ملكك · الموارد · التنظيم · نقطة الاتصال" : "Your apps and files, one hover away."; horizontal-alignment: center; }
+                        Note { text: @tr("Your apps and files, one hover away."); horizontal-alignment: center; }
+                        Label { text: "by URUK ARC-7"; horizontal-alignment: center; }
                         Note { text: "GPL-3.0 · Built with Rust and Slint. No telemetry. No network access."; horizontal-alignment: center; }
                     }
                 }

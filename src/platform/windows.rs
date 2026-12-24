@@ -84,14 +84,6 @@ pub fn harden() {
     let _ = std::env::set_current_dir(system_root().join("System32"));
 }
 
-pub fn ui_language_is_arabic() -> bool {
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn GetUserDefaultUILanguage() -> u16;
-    }
-    (unsafe { GetUserDefaultUILanguage() } & 0x3ff) == 0x01
-}
-
 pub fn cursor_position() -> Option<(i32, i32)> {
     let mut p = POINT { x: 0, y: 0 };
     (unsafe { GetCursorPos(&mut p) } != 0).then_some((p.x, p.y))
@@ -450,3 +442,57 @@ unsafe fn bitmap_pixels(bitmap: HBITMAP) -> Option<Pixels> {
     }
     Some(Pixels { width: w as u32, height: h as u32, rgba: data })
 }
+
+pub fn local_hour() -> u32 {
+    let mut t = unsafe { std::mem::zeroed() };
+    unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) };
+    t.wHour as u32
+}
+
+/// Windows' own app theme.
+pub fn system_uses_light() -> Option<bool> {
+    let mut value = 0u32;
+    let mut size = 4u32;
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+    let status = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), wide("AppsUseLightTheme").as_ptr(), windows_sys::Win32::System::Registry::RRF_RT_REG_DWORD, null_mut(), (&mut value as *mut u32).cast(), &mut size)
+    };
+    (status == 0).then_some(value != 0)
+}
+
+pub const CAN_SET_WALLPAPER: bool = true;
+
+/// The picture Windows shows now; empty for a plain colour.
+pub fn wallpaper() -> Option<String> {
+    let mut buffer = [0u16; 1024];
+    let ok = unsafe { SystemParametersInfoW(SPI_GETDESKWALLPAPER, buffer.len() as u32, buffer.as_mut_ptr().cast(), 0) };
+    let end = buffer.iter().position(|&c| c == 0).unwrap_or(0);
+    (ok != 0).then(|| String::from_utf16_lossy(&buffer[..end]))
+}
+
+/// The same setting the Personalisation page changes; the file is only read.
+pub fn set_wallpaper(path: &str) -> Result<(), String> {
+    let mut wide = wide(path);
+    let ok = unsafe {
+        SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide.as_mut_ptr().cast(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
+    };
+    (ok != 0).then_some(()).ok_or_else(|| "Windows could not set this wallpaper.".into())
+}
+
+/// Lets the installer see that VYRON is running. The name matches `AppMutex`
+/// in `packaging/vyron.iss`.
+pub fn mark_running() {
+    let name = wide("VYRON.URUK-ARC-7");
+    let handle = unsafe { windows_sys::Win32::System::Threading::CreateMutexW(null(), 0, name.as_ptr()) };
+    RUNNING.store(handle, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Before the uninstaller is started, or it would report VYRON as still running.
+pub fn unmark_running() {
+    let handle = RUNNING.swap(null_mut(), std::sync::atomic::Ordering::SeqCst);
+    if !handle.is_null() {
+        unsafe { windows_sys::Win32::Foundation::CloseHandle(handle) };
+    }
+}
+
+static RUNNING: std::sync::atomic::AtomicPtr<c_void> = std::sync::atomic::AtomicPtr::new(null_mut());

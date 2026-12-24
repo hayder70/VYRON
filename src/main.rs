@@ -2,10 +2,13 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
+mod appearance;
+mod removal;
 mod board;
 mod database;
 mod discovery;
 mod files;
+mod i18n;
 mod launch;
 mod model;
 mod platform;
@@ -66,11 +69,26 @@ fn main() {
         }
         return;
     }
-    let Some(_lock) = single_instance(&dir) else {
+    // Used by the uninstaller when the person also wants their settings gone.
+    let remove_data = std::env::args().any(|a| a == "--remove-data");
+    let Some(lock) = single_instance(&dir) else {
         return; // already running
     };
-    if let Err(e) = app::run(&dir) {
-        fail(&e);
+    if remove_data {
+        drop(lock);
+        removal::remove_data(&dir);
+        return;
+    }
+    platform::mark_running();
+    match app::run(&dir) {
+        Ok(None) => {}
+        Ok(Some(delete_data)) => {
+            drop(lock);
+            if let Err(e) = removal::finish(&dir, delete_data) {
+                fail(&format!("VYRON could not be removed completely: {e}"));
+            }
+        }
+        Err(e) => fail(&e),
     }
 }
 

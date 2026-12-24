@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+msgid "Off (manual)"
+msgstr "끄기(수동)"
+
+msgid "By time of day"
+msgstr "시간대별"
+
+msgid "Follow Windows light/dark"
+msgstr "Windows 밝게/어둡게 따르기"
+
+msgid "Everywhere"
+msgstr "전체"
+
+msgid "Dock"
+msgstr "독"
+
+msgid "Panels"
+msgstr "패널"
+
+msgid "Desktop boxes"
+msgstr "바탕 화면 상자"
+
+msgid "Horizontal"
+msgstr "가로"
+
+msgid "Vertical"
+msgstr "세로"
+
+msgid "Left"
+msgstr "왼쪽"
+
+msgid "Centre"
+msgstr "가운데"
+
+msgid "Right"
+msgstr "오른쪽"
+
+msgid "Compact"
+msgstr "간결"
+
+msgid "Comfortable"
+msgstr "보통"
+
+msgid "Spacious"
+msgstr "넓게"
+
+msgid "Manual"
+msgstr "수동"
+
+msgid "Balanced"
+msgstr "균형"
+
+msgid "Adaptive"
+msgstr "적응형"
+
+msgid "Images"
+msgstr "이미지"
+
+msgid "Video"
+msgstr "동영상"
+
+msgid "Audio"
+msgstr "오디오"
+
+msgid "VYRON Settings"
+msgstr "VYRON 설정"
+
+msgid "General"
+msgstr "일반"
+
+msgid "Appearance Overview"
+msgstr "모양 개요"
+
+msgid "Themes"
+msgstr "테마"
+
+msgid "Backgrounds"
+msgstr "배경"
+
+msgid "Colors"
+msgstr "색상"
+
+msgid "Panels & Layout"
+msgstr "패널 및 배치"
+
+msgid "Animations & Effects"
+msgstr "애니메이션 및 효과"
+
+msgid "Adaptive Behavior"
+msgstr "적응 동작"
+
+msgid "Profiles"
+msgstr "프로필"
+
+msgid "Categories"
+msgstr "분류"
+
+msgid "App Discovery"
+msgstr "앱 검색"
+
+msgid "File Libraries"
+msgstr "파일 라이브러리"
+
+msgid "Startup"
+msgstr "시작 프로그램"
+
+msgid "Backup and Restore"
+msgstr "백업 및 복원"
+
+msgid "About"
+msgstr "정보"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON은 무료 오픈 소스이며 계정이나 키 없이 오프라인에서 작동합니다."
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "바탕 화면 아이콘 숨기기(VYRON에 표시)"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "정리 상자(아이콘을 숨긴 동안)"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "파일은 이동하거나 삭제되지 않습니다. 끄거나 VYRON을 종료하면 아이콘이 돌아옵니다."
+
+msgid "Quit VYRON"
+msgstr "VYRON 종료"
+
+msgid "Remove from this computer"
+msgstr "이 컴퓨터에서 제거"
+
+msgid "Also delete my settings"
+msgstr "내 설정도 삭제"
+
+msgid "Remove VYRON from this computer…"
+msgstr "이 컴퓨터에서 VYRON 제거…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "다음 항목을 삭제하고 자동 시작을 끄며 아이콘을 복원합니다. 사용자 파일은 건드리지 않습니다."
+
+msgid "Yes, remove now"
+msgstr "예, 지금 제거"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Panel preview"
+msgstr "패널 미리 보기"
+
+msgid "Secondary text"
+msgstr "보조 텍스트"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "변경 사항은 바로 적용됩니다. 실행 취소하면 설정을 열었을 때로 돌아갑니다."
+
+msgid "Undo changes made now"
+msgstr "이번 변경 실행 취소"
+
+msgid "Restore default appearance"
+msgstr "기본 모양 복원"
+
+msgid "Automatic switching"
+msgstr "자동 전환"
+
+msgid "Mode"
+msgstr "모드"
+
+msgid "Day / light theme"
+msgstr "주간/밝은 테마"
+
+msgid "Night / dark theme"
+msgstr "야간/어두운 테마"
+
+msgid "Day starts"
+msgstr "낮 시작"
+
+msgid "Night starts"
+msgstr "밤 시작"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "사진은 원래 위치에서 읽기만 하며 옮기거나 바꾸지 않습니다."
+
+msgid "Area"
+msgstr "영역"
+
+msgid "Choose picture…"
+msgstr "사진 선택…"
+
+msgid "Remove"
+msgstr "제거"
+
+msgid "Built-in backgrounds"
+msgstr "기본 배경"
+
+msgid "Display mode"
+msgstr "표시 방식"
+
+msgid "Fill"
+msgstr "채우기"
+
+msgid "Fit"
+msgstr "맞춤"
+
+msgid "Stretch"
+msgstr "늘이기"
+
+msgid "Center"
+msgstr "가운데"
+
+msgid "Tile"
+msgstr "바둑판식"
+
+msgid "Brightness"
+msgstr "밝기"
+
+msgid "Picture opacity"
+msgstr "사진 불투명도"
+
+msgid "Blur"
+msgstr "흐림"
+
+msgid "Tint amount"
+msgstr "색조 강도"
+
+msgid "Tint colour"
+msgstr "색조 색상"
+
+msgid "Horizontal position"
+msgstr "가로 위치"
+
+msgid "Vertical position"
+msgstr "세로 위치"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "색을 누르거나 #rrggbb 코드를 입력하고 Enter를 누르세요."
+
+msgid "Restore theme colours"
+msgstr "테마 색상 복원"
+
+msgid "Icon size"
+msgstr "아이콘 크기"
+
+msgid "Extra height"
+msgstr "추가 높이"
+
+msgid "Icon spacing"
+msgstr "아이콘 간격"
+
+msgid "Expanded layout (names under icons)"
+msgstr "확장 배치(아이콘 아래 이름)"
+
+msgid "Orientation"
+msgstr "방향"
+
+msgid "Position"
+msgstr "위치"
+
+msgid "Gap above taskbar"
+msgstr "작업 표시줄 위 간격"
+
+msgid "Monitor"
+msgstr "모니터"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "독 잠금(실수로 이동 방지)"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "이동하려면 자물쇠 버튼으로 잠금을 풀고 손잡이를 끄세요."
+
+msgid "Reset to default position"
+msgstr "기본 위치로"
+
+msgid "Auto-hide"
+msgstr "자동 숨김"
+
+msgid "Open panels by click instead of hover"
+msgstr "마우스를 올리는 대신 클릭으로 열기"
+
+msgid "Hover delay"
+msgstr "마우스 오버 지연"
+
+msgid "Hide delay"
+msgstr "닫기 지연"
+
+msgid "Density"
+msgstr "밀도"
+
+msgid "Columns (most)"
+msgstr "최대 열 수"
+
+msgid "Rows before scrolling"
+msgstr "스크롤 전 행 수"
+
+msgid "Corner radius"
+msgstr "모서리 둥글기"
+
+msgid "Window opacity"
+msgstr "창 불투명도"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "보기 방식은 패널 위 버튼으로 고르며 분류별로 기억됩니다."
+
+msgid "Subtle animation"
+msgstr "은은한 애니메이션"
+
+msgid "Animation length"
+msgstr "애니메이션 길이"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "저효과 모드(애니메이션·사진 없음)"
+
+msgid "High contrast"
+msgstr "고대비"
+
+msgid "Level"
+msgstr "수준"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "열과 크기는 설정한 그대로 유지됩니다."
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "내용이 적으면 패널이 작아지고 화면 안에 머뭅니다."
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "지정하지 않은 분류에는 VYRON이 알맞은 보기를 고릅니다."
+
+msgid "No level ever changes the order of your items."
+msgstr "어떤 수준에서도 항목 순서는 바뀌지 않습니다."
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "프로필은 테마, 색상, 배경, 크기, 배치를 저장합니다."
+
+msgid "Profile name (for example Work)"
+msgstr "프로필 이름(예: 업무)"
+
+msgid "Save current look"
+msgstr "현재 모양 저장"
+
+msgid "Import…"
+msgstr "가져오기…"
+
+msgid "Apply"
+msgstr "적용"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Duplicate"
+msgstr "복제"
+
+msgid "Export…"
+msgstr "내보내기…"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Hide"
+msgstr "숨기기"
+
+msgid "Show"
+msgstr "표시"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "분류를 삭제해도 파일이나 프로그램은 삭제되지 않습니다."
+
+msgid "Restore deleted categories"
+msgstr "삭제한 분류 복원"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "정리: 오른쪽 클릭 후 이동, 앞으로, 뒤로를 선택하세요."
+
+msgid "New category"
+msgstr "새 분류"
+
+msgid "Edit selected category"
+msgstr "선택한 분류 편집"
+
+msgid "Category name"
+msgstr "분류 이름"
+
+msgid "Icon from file…"
+msgstr "파일에서 아이콘…"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "New"
+msgstr "새로 만들기"
+
+msgid "Add to this category"
+msgstr "이 분류에 추가"
+
+msgid "Application"
+msgstr "프로그램"
+
+msgid "File"
+msgstr "파일"
+
+msgid "Folder"
+msgstr "폴더"
+
+msgid "Add web link"
+msgstr "웹 링크 추가"
+
+msgid "Application Discovery"
+msgstr "앱 검색"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "시작 메뉴, .desktop, Steam, Epic을 읽기만 하며 수정하지 않습니다."
+
+msgid "Scan again now"
+msgstr "지금 다시 검색"
+
+msgid "Restore removed entries"
+msgstr "제거한 항목 복원"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "여기 있는 폴더만 필요할 때 색인하며 파일을 옮기거나 지우지 않습니다."
+
+msgid "Include folder…"
+msgstr "폴더 포함…"
+
+msgid "Exclude folder…"
+msgstr "폴더 제외…"
+
+msgid "Refresh libraries"
+msgstr "라이브러리 새로 고침"
+
+msgid "Start VYRON when I sign in"
+msgstr "로그인할 때 VYRON 시작"
+
+msgid "Export settings…"
+msgstr "설정 내보내기…"
+
+msgid "Import settings…"
+msgstr "설정 가져오기…"
+
+msgid "Back up database…"
+msgstr "데이터베이스 백업…"
+
+msgid "Data is stored in: "
+msgstr "데이터 위치: "
+
+msgid "Your apps and files, one hover away."
+msgstr "앱과 파일이 바로 곁에."
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Select"
+msgstr "선택"
+
+msgid "Scanning…"
+msgstr "검색 중…"
+
+msgid "Refresh"
+msgstr "새로 고침"
+
+msgid "+ Add"
+msgstr "+ 추가"
+
+msgid "Looking…"
+msgstr "찾는 중…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "아직 항목이 없습니다. + 추가를 사용하세요."
+
+msgid "Selected: "
+msgstr "선택됨: "
+
+msgid "Move to…"
+msgstr "이동…"
+
+msgid "Move to:"
+msgstr "이동 위치:"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "Move to another category…"
+msgstr "다른 분류로 이동…"
+
+msgid "Move earlier"
+msgstr "앞으로"
+
+msgid "Move later"
+msgstr "뒤로"
+
+msgid "Unfavorite"
+msgstr "즐겨찾기 해제"
+
+msgid "Favorite"
+msgstr "즐겨찾기"
+
+msgid "Open file location"
+msgstr "파일 위치 열기"
+
+msgid "Remove from library"
+msgstr "라이브러리에서만 제거"
+
+msgid "Uninstall program…"
+msgstr "프로그램 제거…"
+
+msgid "Uninstall"
+msgstr "제거"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "Apps"
+msgstr "앱"
+
+msgid "Windows"
+msgstr "Windows 앱"
+
+msgid "Games"
+msgstr "게임"
+
+msgid "Tools"
+msgstr "도구"
+
+msgid "Desktop"
+msgstr "바탕 화면"
+
+msgid "Programs"
+msgstr "프로그램"
+
+msgid "Folders"
+msgstr "폴더"
+
+msgid "Documents and files"
+msgstr "문서 및 파일"
+
+msgid "Grid"
+msgstr "격자"
+
+msgid "List"
+msgstr "목록"
+
+msgid "Gallery"
+msgstr "갤러리"
+
+msgid "Recent"
+msgstr "최근"
+
+msgid "Date"
+msgstr "날짜"
+
+msgid "My order"
+msgstr "내 순서"
+
+msgid "A–Z"
+msgstr "이름"
+
+msgid "WEB"
+msgstr "웹"
+
+msgid "Moved to"
+msgstr "이동함:"
+
+msgid "Drop on a category icon in the dock"
+msgstr "독의 분류 아이콘에 놓으세요"
+
+msgid "Looking for the uninstaller…"
+msgstr "제거 프로그램 찾는 중…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "\"{}\"을(를) 제거할까요?"
+
+msgid "The program's own uninstaller will run:"
+msgstr "프로그램 자체 제거 도구를 실행합니다:"
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "등록된 제거 도구가 없어 Windows 설치된 앱 페이지를 엽니다."
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "Steam에 게임 {} 제거를 요청합니다."
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "다음 패키지가 제거됩니다(권한 요청 가능):"
+
+msgid "Primary accent"
+msgstr "기본 강조색"
+
+msgid "Secondary accent"
+msgstr "보조 강조색"
+
+msgid "Background"
+msgstr "배경"
+
+msgid "Panel background"
+msgstr "패널 배경"
+
+msgid "Dock background"
+msgstr "독 배경"
+
+msgid "Text"
+msgstr "텍스트"
+
+msgid "Border"
+msgstr "테두리"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "1~60자의 이름을 입력하세요."
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "직접 내보낸 파일만 가져오세요. 계속할까요?"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "배경 사진을 읽을 수 없어 단색을 표시합니다."
+
+msgid "Choose a picture stored on this computer."
+msgstr "이 컴퓨터에 저장된 사진을 선택하세요."
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "#1a2b3c 형식의 색상 코드를 사용하세요."
+
+msgid "No picture for this area"
+msgstr "이 영역에는 사진이 없습니다"
+
+msgid "Missing:"
+msgstr "없음:"
+
+msgid "Show on the desktop"
+msgstr "바탕 화면에 표시"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "제목을 끌어 상자를 옮기고, 항목은 다른 상자로 끌어 옮기세요."
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "항목을 마우스 오른쪽 단추로 눌러 숨깁니다. 패널의 ‘+ 바탕 화면’ 단추로 해당 구역을 바탕 화면에 표시합니다."
+
+msgid "Show hidden boxes and reset positions"
+msgstr "숨긴 상자 표시 및 위치 초기화"
+
+msgid "Desktop wallpaper"
+msgstr "바탕 화면 배경"
+
+msgid "Choose wallpaper…"
+msgstr "배경 화면 선택…"
+
+msgid "Restore previous wallpaper"
+msgstr "이전 배경으로 복원"

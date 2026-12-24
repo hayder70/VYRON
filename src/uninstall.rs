@@ -26,30 +26,18 @@ enum Plan {
 }
 
 impl Uninstall {
-    pub fn description(&self, ar: bool) -> String {
+    pub fn description(&self, lang: &str) -> String {
+        use crate::i18n::tr;
         match &self.plan {
             #[cfg(windows)]
-            Plan::Program { exe, args } => {
-                let head = if ar { "ستعمل أداة الإزالة الخاصة بالبرنامج:" } else { "The program's own uninstaller will run:" };
-                format!("{head}\n{exe} {args}")
-            }
+            Plan::Program { exe, args } => format!("{}\n{exe} {args}", tr(lang, "The program's own uninstaller will run:")),
             #[cfg(windows)]
-            Plan::Open(_) => if ar {
-                "لم أجد أداة إزالة مسجلة بهذا الاسم. سأفتح صفحة البرامج في ويندوز لتزيله منها."
-            } else {
-                "No registered uninstaller has this name. Windows' installed-apps page will open instead."
-            }
-            .into(),
+            Plan::Open(_) => tr(lang, "No registered uninstaller has this name. Windows' installed-apps page will open instead."),
             #[cfg(windows)]
-            Plan::Steam(id) => if ar {
-                format!("سيُطلب من Steam إزالة اللعبة رقم {id}.")
-            } else {
-                format!("Steam will be asked to uninstall game {id}.")
-            },
+            Plan::Steam(id) => crate::i18n::trf(lang, "Steam will be asked to uninstall game {}.", id),
             #[cfg(unix)]
             Plan::Command { removes, .. } => {
-                let head = if ar { "ستُزال الحزم التالية (قد يُطلب منك الإذن):" } else { "These packages will be removed (you may be asked for permission):" };
-                format!("{head}\n{}", removes.join(", "))
+                format!("{}\n{}", tr(lang, "These packages will be removed (you may be asked for permission):"), removes.join(", "))
             }
         }
     }

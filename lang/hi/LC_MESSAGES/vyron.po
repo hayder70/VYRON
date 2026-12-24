@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hi\n"
+
+msgid "Off (manual)"
+msgstr "बंद (मैनुअल)"
+
+msgid "By time of day"
+msgstr "दिन के समय के अनुसार"
+
+msgid "Follow Windows light/dark"
+msgstr "Windows लाइट/डार्क के अनुसार"
+
+msgid "Everywhere"
+msgstr "हर जगह"
+
+msgid "Dock"
+msgstr "डॉक"
+
+msgid "Panels"
+msgstr "पैनल"
+
+msgid "Desktop boxes"
+msgstr "डेस्कटॉप बॉक्स"
+
+msgid "Horizontal"
+msgstr "क्षैतिज"
+
+msgid "Vertical"
+msgstr "लंबवत"
+
+msgid "Left"
+msgstr "बाएँ"
+
+msgid "Centre"
+msgstr "बीच"
+
+msgid "Right"
+msgstr "दाएँ"
+
+msgid "Compact"
+msgstr "सघन"
+
+msgid "Comfortable"
+msgstr "आरामदायक"
+
+msgid "Spacious"
+msgstr "खुला"
+
+msgid "Manual"
+msgstr "मैनुअल"
+
+msgid "Balanced"
+msgstr "संतुलित"
+
+msgid "Adaptive"
+msgstr "अनुकूली"
+
+msgid "Images"
+msgstr "चित्र"
+
+msgid "Video"
+msgstr "वीडियो"
+
+msgid "Audio"
+msgstr "ऑडियो"
+
+msgid "VYRON Settings"
+msgstr "VYRON सेटिंग्स"
+
+msgid "General"
+msgstr "सामान्य"
+
+msgid "Appearance Overview"
+msgstr "रूप का अवलोकन"
+
+msgid "Themes"
+msgstr "थीम"
+
+msgid "Backgrounds"
+msgstr "पृष्ठभूमि"
+
+msgid "Colors"
+msgstr "रंग"
+
+msgid "Panels & Layout"
+msgstr "पैनल और लेआउट"
+
+msgid "Animations & Effects"
+msgstr "एनिमेशन और प्रभाव"
+
+msgid "Adaptive Behavior"
+msgstr "अनुकूली व्यवहार"
+
+msgid "Profiles"
+msgstr "प्रोफ़ाइल"
+
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+msgid "App Discovery"
+msgstr "ऐप खोज"
+
+msgid "File Libraries"
+msgstr "फ़ाइल लाइब्रेरी"
+
+msgid "Startup"
+msgstr "स्टार्टअप"
+
+msgid "Backup and Restore"
+msgstr "बैकअप और पुनर्स्थापना"
+
+msgid "About"
+msgstr "परिचय"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "VYRON is free and open source. It works offline, with no account and no activation key."
+msgstr "VYRON मुफ़्त और ओपन सोर्स है। यह बिना खाते या कुंजी के ऑफ़लाइन चलता है।"
+
+msgid "Hide desktop icons (they appear inside VYRON)"
+msgstr "डेस्कटॉप आइकन छिपाएँ (VYRON में दिखेंगे)"
+
+msgid "Tidy desktop boxes (while icons are hidden)"
+msgstr "सुव्यवस्थित बॉक्स (आइकन छिपे होने पर)"
+
+msgid "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."
+msgstr "कोई फ़ाइल हटाई या खिसकाई नहीं जाती। इसे बंद करने या VYRON छोड़ने पर आइकन लौट आते हैं।"
+
+msgid "Quit VYRON"
+msgstr "VYRON बंद करें"
+
+msgid "Remove from this computer"
+msgstr "इस कंप्यूटर से हटाएँ"
+
+msgid "Also delete my settings"
+msgstr "मेरी सेटिंग्स भी हटाएँ"
+
+msgid "Remove VYRON from this computer…"
+msgstr "इस कंप्यूटर से VYRON हटाएँ…"
+
+msgid "This will be deleted, start-with-system turned off and desktop icons restored. Your own files are not touched."
+msgstr "निम्न हटाया जाएगा, ऑटो-स्टार्ट बंद होगा और आइकन लौटेंगे। आपकी फ़ाइलें नहीं छेड़ी जातीं।"
+
+msgid "Yes, remove now"
+msgstr "हाँ, अभी हटाएँ"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Panel preview"
+msgstr "पैनल पूर्वावलोकन"
+
+msgid "Secondary text"
+msgstr "द्वितीयक पाठ"
+
+msgid "Changes apply to the real dock as you make them. Undo returns to the look you had when you opened Settings."
+msgstr "बदलाव तुरंत लागू होते हैं। पूर्ववत करने पर सेटिंग्स खोलते समय का रूप लौटता है।"
+
+msgid "Undo changes made now"
+msgstr "अभी के बदलाव पूर्ववत करें"
+
+msgid "Restore default appearance"
+msgstr "डिफ़ॉल्ट रूप लौटाएँ"
+
+msgid "Automatic switching"
+msgstr "स्वचालित बदलाव"
+
+msgid "Mode"
+msgstr "तरीका"
+
+msgid "Day / light theme"
+msgstr "दिन / हल्की थीम"
+
+msgid "Night / dark theme"
+msgstr "रात / गहरी थीम"
+
+msgid "Day starts"
+msgstr "दिन शुरू"
+
+msgid "Night starts"
+msgstr "रात शुरू"
+
+msgid "Your picture is only read from where it is; it is never moved or changed."
+msgstr "आपका चित्र केवल पढ़ा जाता है; उसे खिसकाया या बदला नहीं जाता।"
+
+msgid "Area"
+msgstr "क्षेत्र"
+
+msgid "Choose picture…"
+msgstr "चित्र चुनें…"
+
+msgid "Remove"
+msgstr "हटाएँ"
+
+msgid "Built-in backgrounds"
+msgstr "अंतर्निहित पृष्ठभूमि"
+
+msgid "Display mode"
+msgstr "प्रदर्शन तरीका"
+
+msgid "Fill"
+msgstr "भरें"
+
+msgid "Fit"
+msgstr "फ़िट"
+
+msgid "Stretch"
+msgstr "खींचें"
+
+msgid "Center"
+msgstr "केंद्र"
+
+msgid "Tile"
+msgstr "टाइल"
+
+msgid "Brightness"
+msgstr "चमक"
+
+msgid "Picture opacity"
+msgstr "चित्र की अपारदर्शिता"
+
+msgid "Blur"
+msgstr "धुंधलापन"
+
+msgid "Tint amount"
+msgstr "रंगत की मात्रा"
+
+msgid "Tint colour"
+msgstr "रंगत का रंग"
+
+msgid "Horizontal position"
+msgstr "क्षैतिज स्थिति"
+
+msgid "Vertical position"
+msgstr "लंबवत स्थिति"
+
+msgid "Click a swatch, or type a colour code (#rrggbb) and press Enter."
+msgstr "रंग पर क्लिक करें या #rrggbb लिखकर Enter दबाएँ।"
+
+msgid "Restore theme colours"
+msgstr "थीम के रंग लौटाएँ"
+
+msgid "Icon size"
+msgstr "आइकन का आकार"
+
+msgid "Extra height"
+msgstr "अतिरिक्त ऊँचाई"
+
+msgid "Icon spacing"
+msgstr "आइकन के बीच दूरी"
+
+msgid "Expanded layout (names under icons)"
+msgstr "विस्तृत लेआउट (आइकन के नीचे नाम)"
+
+msgid "Orientation"
+msgstr "दिशा"
+
+msgid "Position"
+msgstr "स्थिति"
+
+msgid "Gap above taskbar"
+msgstr "टास्कबार से दूरी"
+
+msgid "Monitor"
+msgstr "मॉनिटर"
+
+msgid "Lock the dock (prevents accidental moves)"
+msgstr "डॉक लॉक करें (गलती से न खिसके)"
+
+msgid "To move it: unlock with the padlock button, then drag the handle."
+msgstr "खिसकाने के लिए ताला खोलें, फिर हैंडल खींचें।"
+
+msgid "Reset to default position"
+msgstr "डिफ़ॉल्ट स्थिति पर लौटाएँ"
+
+msgid "Auto-hide"
+msgstr "स्वतः छिपाएँ"
+
+msgid "Open panels by click instead of hover"
+msgstr "होवर की जगह क्लिक से खोलें"
+
+msgid "Hover delay"
+msgstr "होवर विलंब"
+
+msgid "Hide delay"
+msgstr "बंद होने का विलंब"
+
+msgid "Density"
+msgstr "घनत्व"
+
+msgid "Columns (most)"
+msgstr "अधिकतम कॉलम"
+
+msgid "Rows before scrolling"
+msgstr "स्क्रॉल से पहले पंक्तियाँ"
+
+msgid "Corner radius"
+msgstr "कोनों की गोलाई"
+
+msgid "Window opacity"
+msgstr "विंडो की अपारदर्शिता"
+
+msgid "Grid, List, Compact or Gallery is chosen with the button at the top of each panel, and remembered per category."
+msgstr "ग्रिड, सूची आदि पैनल के ऊपर के बटन से चुनें; हर श्रेणी के लिए याद रहता है।"
+
+msgid "Subtle animation"
+msgstr "हल्का एनिमेशन"
+
+msgid "Animation length"
+msgstr "एनिमेशन अवधि"
+
+msgid "Low-effects mode (no animation, no pictures)"
+msgstr "हल्का मोड (बिना एनिमेशन व चित्र)"
+
+msgid "High contrast"
+msgstr "उच्च कंट्रास्ट"
+
+msgid "Level"
+msgstr "स्तर"
+
+msgid "Columns and sizes stay exactly as you set them."
+msgstr "कॉलम और आकार आपके चुने अनुसार रहते हैं।"
+
+msgid "A panel shrinks around little content and stays inside the screen."
+msgstr "कम सामग्री पर पैनल छोटा होता है और स्क्रीन में रहता है।"
+
+msgid "VYRON also picks a suitable arrangement for categories where you have not chosen one."
+msgstr "जिन श्रेणियों में आपने नहीं चुना, VYRON उपयुक्त रूप चुनता है।"
+
+msgid "No level ever changes the order of your items."
+msgstr "कोई भी स्तर आपके आइटम का क्रम नहीं बदलता।"
+
+msgid "A profile remembers theme, colours, backgrounds, sizes and layouts."
+msgstr "प्रोफ़ाइल थीम, रंग, पृष्ठभूमि, आकार और लेआउट याद रखती है।"
+
+msgid "Profile name (for example Work)"
+msgstr "प्रोफ़ाइल नाम (जैसे काम)"
+
+msgid "Save current look"
+msgstr "वर्तमान रूप सहेजें"
+
+msgid "Import…"
+msgstr "आयात…"
+
+msgid "Apply"
+msgstr "लागू करें"
+
+msgid "Update"
+msgstr "अद्यतन"
+
+msgid "Rename"
+msgstr "नाम बदलें"
+
+msgid "Duplicate"
+msgstr "प्रतिलिपि"
+
+msgid "Export…"
+msgstr "निर्यात…"
+
+msgid "Delete"
+msgstr "मिटाएँ"
+
+msgid "Hide"
+msgstr "छिपाएँ"
+
+msgid "Show"
+msgstr "दिखाएँ"
+
+msgid "Deleting a category never deletes files or programs."
+msgstr "श्रेणी मिटाने से फ़ाइलें या प्रोग्राम नहीं मिटते।"
+
+msgid "Restore deleted categories"
+msgstr "मिटाई गई श्रेणियाँ लौटाएँ"
+
+msgid "To arrange apps: right-click one, then Move to, Earlier or Later."
+msgstr "क्रम के लिए राइट-क्लिक करें, फिर ले जाएँ, आगे या पीछे चुनें।"
+
+msgid "New category"
+msgstr "नई श्रेणी"
+
+msgid "Edit selected category"
+msgstr "चुनी श्रेणी संपादित करें"
+
+msgid "Category name"
+msgstr "श्रेणी का नाम"
+
+msgid "Icon from file…"
+msgstr "फ़ाइल से आइकन…"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "New"
+msgstr "नया"
+
+msgid "Add to this category"
+msgstr "इस श्रेणी में जोड़ें"
+
+msgid "Application"
+msgstr "ऐप्लिकेशन"
+
+msgid "File"
+msgstr "फ़ाइल"
+
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
+msgid "Add web link"
+msgstr "वेब लिंक जोड़ें"
+
+msgid "Application Discovery"
+msgstr "ऐप खोज"
+
+msgid "Reads the Start Menu (Windows) or .desktop files (Linux) plus Steam and Epic libraries. Nothing is modified."
+msgstr "स्टार्ट मेनू, .desktop, Steam व Epic पढ़ता है; कुछ नहीं बदलता।"
+
+msgid "Scan again now"
+msgstr "अभी फिर स्कैन करें"
+
+msgid "Restore removed entries"
+msgstr "हटाई गई प्रविष्टियाँ लौटाएँ"
+
+msgid "Only the folders listed here are indexed, on demand. Your files are never moved or deleted."
+msgstr "केवल यहाँ के फ़ोल्डर सूचीबद्ध होते हैं; फ़ाइलें नहीं छेड़ी जातीं।"
+
+msgid "Include folder…"
+msgstr "फ़ोल्डर शामिल करें…"
+
+msgid "Exclude folder…"
+msgstr "फ़ोल्डर छोड़ें…"
+
+msgid "Refresh libraries"
+msgstr "लाइब्रेरी ताज़ा करें"
+
+msgid "Start VYRON when I sign in"
+msgstr "साइन इन पर VYRON शुरू करें"
+
+msgid "Export settings…"
+msgstr "सेटिंग्स निर्यात…"
+
+msgid "Import settings…"
+msgstr "सेटिंग्स आयात…"
+
+msgid "Back up database…"
+msgstr "डेटाबेस बैकअप…"
+
+msgid "Data is stored in: "
+msgstr "डेटा यहाँ है: "
+
+msgid "Your apps and files, one hover away."
+msgstr "आपके ऐप और फ़ाइलें, बस एक होवर दूर।"
+
+msgid "Done"
+msgstr "हो गया"
+
+msgid "Select"
+msgstr "चुनें"
+
+msgid "Scanning…"
+msgstr "स्कैन हो रहा है…"
+
+msgid "Refresh"
+msgstr "ताज़ा करें"
+
+msgid "+ Add"
+msgstr "+ जोड़ें"
+
+msgid "Looking…"
+msgstr "खोज रहे हैं…"
+
+msgid "Nothing here yet. Use + Add."
+msgstr "अभी कुछ नहीं। + जोड़ें दबाएँ।"
+
+msgid "Selected: "
+msgstr "चुने गए: "
+
+msgid "Move to…"
+msgstr "यहाँ ले जाएँ…"
+
+msgid "Move to:"
+msgstr "यहाँ ले जाएँ:"
+
+msgid "Open"
+msgstr "खोलें"
+
+msgid "Move to another category…"
+msgstr "दूसरी श्रेणी में ले जाएँ…"
+
+msgid "Move earlier"
+msgstr "आगे करें"
+
+msgid "Move later"
+msgstr "पीछे करें"
+
+msgid "Unfavorite"
+msgstr "पसंदीदा से हटाएँ"
+
+msgid "Favorite"
+msgstr "पसंदीदा"
+
+msgid "Open file location"
+msgstr "फ़ाइल का स्थान खोलें"
+
+msgid "Remove from library"
+msgstr "केवल लाइब्रेरी से हटाएँ"
+
+msgid "Uninstall program…"
+msgstr "प्रोग्राम अनइंस्टॉल करें…"
+
+msgid "Uninstall"
+msgstr "अनइंस्टॉल"
+
+msgid "AI"
+msgstr "एआई"
+
+msgid "Apps"
+msgstr "ऐप्स"
+
+msgid "Windows"
+msgstr "Windows ऐप्स"
+
+msgid "Games"
+msgstr "गेम"
+
+msgid "Tools"
+msgstr "औज़ार"
+
+msgid "Desktop"
+msgstr "डेस्कटॉप"
+
+msgid "Programs"
+msgstr "प्रोग्राम"
+
+msgid "Folders"
+msgstr "फ़ोल्डर"
+
+msgid "Documents and files"
+msgstr "दस्तावेज़ और फ़ाइलें"
+
+msgid "Grid"
+msgstr "ग्रिड"
+
+msgid "List"
+msgstr "सूची"
+
+msgid "Gallery"
+msgstr "गैलरी"
+
+msgid "Recent"
+msgstr "हाल के"
+
+msgid "Date"
+msgstr "तारीख"
+
+msgid "My order"
+msgstr "मेरा क्रम"
+
+msgid "A–Z"
+msgstr "नाम"
+
+msgid "WEB"
+msgstr "वेब"
+
+msgid "Moved to"
+msgstr "यहाँ ले जाया गया:"
+
+msgid "Drop on a category icon in the dock"
+msgstr "डॉक के श्रेणी आइकन पर छोड़ें"
+
+msgid "Looking for the uninstaller…"
+msgstr "अनइंस्टॉलर खोज रहे हैं…"
+
+msgid "Uninstall \"{}\"?"
+msgstr "\"{}\" अनइंस्टॉल करें?"
+
+msgid "The program's own uninstaller will run:"
+msgstr "प्रोग्राम का अपना अनइंस्टॉलर चलेगा:"
+
+msgid "No registered uninstaller has this name. Windows' installed-apps page will open instead."
+msgstr "इस नाम का अनइंस्टॉलर नहीं मिला; Windows का ऐप पृष्ठ खुलेगा।"
+
+msgid "Steam will be asked to uninstall game {}."
+msgstr "Steam से गेम {} हटाने को कहा जाएगा।"
+
+msgid "These packages will be removed (you may be asked for permission):"
+msgstr "ये पैकेज हटेंगे (अनुमति माँगी जा सकती है):"
+
+msgid "Primary accent"
+msgstr "मुख्य ज़ोर रंग"
+
+msgid "Secondary accent"
+msgstr "द्वितीय ज़ोर रंग"
+
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+msgid "Panel background"
+msgstr "पैनल पृष्ठभूमि"
+
+msgid "Dock background"
+msgstr "डॉक पृष्ठभूमि"
+
+msgid "Text"
+msgstr "पाठ"
+
+msgid "Border"
+msgstr "किनारा"
+
+msgid "Enter a name of 1 to 60 characters."
+msgstr "1 से 60 अक्षरों का नाम लिखें।"
+
+msgid "Import only files you exported yourself: entries in the file can open programs on this computer. Continue?"
+msgstr "केवल अपनी निर्यात की फ़ाइलें आयात करें। जारी रखें?"
+
+msgid "The background picture could not be read; the plain colour is shown."
+msgstr "पृष्ठभूमि चित्र नहीं पढ़ा जा सका; सादा रंग दिखेगा।"
+
+msgid "Choose a picture stored on this computer."
+msgstr "इस कंप्यूटर का चित्र चुनें।"
+
+msgid "Use a colour code like #1a2b3c."
+msgstr "#1a2b3c जैसा रंग कोड लिखें।"
+
+msgid "No picture for this area"
+msgstr "इस क्षेत्र में चित्र नहीं"
+
+msgid "Missing:"
+msgstr "गायब:"
+
+msgid "Show on the desktop"
+msgstr "डेस्कटॉप पर दिखाएँ"
+
+msgid "Drag a box by its title to move it. Drag an item onto another box to move it there."
+msgstr "बॉक्स शीर्षक खींचकर खिसकाएँ; आइटम दूसरे बॉक्स पर खींचें।"
+
+msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
+msgstr "आइटम छिपाने के लिए राइट-क्लिक करें। किसी खंड को डेस्कटॉप पर दिखाने के लिए पैनल में “+ डेस्कटॉप” बटन दबाएँ।"
+
+msgid "Show hidden boxes and reset positions"
+msgstr "छिपे बॉक्स दिखाएँ और स्थान रीसेट करें"
+
+msgid "Desktop wallpaper"
+msgstr "डेस्कटॉप वॉलपेपर"
+
+msgid "Choose wallpaper…"
+msgstr "वॉलपेपर चुनें…"
+
+msgid "Restore previous wallpaper"
+msgstr "पिछला वॉलपेपर लौटाएँ"
