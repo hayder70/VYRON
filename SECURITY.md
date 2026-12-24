@@ -4,8 +4,11 @@ VYRON makes no network connections of its own, runs without elevation and never 
 
 ## Review of version 0.3.0
 Fixed:
-- The uninstall confirmation now shows the arguments, not only the program; shells and script hosts named by the
-  registry are never run
+- The uninstall confirmation shows the whole command. A registered command is run directly only if it is an
+  `.exe` that is not a known shell or script host, and short enough to show in full; `msiexec` may only remove a
+  product code. Otherwise Windows' installed-apps page opens. The list of interpreters cannot be complete, so
+  read the command before agreeing
+- A cancelled drag no longer moves entries; Linux package tools are called by their full path
 - The Steam confirmation says that Steam will uninstall the game
 - A slow uninstaller lookup can no longer replace a newer question
 - `steam://uninstall/` is not accepted as a library entry, so no tile can start an uninstall

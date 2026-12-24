@@ -261,7 +261,8 @@ pub fn installed_programs() -> Vec<(String, String)> {
 unsafe fn registry_string(key: HKEY, sub: *const u16, value: &str) -> Option<String> {
     let mut buffer = [0u16; 2048];
     let mut size = std::mem::size_of_val(&buffer) as u32;
-    let flags = RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ;
+    // REG_EXPAND_SZ values are expanded and accepted as REG_SZ.
+    let flags = RRF_RT_REG_SZ;
     let status = RegGetValueW(key, sub, wide(value).as_ptr(), flags, null_mut(), buffer.as_mut_ptr().cast(), &mut size);
     if status != 0 {
         return None;
@@ -270,13 +271,26 @@ unsafe fn registry_string(key: HKEY, sub: *const u16, value: &str) -> Option<Str
     (len > 0).then(|| String::from_utf16_lossy(&buffer[..len]))
 }
 
-/// Only a full path to an existing program. A bare `MsiExec.exe` means the
-/// one in System32, never one found by searching.
+/// Only a full path to an existing program, returned in its long final form so
+/// that short names and trailing dots cannot disguise it. A bare `MsiExec.exe`
+/// means the one in System32, never one found by searching.
 pub fn resolve_program(exe: &str) -> Option<String> {
+    let msiexec = || system_root().join(r"System32\msiexec.exe").to_string_lossy().into_owned();
     if exe.eq_ignore_ascii_case("msiexec.exe") || exe.eq_ignore_ascii_case("msiexec") {
-        return Some(system_root().join(r"System32\msiexec.exe").to_string_lossy().into_owned());
+        return Some(msiexec());
     }
-    (crate::security::is_local_path(exe) && std::path::Path::new(exe).is_file()).then(|| exe.to_owned())
+    if !crate::security::is_local_path(exe) {
+        return None;
+    }
+    let full = std::fs::canonicalize(exe).ok().filter(|p| p.is_file())?;
+    let full = full.to_str()?;
+    let full = full.strip_prefix(r"\\?\").unwrap_or(full);
+    if !crate::security::is_local_path(full) {
+        return None;
+    }
+    // Any other copy of msiexec is replaced by the system's.
+    let is_msiexec = full.to_ascii_lowercase().ends_with(r"\msiexec.exe");
+    Some(if is_msiexec { msiexec() } else { full.to_owned() })
 }
 
 /// ShellExecute lets Windows ask for administrator consent when the

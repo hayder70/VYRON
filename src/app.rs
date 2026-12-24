@@ -270,6 +270,7 @@ impl App {
         self.panel.on_drag_begin(|id| with_app(|a| a.entry_drag_begin(id as i64)));
         self.panel.on_drag_update(|| with_app(|a| a.entry_drag_update()));
         self.panel.on_drag_drop(|| with_app(|a| a.entry_drag_drop()));
+        self.panel.on_drag_cancel(|| with_app(|a| a.entry_drag_cancel()));
         self.panel.on_confirm(|yes| with_app(|a| a.confirm_uninstall(yes)));
         self.panel.on_add_clicked(|| {
             with_app(|a| {
@@ -1009,7 +1010,10 @@ impl App {
                 self.db.shift_item(item.category_id, &sort, id, delta).map_err(|e| e.to_string())
             }
             "favorite" => self.db.toggle_favorite(id).map_err(|e| e.to_string()),
-            "remove" => self.db.remove_item(id).map_err(|e| e.to_string()),
+            "remove" => {
+                self.state.borrow_mut().selected.retain(|&s| s != id);
+                self.db.remove_item(id).map_err(|e| e.to_string())
+            }
             _ => Ok(()),
         };
         self.state.borrow_mut().message = result.err().unwrap_or_default();
@@ -1136,6 +1140,18 @@ impl App {
             let shown = target.or(self.state.borrow().active);
             self.dock.set_active(shown.map_or(-1, |i| i as i32));
         }
+    }
+
+    /// The system took the pointer away: nothing moves.
+    fn entry_drag_cancel(&self) {
+        let active = {
+            let mut st = self.state.borrow_mut();
+            st.dragging.clear();
+            st.drop_target = None;
+            st.active
+        };
+        self.dock.set_active(active.map_or(-1, |i| i as i32));
+        self.panel.set_hint(SharedString::new());
     }
 
     fn entry_drag_drop(&self) {

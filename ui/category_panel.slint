@@ -63,6 +63,7 @@ export component PanelWindow inherits Window {
     callback drag-begin(int);
     callback drag-update();
     callback drag-drop();
+    callback drag-cancel();
     callback confirm(bool);
     in-out property <string> hint;
 
@@ -194,8 +195,10 @@ export component PanelWindow inherits Window {
                                 if ev.button == PointerEventButton.left && ev.kind == PointerEventKind.down {
                                     self.dragged = false;
                                 }
-                                if self.dragged && (ev.kind == PointerEventKind.cancel
-                                    || (ev.button == PointerEventButton.left && ev.kind == PointerEventKind.up)) {
+                                if self.dragged && ev.kind == PointerEventKind.cancel {
+                                    root.drag-cancel();
+                                }
+                                if self.dragged && ev.button == PointerEventButton.left && ev.kind == PointerEventKind.up {
                                     root.drag-drop();
                                 }
                             }
