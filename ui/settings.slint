@@ -18,6 +18,7 @@ export struct Prefs {
     vertical: bool,
     locked: bool,
     desktop-hidden: bool,
+    board: bool,
 }
 
 export struct CatRow {
@@ -159,6 +160,11 @@ export component SettingsWindow inherits Window {
                             checked: root.prefs.desktop-hidden;
                             toggled => { root.prefs.desktop-hidden = self.checked; root.apply(); }
                         }
+                        Check {
+                            text: L.ar ? "ترتيب سطح المكتب في صناديق (عند إخفاء الأيقونات)" : "Tidy desktop boxes (while icons are hidden)";
+                            checked: root.prefs.board;
+                            toggled => { root.prefs.board = self.checked; root.apply(); }
+                        }
                         Note { text: L.ar ? "لا تُنقل أي ملفات ولا تُحذف. تعود الأيقونات عند إلغاء التفعيل أو إغلاق VYRON." : "No file is moved or deleted. Icons come back when you turn this off or quit VYRON."; }
                         Button { text: L.ar ? "إغلاق VYRON" : "Quit VYRON"; clicked => { root.quit-app(); } }
                     }
@@ -194,10 +200,16 @@ export component SettingsWindow inherits Window {
                         HorizontalLayout {
                             spacing: 10px;
                             Label { text: L.ar ? "الموضع" : "Position"; width: 170px; }
-                            ComboBox {
+                            if !root.prefs.vertical: ComboBox {
                                 model: L.ar ? ["يسار", "وسط", "يمين"] : ["Left", "Centre", "Right"];
                                 current-index: root.prefs.align;
                                 selected => { root.prefs.align = self.current-index; root.apply(); }
+                            }
+                            // A vertical dock sits on one side, so there is no centre.
+                            if root.prefs.vertical: ComboBox {
+                                model: L.ar ? ["يسار", "يمين"] : ["Left", "Right"];
+                                current-index: root.prefs.align == 2 ? 1 : 0;
+                                selected => { root.prefs.align = self.current-index == 1 ? 2 : 0; root.apply(); }
                             }
                         }
                         SliderRow { label: L.ar ? "المسافة فوق شريط المهام" : "Gap above taskbar"; minimum: 0; maximum: 200; unit: "px"; value: root.prefs.bottom-gap; changed-value => { root.prefs.bottom-gap = self.value; root.apply(); } }

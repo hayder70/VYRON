@@ -24,6 +24,8 @@ pub struct Settings {
     /// Where the user dragged the dock (physical pixels); `None` = automatic.
     pub position: Option<(i32, i32)>,
     pub desktop_hidden: bool,
+    /// Show the grouped desktop boxes while the icons are hidden.
+    pub board: bool,
 }
 
 impl Default for Settings {
@@ -45,6 +47,7 @@ impl Default for Settings {
             locked: true,
             position: None,
             desktop_hidden: false,
+            board: true,
         }
     }
 }

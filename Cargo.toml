@@ -1,6 +1,6 @@
 [package]
 name = "vyron"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "VYRON - Velocity, Your Resource Organization Nexus. A lightweight desktop dock and application library."
 license = "GPL-3.0-only"

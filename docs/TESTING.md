@@ -14,10 +14,14 @@ vertical layout; moving an app between categories; hide/restore desktop (XFCE, w
 GNOME, Cinnamon and MATE not tried). Auto-hide button, strip hover and persistence; SIGTERM restores the desktop;
 `--restore-desktop` works while VYRON runs. Closing the dock window with Alt+F4 was not exercised.
 
+Version 0.3.0 on Linux also verified: tidy boxes appear and disappear; selecting and moving entries together;
+dragging an entry onto a category; the uninstall question (cancelled, nothing was removed); vertical position choices.
+
 ## Windows build
 Cross-compiled (x86_64-pc-windows-gnu) and run under **Wine**, not real Windows: dock, AI and Tools panels
 and settings window appeared. Wine needed substitute Segoe UI / Arial fonts, which Windows ships.
-**Not yet verified on real Windows 10/11**: launching, icons and thumbnails, taskbar placement, DPI scaling,
+Under Wine the 0.3.0 dock appears; Wine has no desktop icon list, so hiding and the boxes could not be tried there.
+**Not yet verified on real Windows 10/11**: hiding the desktop, tidy boxes, drag and drop, uninstalling, launching, icons and thumbnails, taskbar placement, DPI scaling,
 multiple monitors, autostart, file dialogs.
 
 ## Performance (Linux release build, warm start)

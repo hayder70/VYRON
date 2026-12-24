@@ -17,6 +17,10 @@ Hover a category to see its apps or files; click to open.
 - Always visible, or auto-hide: a thin line stays and the dock appears when the pointer touches it
 - Horizontal or vertical dock; unlock the padlock to drag it anywhere, lock it to keep it there
 - One button hides the desktop icons (they stay reachable in **Desktop**) and brings them back.
+- While the icons are hidden, **tidy desktop boxes** show what is on the desktop in groups (programs, AI, folders,
+  images, video, audio, files). No file is moved
+- Select several entries to move or remove them together, or drag them onto a category in the dock
+- Right-click a program to uninstall it with its own uninstaller or the package manager, always after a confirmation
   Windows; on Linux GNOME (desktop-icons extension), XFCE, Cinnamon and MATE. No file is moved or deleted.
   If VYRON was killed while hidden: `vyron --restore-desktop`
 - Discovers Start Menu shortcuts (Windows) or `.desktop` files (Linux), Steam and Epic (Windows) games, and AI apps

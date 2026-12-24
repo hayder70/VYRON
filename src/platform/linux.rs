@@ -107,7 +107,7 @@ pub fn fullscreen_active() -> bool {
 }
 
 /// Rounded corners through the SHAPE extension, translucency through the compositor hint.
-pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8) {
+pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8, below: bool) {
     let window = handle as u32;
     with_x(|c, root| {
         let r = radius.min(w / 2).min(h / 2).max(0);
@@ -122,7 +122,7 @@ pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8) {
         rects.push(Rectangle { x: 0, y: r as i16, width: w as u16, height: (h - 2 * r).max(0) as u16 });
         // Ask the window manager to keep the dock above others and out of the task list.
         let state = c.intern_atom(false, b"_NET_WM_STATE").ok()?.reply().ok()?.atom;
-        for name in [&b"_NET_WM_STATE_ABOVE"[..], b"_NET_WM_STATE_SKIP_TASKBAR", b"_NET_WM_STATE_SKIP_PAGER"] {
+        for name in [if below { &b"_NET_WM_STATE_BELOW"[..] } else { &b"_NET_WM_STATE_ABOVE"[..] }, b"_NET_WM_STATE_SKIP_TASKBAR", b"_NET_WM_STATE_SKIP_PAGER"] {
             let value = c.intern_atom(false, name).ok()?.reply().ok()?.atom;
             let event = ClientMessageEvent::new(32, window, state, [1, value, 0, 1, 0]);
             c.send_event(false, root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event).ok()?;

@@ -31,6 +31,10 @@ jobs:
       - run: rustup update stable
       - run: cargo test --locked
       - run: cargo build --release --locked
+      - name: Dock window has no title bar
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-windows.ps1 target/release/vyron.exe
       - shell: bash
         run: mkdir dist && cp "${{ matrix.file }}" "dist/${{ matrix.asset }}"
       - uses: actions/upload-artifact@v4

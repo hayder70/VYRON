@@ -6,6 +6,7 @@ use std::os::windows::ffi::OsStrExt;
 use std::ptr::{null, null_mut};
 use windows_sys::core::{GUID, HRESULT, PCWSTR};
 use windows_sys::Win32::Foundation::{POINT, RECT, SIZE};
+use windows_sys::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows_sys::Win32::System::Registry::*;
@@ -119,19 +120,36 @@ pub fn fullscreen_active() -> bool {
 }
 
 /// Keeps a dock window out of the taskbar, rounds its corners and applies translucency.
-pub fn style_window(handle: isize, w: i32, h: i32, radius: i32, opacity: u8) {
+pub fn style_window(handle: isize, _w: i32, _h: i32, _radius: i32, opacity: u8, below: bool) {
     let hwnd = handle as *mut c_void;
     unsafe {
+        // A plain popup has no caption to draw. The windowing library keeps
+        // WS_CAPTION on borderless windows, and Windows paints it as a white bar
+        // with a close button over the dock.
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
+        let frame = WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+        let wanted_style = (style & !frame) | WS_POPUP;
+        if wanted_style != style {
+            SetWindowLongPtrW(hwnd, GWL_STYLE, wanted_style as i32 as isize);
+        }
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
-        let wanted = (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED) & !WS_EX_APPWINDOW;
+        let edges = WS_EX_APPWINDOW | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_DLGMODALFRAME;
+        let wanted = (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED) & !edges;
         if wanted != ex {
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, wanted as isize);
         }
         SetLayeredWindowAttributes(hwnd, 0, opacity, LWA_ALPHA);
-        let region = CreateRoundRectRgn(0, 0, w + 1, h + 1, radius * 2, radius * 2);
-        // The system owns the region after this call.
-        SetWindowRgn(hwnd, region, 1);
-        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        // Rounded corners from the desktop compositor (Windows 11; Windows 10 stays
+        // square). A window region is avoided: it turns the old caption painting on.
+        let corners = DWMWCP_ROUND;
+        DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE as u32,
+            (&corners as *const i32).cast(),
+            std::mem::size_of_val(&corners) as u32,
+        );
+        let order = if below { HWND_BOTTOM } else { HWND_TOPMOST };
+        SetWindowPos(hwnd, order, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     }
 }
 
@@ -210,6 +228,67 @@ fn known_folder(id: &GUID) -> Option<std::path::PathBuf> {
         windows_sys::Win32::System::Com::CoTaskMemFree(ptr.cast());
         Some(s.into())
     }
+}
+
+/// (DisplayName, UninstallString) of every program registered with Windows.
+pub fn installed_programs() -> Vec<(String, String)> {
+    const PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    const PATH32: &str = r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
+    let mut out = Vec::new();
+    for (root, path) in [(HKEY_LOCAL_MACHINE, PATH), (HKEY_LOCAL_MACHINE, PATH32), (HKEY_CURRENT_USER, PATH)] {
+        unsafe {
+            let mut key: HKEY = null_mut();
+            if RegOpenKeyExW(root, wide(path).as_ptr(), 0, KEY_READ, &mut key) != 0 {
+                continue;
+            }
+            for index in 0..5000 {
+                let mut name = [0u16; 256];
+                let mut len = name.len() as u32;
+                if RegEnumKeyExW(key, index, name.as_mut_ptr(), &mut len, null(), null_mut(), null_mut(), null_mut()) != 0 {
+                    break;
+                }
+                let read = |value: &str| registry_string(key, name.as_ptr(), value);
+                if let (Some(display), Some(command)) = (read("DisplayName"), read("UninstallString")) {
+                    out.push((display, command));
+                }
+            }
+            RegCloseKey(key);
+        }
+    }
+    out
+}
+
+unsafe fn registry_string(key: HKEY, sub: *const u16, value: &str) -> Option<String> {
+    let mut buffer = [0u16; 2048];
+    let mut size = std::mem::size_of_val(&buffer) as u32;
+    let flags = RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ;
+    let status = RegGetValueW(key, sub, wide(value).as_ptr(), flags, null_mut(), buffer.as_mut_ptr().cast(), &mut size);
+    if status != 0 {
+        return None;
+    }
+    let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
+    (len > 0).then(|| String::from_utf16_lossy(&buffer[..len]))
+}
+
+/// Only a full path to an existing program. A bare `MsiExec.exe` means the
+/// one in System32, never one found by searching.
+pub fn resolve_program(exe: &str) -> Option<String> {
+    if exe.eq_ignore_ascii_case("msiexec.exe") || exe.eq_ignore_ascii_case("msiexec") {
+        return Some(system_root().join(r"System32\msiexec.exe").to_string_lossy().into_owned());
+    }
+    (crate::security::is_local_path(exe) && std::path::Path::new(exe).is_file()).then(|| exe.to_owned())
+}
+
+/// ShellExecute lets Windows ask for administrator consent when the
+/// uninstaller needs it.
+pub fn run_uninstaller(exe: &str, args: &str) -> Result<(), String> {
+    com_init();
+    let file = wide(exe);
+    let params = wide(args);
+    let code = unsafe {
+        ShellExecuteW(null_mut(), wide("open").as_ptr(), file.as_ptr(), params.as_ptr(), null(), SW_SHOWNORMAL)
+    } as isize;
+    (code > 32).then_some(()).ok_or_else(|| format!("The uninstaller could not be started (code {code})."))
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";

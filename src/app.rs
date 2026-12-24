@@ -5,8 +5,10 @@ use crate::platform::{self, Pixels, Rect};
 use crate::security::{clean_label, is_remote_path};
 use crate::settings::Settings;
 use crate::thumbs::{Loader, Request};
+use crate::uninstall::{self, Uninstall};
 use crate::{discovery, files, launch};
-use crate::{CatRow, DockEntry, DockWindow, FolderRow, PanelWindow, Prefs, SettingsWindow, Target, Tile, TileRow};
+use crate::board;
+use crate::{BoxWindow, CatRow, DockEntry, DockWindow, FolderRow, PanelWindow, Prefs, SettingsWindow, Target, Tile, TileRow};
 use slint::winit_030::WinitWindowAccessor;
 use slint::{ComponentHandle, Image, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
@@ -81,6 +83,10 @@ fn to_image(p: &Pixels) -> Image {
     Image::from_rgba8(buffer)
 }
 
+fn board_request(f: &Found) -> Request {
+    Request { target: f.target.clone(), icon: f.icon.clone(), mtime: f.mtime }
+}
+
 fn request_for(i: &Item) -> Request {
     Request { target: i.target.clone(), icon: i.icon.clone(), mtime: i.mtime }
 }
@@ -109,6 +115,18 @@ struct State {
     scanned: HashSet<String>,
     scanning: HashSet<String>,
     message: String,
+    selecting: bool,
+    selected: HashSet<i64>,
+    /// Entries being dragged onto another category.
+    dragging: Vec<i64>,
+    drop_target: Option<i64>,
+    /// Size of one dock button and visible category ids, for drop detection.
+    cell_px: f32,
+    dock_ids: Vec<i64>,
+    /// Waiting for the person to confirm.
+    uninstall: Option<Uninstall>,
+    /// Bumped by each lookup and panel change; older answers are dropped.
+    uninstall_request: u64,
     /// Cursor and dock origin when a drag began.
     drag: Option<((i32, i32), (i32, i32))>,
 }
@@ -125,6 +143,9 @@ struct App {
     leave_timer: Timer,
     housekeeping: Timer,
     panel_open: Cell<bool>,
+    boxes: RefCell<Vec<BoxWindow>>,
+    /// Entries shown in the boxes; a tile's id is its index here.
+    board_items: RefCell<Vec<Found>>,
 }
 
 thread_local! {
@@ -160,6 +181,8 @@ pub fn run(dir: &Path) -> Result<(), String> {
         leave_timer: Timer::default(),
         housekeeping: Timer::default(),
         panel_open: Cell::new(false),
+        boxes: RefCell::new(Vec::new()),
+        board_items: RefCell::new(Vec::new()),
     });
     APP.with(|a| *a.borrow_mut() = Some(app.clone()));
     app.connect();
@@ -174,6 +197,7 @@ pub fn run(dir: &Path) -> Result<(), String> {
     Timer::single_shot(Duration::from_millis(30), || {
         with_app(|a| {
             a.layout_dock();
+            a.refresh_board(true);
             a.discover();
         })
     });
@@ -239,6 +263,14 @@ impl App {
         self.panel.on_menu_open(|id| with_app(|a| a.open_menu(id as i64)));
         self.panel.on_menu_action(|k| with_app(|a| a.menu_action(&k)));
         self.panel.on_move_to(|c| with_app(|a| a.move_to(c as i64)));
+        self.panel.on_select_mode(|| with_app(|a| a.toggle_select_mode()));
+        self.panel.on_toggle_select(|id| with_app(|a| a.toggle_select(id as i64)));
+        self.panel.on_move_selected(|| with_app(|a| a.choose_for_selection()));
+        self.panel.on_remove_selected(|| with_app(|a| a.remove_selected()));
+        self.panel.on_drag_begin(|id| with_app(|a| a.entry_drag_begin(id as i64)));
+        self.panel.on_drag_update(|| with_app(|a| a.entry_drag_update()));
+        self.panel.on_drag_drop(|| with_app(|a| a.entry_drag_drop()));
+        self.panel.on_confirm(|yes| with_app(|a| a.confirm_uninstall(yes)));
         self.panel.on_add_clicked(|| {
             with_app(|a| {
                 let id = a.state.borrow().active;
@@ -295,7 +327,8 @@ impl App {
                 .or_else(|| monitors.first().cloned())?;
             Some((rect(&m), w.scale_factor() as f32))
         });
-        let entries = self.categories().iter().filter(|c| c.visible).count() as i32;
+        let ids: Vec<i64> = self.categories().iter().filter(|c| c.visible).map(|c| c.id).collect();
+        let entries = ids.len() as i32;
         let mut st = self.state.borrow_mut();
         if let Some(Some((monitor, scale))) = found {
             st.monitor = monitor;
@@ -351,6 +384,8 @@ impl App {
         }
         let rect = Rect { x, y, w, h };
         st.dock_rect = rect;
+        st.cell_px = cell * scale;
+        st.dock_ids = ids;
         let collapsed = st.collapsed;
         drop(st);
 
@@ -382,7 +417,7 @@ impl App {
                 window.set_position(slint::PhysicalPosition::new(rect.x, rect.y));
                 let radius = if !panel && collapsed { 0 } else { (if panel { 14.0 } else { 16.0 } * scale) as i32 };
                 if let Some(handle) = window.with_winit_window(native_handle).flatten() {
-                    platform::style_window(handle, rect.w, rect.h, radius, opacity);
+                    platform::style_window(handle, rect.w, rect.h, radius, opacity, false);
                 }
             })
         });
@@ -474,11 +509,12 @@ impl App {
         };
         let ok = error.is_none();
         self.update_settings(|s| s.desktop_hidden = hide && ok);
+        self.refresh_board(true);
         let desktop = self.db.category_by_key("desktop").ok().flatten();
         if let Some(id) = desktop {
             self.scan_desktop();
-            // Open the desktop category so the person sees where everything went.
-            if hide || error.is_some() {
+            // Without the boxes, open the desktop category to show where things went.
+            if error.is_some() || (hide && !self.state.borrow().settings.board) {
                 self.open_panel(id);
             }
         }
@@ -502,9 +538,144 @@ impl App {
         }
     }
 
+    // ------------------------------------------------------------ tidy desktop
+
+    /// Shows, updates or removes the group boxes. With `force` false it only
+    /// rebuilds when the desktop's content changed.
+    fn refresh_board(&self, force: bool) {
+        let (wanted, ar) = {
+            let st = self.state.borrow();
+            (st.settings.desktop_hidden && st.settings.board && !st.hidden_for_fullscreen, st.settings.arabic)
+        };
+        if !wanted {
+            for b in self.boxes.borrow_mut().drain(..) {
+                let _ = b.hide();
+            }
+            self.board_items.borrow_mut().clear();
+            return;
+        }
+        #[allow(unused_mut)] // extended on Windows only
+        let mut entries = files::desktop_entries(&platform::desktop_folders());
+        #[cfg(windows)]
+        entries.extend(launch::SHELL_PLACES.iter().map(|(n, u)| Found::new(*n, *u, ItemKind::Url)));
+        let groups = board::group(entries);
+        let flat: Vec<Found> = groups.iter().flat_map(|(_, g)| g.iter().cloned()).collect();
+        if !force && *self.board_items.borrow() == flat {
+            return;
+        }
+        let (dock, work, scale, vertical) = {
+            let st = self.state.borrow();
+            (st.dock_rect, st.work, st.scale.max(0.5), st.settings.vertical)
+        };
+        // Keep clear of the dock.
+        let mut area = work;
+        if vertical {
+            if dock.x + dock.w / 2 < work.x + work.w / 2 {
+                area.x = dock.x + dock.w;
+                area.w = work.x + work.w - area.x;
+            } else {
+                area.w = dock.x - work.x;
+            }
+        } else if dock.y + dock.h / 2 > work.y + work.h / 2 {
+            area.h = dock.y - work.y;
+        } else {
+            area.y = dock.y + dock.h;
+            area.h = work.y + work.h - area.y;
+        }
+        let logical = |v: i32| (v as f32 / scale) as i32;
+        let counts: Vec<usize> = groups.iter().map(|(_, g)| g.len()).collect();
+        let rects = board::layout(&counts, Rect { x: 0, y: 0, w: logical(area.w), h: logical(area.h) });
+
+        let mut wanted_icons = Vec::new();
+        let mut next_id = 0;
+        let mut boxes = self.boxes.borrow_mut();
+        while boxes.len() > groups.len() {
+            if let Some(b) = boxes.pop() {
+                let _ = b.hide();
+            }
+        }
+        for (n, ((kind, entries), r)) in groups.iter().zip(rects).enumerate() {
+            if boxes.len() == n {
+                let Ok(b) = BoxWindow::new() else { break };
+                b.on_launch(|id| with_app(|a| a.launch_from_board(id as usize)));
+                b.window().on_close_requested(|| slint::CloseRequestResponse::KeepWindowShown);
+                boxes.push(b);
+            }
+            let tiles: Vec<Tile> = entries
+                .iter()
+                .map(|f| {
+                    let request = board_request(f);
+                    let cached = self.state.borrow().icons.get(&request).cloned();
+                    if cached.is_none() && f.kind != ItemKind::Url && !is_remote_path(&f.target) {
+                        wanted_icons.push(request);
+                    }
+                    let icon = cached.flatten();
+                    let letter: String = if f.kind == ItemKind::File {
+                        files::extension_of(&f.target).to_uppercase().chars().take(4).collect()
+                    } else {
+                        f.name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()
+                    };
+                    let id = next_id;
+                    next_id += 1;
+                    Tile {
+                        id,
+                        name: clean_label(&f.name).into(),
+                        letter: letter.into(),
+                        has_icon: icon.is_some(),
+                        icon: icon.unwrap_or_default(),
+                        ..Tile::default()
+                    }
+                })
+                .collect();
+            let (english, arabic, color) = board::GROUPS[*kind];
+            let b = &boxes[n];
+            b.set_heading(if ar { arabic } else { english }.into());
+            b.set_tint(parse_color(&format!("{color:06x}")));
+            b.set_count(tiles.len() as i32);
+            b.set_rows(model(tiles.chunks(board::TILES_PER_ROW).map(|c| TileRow { tiles: model(c.to_vec()) }).collect()));
+            b.set_win_width(r.w as f32);
+            b.set_win_height(r.h as f32);
+            let px = |v: i32| (v as f32 * scale).round() as i32;
+            let rect = Rect { x: area.x + px(r.x), y: area.y + px(r.y), w: px(r.w), h: px(r.h) };
+            b.window().set_position(slint::PhysicalPosition::new(rect.x, rect.y));
+            let _ = b.show();
+            let weak = b.as_weak();
+            Timer::single_shot(Duration::from_millis(20), move || {
+                let Some(b) = weak.upgrade() else { return };
+                b.window().set_position(slint::PhysicalPosition::new(rect.x, rect.y));
+                if let Some(handle) = b.window().with_winit_window(native_handle).flatten() {
+                    platform::style_window(handle, rect.w, rect.h, (14.0 * scale) as i32, 235, true);
+                }
+            });
+        }
+        drop(boxes);
+        *self.board_items.borrow_mut() = flat;
+        for request in wanted_icons.into_iter().take(400) {
+            if self.state.borrow_mut().pending.insert(request.clone()) {
+                self.loader.request(request);
+            }
+        }
+    }
+
+    fn launch_from_board(&self, index: usize) {
+        let Some(f) = self.board_items.borrow().get(index).cloned() else { return };
+        std::thread::spawn(move || {
+            let result = launch::validate(&f.target, f.kind).and_then(|()| platform::open(&f.target, f.kind));
+            if let Err(e) = result {
+                let _ = slint::invoke_from_event_loop(move || {
+                    rfd::MessageDialog::new().set_title("VYRON").set_description(e).show();
+                });
+            }
+        });
+    }
+
     // ------------------------------------------------------------ hover
 
     fn hover(&self, id: i64) {
+        // While entries are dragged the dock icons are drop targets, not tabs.
+        if !self.state.borrow().dragging.is_empty() {
+            return;
+        }
         let s = self.state.borrow().settings.clone();
         if s.click_to_open && !self.panel_open.get() {
             return;
@@ -524,7 +695,14 @@ impl App {
             }
             st.active = Some(id);
             st.message.clear();
+            st.selecting = false;
+            st.selected.clear();
+            st.uninstall = None;
+            st.uninstall_request += 1;
+            st.dragging.clear();
+            st.drop_target = None;
         }
+        self.panel.set_confirm_title(SharedString::new());
         self.panel.set_menu_id(-1);
         self.panel.set_hint(SharedString::new());
         self.dock.set_active(id as i32);
@@ -551,9 +729,16 @@ impl App {
             let _ = self.panel.hide();
         }
         self.dock.set_active(-1);
+        self.panel.set_menu_id(-1);
+        self.panel.set_confirm_title(SharedString::new());
         let mut st = self.state.borrow_mut();
         st.active = None;
         st.items.clear();
+        st.selecting = false;
+        st.selected.clear();
+        st.dragging.clear();
+        st.uninstall = None;
+        st.uninstall_request += 1;
     }
 
     /// Runs only while a panel or an auto-hide dock is open, then stops itself.
@@ -567,7 +752,12 @@ impl App {
 
     fn check_pointer(&self) {
         let open = self.panel_open.get();
-        if self.state.borrow().drag.is_some() {
+        // Stay open while entries are dragged, a question waits, or a selection exists.
+        let busy = {
+            let st = self.state.borrow();
+            st.drag.is_some() || !st.dragging.is_empty() || st.uninstall.is_some() || !st.selected.is_empty()
+        };
+        if busy {
             return;
         }
         let (inside, delay, auto_hide, collapsed) = {
@@ -611,6 +801,7 @@ impl App {
         if self.state.borrow().settings.desktop_hidden {
             let _ = platform::hide_desktop_icons(); // Explorer may have restarted
         }
+        self.refresh_board(false);
         let full = platform::fullscreen_active();
         if full != was_hidden {
             self.state.borrow_mut().hidden_for_fullscreen = full;
@@ -629,6 +820,10 @@ impl App {
     // ------------------------------------------------------------ panel content
 
     fn fill_panel(&self) {
+        // Rebuilding the tiles would cancel a drag in progress.
+        if !self.state.borrow().dragging.is_empty() {
+            return;
+        }
         let Some(id) = self.state.borrow().active else { return };
         let Some(cat) = self.categories().into_iter().find(|c| c.id == id) else { return };
         let items = self.db.items(id, &cat.sort).unwrap_or_default();
@@ -666,6 +861,7 @@ impl App {
                     has_icon: icon.is_some(),
                     icon: icon.unwrap_or_default(),
                     favorite: item.favorite,
+                    selected: st.selected.contains(&item.id),
                 });
             }
         }
@@ -673,7 +869,7 @@ impl App {
         let count = tiles.len();
         let rows: Vec<TileRow> = tiles.chunks(COLUMNS).map(|c| TileRow { tiles: model(c.to_vec()) }).collect();
         let visible_rows = rows.len().clamp(1, 4) as f32;
-        let width = (COLUMNS * 92 + 22) as f32;
+        let width = (COLUMNS * 92 + 22) as f32 + 20.0;
         let height = 24.0 + 15.0 + 12.0 + 20.0 + visible_rows * 78.0;
 
         self.panel.set_heading(display_name(&cat, ar).into());
@@ -697,8 +893,16 @@ impl App {
         );
         self.panel.set_message(self.state.borrow().message.as_str().into());
         self.panel.set_win_width(width);
-        // The context menu needs more room than a single row of tiles.
-        let height = if self.panel.get_menu_id() >= 0 { height.max(340.0) } else { height };
+        let (selecting, selected) = {
+            let st = self.state.borrow();
+            (st.selecting, st.selected.len())
+        };
+        self.panel.set_selecting(selecting);
+        self.panel.set_selected_count(selected as i32);
+        let height = if selecting { height + 30.0 } else { height };
+        // Menus and questions need more room than a single row of tiles.
+        let overlay = self.panel.get_menu_id() >= 0 || self.state.borrow().uninstall.is_some();
+        let height = if overlay { height.max(380.0) } else { height };
         self.panel.set_win_height(height);
 
         {
@@ -731,6 +935,9 @@ impl App {
             st.icons.insert(request.clone(), pixels.as_ref().map(to_image));
             st.items.iter().any(|i| request_for(i) == request)
         };
+        if self.board_items.borrow().iter().any(|f| board_request(f) == request) && self.state.borrow().pending.is_empty() {
+            self.refresh_board(true);
+        }
         if used && self.panel_open.get() && self.state.borrow().pending.len().is_multiple_of(24) {
             self.fill_panel();
             self.style(true);
@@ -780,6 +987,9 @@ impl App {
             .collect();
         self.panel.set_targets(model(targets));
         self.panel.set_choosing(false);
+        let key = self.categories().into_iter().find(|c| c.id == item.category_id).map(|c| c.key).unwrap_or_default();
+        let program = item.kind == ItemKind::App || item.target.starts_with("steam://rungameid/");
+        self.panel.set_menu_can_uninstall(program && key != "tools");
         self.panel.set_menu_id(id as i32);
         self.fill_panel();
         self.style(true);
@@ -791,6 +1001,7 @@ impl App {
         let Some(item) = self.state.borrow().items.iter().find(|i| i.id == id).cloned() else { return };
         let result = match action {
             "open" => return self.launch(id),
+            "uninstall" => return self.ask_uninstall(item),
             "location" => launch::reveal(&item),
             "earlier" | "later" => {
                 let delta = if action == "earlier" { -1 } else { 1 };
@@ -806,11 +1017,197 @@ impl App {
         self.style(true);
     }
 
+    /// `menu-id` 0 means the menu is acting on the whole selection.
     fn move_to(&self, category: i64) {
         let id = self.panel.get_menu_id() as i64;
         self.panel.set_menu_id(-1);
-        let result = self.db.move_item(id, category).map_err(|e| e.to_string());
-        self.state.borrow_mut().message = result.err().unwrap_or_default();
+        let ids = if id == 0 { self.selection() } else { vec![id] };
+        self.move_entries(&ids, category);
+    }
+
+    fn selection(&self) -> Vec<i64> {
+        let st = self.state.borrow();
+        st.items.iter().map(|i| i.id).filter(|id| st.selected.contains(id)).collect()
+    }
+
+    fn move_entries(&self, ids: &[i64], category: i64) {
+        let result = ids.iter().try_for_each(|&id| self.db.move_item(id, category));
+        let ar = self.state.borrow().settings.arabic;
+        let name = self.categories().into_iter().find(|c| c.id == category).map(|c| display_name(&c, ar));
+        {
+            let mut st = self.state.borrow_mut();
+            st.selected.clear();
+            st.selecting = false;
+            st.message = result.err().map(|e| e.to_string()).unwrap_or_default();
+        }
+        if let Some(name) = name {
+            let done = if ar { "نُقل إلى" } else { "Moved to" };
+            self.panel.set_hint(format!("{done}: {name} ({})", ids.len()).into());
+        }
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn toggle_select_mode(&self) {
+        {
+            let mut st = self.state.borrow_mut();
+            st.selecting = !st.selecting;
+            st.selected.clear();
+        }
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn toggle_select(&self, id: i64) {
+        {
+            let mut st = self.state.borrow_mut();
+            if !st.selected.remove(&id) {
+                st.selected.insert(id);
+            }
+        }
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn choose_for_selection(&self) {
+        let Some(active) = self.state.borrow().active else { return };
+        if self.state.borrow().selected.is_empty() {
+            return;
+        }
+        let ar = self.state.borrow().settings.arabic;
+        let targets = self
+            .categories()
+            .iter()
+            .filter(|c| c.id != active)
+            .map(|c| Target { id: c.id as i32, name: display_name(c, ar).into() })
+            .collect();
+        self.panel.set_targets(model(targets));
+        self.panel.set_choosing(true);
+        self.panel.set_menu_id(0);
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn remove_selected(&self) {
+        let ids = self.selection();
+        let result = ids.iter().try_for_each(|&id| self.db.remove_item(id));
+        {
+            let mut st = self.state.borrow_mut();
+            st.selected.clear();
+            st.selecting = false;
+            st.message = result.err().map(|e| e.to_string()).unwrap_or_default();
+        }
+        self.fill_panel();
+        self.style(true);
+    }
+
+    // ------------------------------------------------------------ drag and drop
+
+    /// Dragging a selected entry takes the whole selection with it.
+    fn entry_drag_begin(&self, id: i64) {
+        let ids = if self.state.borrow().selected.contains(&id) { self.selection() } else { vec![id] };
+        let ar = self.state.borrow().settings.arabic;
+        let text = if ar { "أفلِت فوق أيقونة التصنيف في الشريط" } else { "Drop on a category icon in the dock" };
+        self.panel.set_hint(format!("{text} ({})", ids.len()).into());
+        self.hover_timer.stop();
+        self.state.borrow_mut().dragging = ids;
+    }
+
+    /// The category whose dock button is under the pointer.
+    fn category_under_pointer(&self) -> Option<i64> {
+        let (x, y) = platform::cursor_position()?;
+        let st = self.state.borrow();
+        let d = st.dock_rect;
+        if !d.contains(x, y) || st.cell_px <= 0.0 {
+            return None;
+        }
+        let along = if st.settings.vertical { y - d.y } else { x - d.x } as f32 - 5.0 * st.scale;
+        let slot = (along / st.cell_px).floor() as i64 - i64::from(!st.settings.locked);
+        usize::try_from(slot).ok().and_then(|i| st.dock_ids.get(i)).copied()
+    }
+
+    fn entry_drag_update(&self) {
+        if self.state.borrow().dragging.is_empty() {
+            return;
+        }
+        let target = self.category_under_pointer().filter(|t| Some(*t) != self.state.borrow().active);
+        let changed = std::mem::replace(&mut self.state.borrow_mut().drop_target, target) != target;
+        if changed {
+            let shown = target.or(self.state.borrow().active);
+            self.dock.set_active(shown.map_or(-1, |i| i as i32));
+        }
+    }
+
+    fn entry_drag_drop(&self) {
+        self.entry_drag_update();
+        let (ids, target, active) = {
+            let mut st = self.state.borrow_mut();
+            (std::mem::take(&mut st.dragging), st.drop_target.take(), st.active)
+        };
+        self.dock.set_active(active.map_or(-1, |i| i as i32));
+        self.panel.set_hint(SharedString::new());
+        let Some(target) = target else { return };
+        // The tile that reported the release is rebuilt: do it after it returns.
+        Timer::single_shot(Duration::ZERO, move || with_app(|a| a.move_entries(&ids, target)));
+    }
+
+    // ------------------------------------------------------------ uninstall
+
+    /// Looking up the uninstaller can take a moment, so it runs on its own thread.
+    fn ask_uninstall(&self, item: Item) {
+        let ar = self.state.borrow().settings.arabic;
+        self.show_message(if ar { "جارٍ البحث عن أداة الإزالة…".into() } else { "Looking for the uninstaller…".into() });
+        let request = {
+            let mut st = self.state.borrow_mut();
+            st.uninstall_request += 1;
+            st.uninstall_request
+        };
+        std::thread::spawn(move || {
+            let found = uninstall::find(&item.name, &item.target);
+            let _ = slint::invoke_from_event_loop(move || with_app(|a| a.uninstaller_found(request, item.category_id, found)));
+        });
+    }
+
+    fn uninstaller_found(&self, request: u64, category: i64, found: Result<Uninstall, String>) {
+        // The person has moved on; do not pop a question over something else.
+        if !self.panel_open.get() || self.state.borrow().active != Some(category) || self.state.borrow().uninstall_request != request {
+            return;
+        }
+        let ar = self.state.borrow().settings.arabic;
+        match found {
+            Ok(u) => {
+                let title = if ar { format!("إلغاء تثبيت «{}»؟", clean_label(&u.name)) } else { format!("Uninstall \"{}\"?", clean_label(&u.name)) };
+                self.panel.set_confirm_title(title.into());
+                self.panel.set_confirm_text(u.description(ar).into());
+                let mut st = self.state.borrow_mut();
+                st.uninstall = Some(u);
+                st.message.clear();
+            }
+            Err(e) => self.state.borrow_mut().message = e,
+        }
+        self.fill_panel();
+        self.style(true);
+    }
+
+    fn confirm_uninstall(&self, yes: bool) {
+        let pending = self.state.borrow_mut().uninstall.take();
+        self.panel.set_confirm_title(SharedString::new());
+        if let (true, Some(u)) = (yes, pending) {
+            self.close_panel();
+            std::thread::spawn(move || {
+                let result = u.run();
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|a| {
+                        if let Err(e) = result {
+                            eprintln!("VYRON: uninstall: {e}");
+                            rfd::MessageDialog::new().set_title("VYRON").set_description(e).show();
+                        }
+                        a.discover();
+                    })
+                });
+            });
+            return;
+        }
         self.fill_panel();
         self.style(true);
     }
@@ -996,6 +1393,7 @@ impl App {
             vertical: s.vertical,
             locked: s.locked,
             desktop_hidden: s.desktop_hidden,
+            board: s.board,
         });
         let cats = self
             .categories()
@@ -1043,8 +1441,10 @@ impl App {
             vertical: p.vertical,
             locked: p.locked,
             // Turning the dock around invalidates a dragged position.
-            position: old.position.filter(|_| old.vertical == p.vertical),
+            // Choosing a position in the settings overrides a dragged one.
+            position: old.position.filter(|_| old.vertical == p.vertical && old.align == p.align && old.bottom_gap == p.bottom_gap),
             desktop_hidden: old.desktop_hidden,
+            board: p.board,
             auto_hide: p.auto_hide,
             click_to_open: p.click_to_open,
             animations: p.animations,
@@ -1069,6 +1469,7 @@ impl App {
             st.settings = s;
         }
         self.report(result);
+        self.refresh_board(true);
         if p.desktop_hidden != old.desktop_hidden {
             self.set_desktop_hidden(p.desktop_hidden);
         }

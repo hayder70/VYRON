@@ -2,6 +2,20 @@
 
 VYRON makes no network connections of its own, runs without elevation and never builds shell command lines to launch entries.
 
+## Review of version 0.3.0
+Fixed:
+- The uninstall confirmation now shows the arguments, not only the program; shells and script hosts named by the
+  registry are never run
+- The Steam confirmation says that Steam will uninstall the game
+- A slow uninstaller lookup can no longer replace a newer question
+- `steam://uninstall/` is not accepted as a library entry, so no tile can start an uninstall
+- Linux: a removal that would also install packages, or a launcher path containing wildcards, is refused
+- A non-left-button drag could leave the panel stuck; a stale question could stay after switching category
+- Uninstall strings with `.exe` inside a folder name or non-ASCII arguments are parsed correctly
+- The CI title-bar check could never fail
+
+Limitation: on Windows the registered program is matched by name only. Read the confirmation before agreeing.
+
 ## Review of version 0.2.0
 Fixed:
 - Closing the dock window could leave the desktop hidden with the process still running

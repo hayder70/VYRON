@@ -2,6 +2,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
+mod board;
 mod database;
 mod discovery;
 mod files;
@@ -11,6 +12,7 @@ mod platform;
 mod security;
 mod settings;
 mod thumbs;
+mod uninstall;
 
 slint::include_modules!();
 

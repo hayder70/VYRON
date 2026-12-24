@@ -1,0 +1,73 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { TileRow } from "category_panel.slint";
+
+// One group on the tidy desktop. It stays behind all other windows.
+export component BoxWindow inherits Window {
+    title: "VYRON Desktop";
+    no-frame: true;
+    background: Theme.bg;
+
+    in property <string> heading;
+    in property <color> tint;
+    in property <int> count;
+    in property <[TileRow]> rows;
+    in property <length> win-width: 368px;
+    in property <length> win-height: 120px;
+    callback launch(int);
+
+    width: root.win-width;
+    height: root.win-height;
+
+    Rectangle { border-width: 1px; border-color: Theme.line; border-radius: 14px; }
+
+    VerticalLayout {
+        padding: 6px;
+        padding-top: 8px;
+        HorizontalLayout {
+            height: 24px;
+            padding-left: 6px;
+            padding-right: 6px;
+            spacing: 8px;
+            Rectangle { width: 4px; border-radius: 2px; background: root.tint; }
+            Text { text: root.heading; color: Theme.text; font-size: 13px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+            Text { text: root.count; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
+        }
+        ListView {
+            for row in root.rows: Rectangle {
+                height: 78px;
+                for tile[i] in row.tiles: Rectangle {
+                    x: i * 86px;
+                    width: 84px;
+                    height: 76px;
+                    border-radius: 9px;
+                    background: ta.has-hover ? Theme.hover : transparent;
+                    Rectangle {
+                        width: 38px;
+                        height: 38px;
+                        x: (parent.width - self.width) / 2;
+                        y: 6px;
+                        if tile.has-icon: Image { source: tile.icon; width: parent.width; height: parent.height; image-fit: contain; }
+                        if !tile.has-icon: Rectangle {
+                            background: Theme.surface;
+                            border-radius: 9px;
+                            border-width: 1px;
+                            border-color: root.tint;
+                            Text { text: tile.letter; color: Theme.text; font-size: 11px; font-weight: 700; }
+                        }
+                    }
+                    Text {
+                        x: 3px; y: 48px;
+                        width: parent.width - 6px; height: 26px;
+                        text: tile.name;
+                        color: Theme.text;
+                        font-size: 11px;
+                        horizontal-alignment: center;
+                        overflow: elide;
+                    }
+                    ta := TouchArea { mouse-cursor: pointer; clicked => { root.launch(tile.id); } }
+                }
+            }
+        }
+    }
+}
