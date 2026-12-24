@@ -14,6 +14,7 @@ mod model;
 mod platform;
 mod security;
 mod settings;
+mod studio;
 mod thumbs;
 mod uninstall;
 

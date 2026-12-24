@@ -639,6 +639,99 @@ msgstr "اسحب الصندوق من عنوانه لنقله. اسحب عنصر�
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "انقر بالزر الأيمن على عنصر لإخفائه. استخدم زر «+ سطح المكتب» في اللوحة لإظهار القسم على سطح المكتب."
 
+msgid "Desktop Studio"
+msgstr "استوديو سطح المكتب"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Redo"
+msgstr "إعادة"
+
+msgid "Auto arrange"
+msgstr "ترتيب تلقائي"
+
+msgid "New group"
+msgstr "مجموعة جديدة"
+
+msgid "Compare"
+msgstr "مقارنة"
+
+msgid "Back to preview"
+msgstr "العودة للمعاينة"
+
+msgid "Restore desktop"
+msgstr "استرجاع سطح المكتب"
+
+msgid "Apply to desktop"
+msgstr "تطبيق على سطح المكتب"
+
+msgid "Files"
+msgstr "الملفات"
+
+msgid "Windows taskbar (not changed)"
+msgstr "شريط مهام ويندوز (لا يتغير)"
+
+msgid "Current desktop (read only)"
+msgstr "سطح المكتب الحالي (للعرض فقط)"
+
+msgid "Selected group"
+msgstr "المجموعة المحددة"
+
+msgid "Group opacity"
+msgstr "شفافية المجموعة"
+
+msgid "Delete group"
+msgstr "حذف المجموعة"
+
+msgid "Spacing"
+msgstr "التباعد"
+
+msgid "Wallpaper"
+msgstr "خلفية الجهاز"
+
+msgid "Keep current wallpaper"
+msgstr "إبقاء الخلفية الحالية"
+
+msgid "Window transparency"
+msgstr "شفافية النوافذ"
+
+msgid "Layouts"
+msgstr "التخطيطات المحفوظة"
+
+msgid "Layout name"
+msgstr "اسم التخطيط"
+
+msgid "Reload from desktop"
+msgstr "إعادة القراءة من سطح المكتب"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "معاينة فقط: سطح مكتبك لا يتغير حتى تضغط «تطبيق». النقطة البرتقالية = غير موجود على سطح المكتب. الزر الأيمن يزيل من المعاينة."
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "أوقف «ترتيب الأيقونات تلقائياً» من سطح المكتب (الزر الأيمن > عرض) ثم طبّق من جديد."
+
+msgid "There is nothing on the real desktop to change."
+msgstr "لا يوجد على سطح المكتب ما يتغير."
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "نقل {} أيقونة على سطح المكتب إلى مواضع المعاينة؟"
+
+msgid "The wallpaper will change too."
+msgstr "وستتغير خلفية الجهاز أيضاً."
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "لا يُنقل أي ملف ولا يُحذف. المجموعات والتطبيقات المضافة تبقى في المعاينة. يمكنك استرجاع سطح المكتب بعد ذلك."
+
+msgid "Applied: {} icons moved."
+msgstr "تم التطبيق: نُقلت {} أيقونة."
+
+msgid "The desktop is as it was before."
+msgstr "عاد سطح المكتب كما كان."
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "ترتيب سطح المكتب الحقيقي متاح على ويندوز فقط."
+
 msgid "Show hidden boxes and reset positions"
 msgstr "إظهار الصناديق المخفية وإعادة المواضع"
 

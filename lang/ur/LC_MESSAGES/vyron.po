@@ -639,6 +639,99 @@ msgstr "باکس کو عنوان سے گھسیٹیں؛ چیز کو دوسرے ب
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "چیز چھپانے کے لیے دائیں کلک کریں۔ حصہ ڈیسک ٹاپ پر دکھانے کے لیے پینل میں «+ ڈیسک ٹاپ» بٹن دبائیں۔"
 
+msgid "Desktop Studio"
+msgstr "ڈیسک ٹاپ اسٹوڈیو"
+
+msgid "Undo"
+msgstr "واپس"
+
+msgid "Redo"
+msgstr "دوبارہ"
+
+msgid "Auto arrange"
+msgstr "خودکار ترتیب"
+
+msgid "New group"
+msgstr "نیا گروپ"
+
+msgid "Compare"
+msgstr "موازنہ"
+
+msgid "Back to preview"
+msgstr "پیش منظر پر واپس"
+
+msgid "Restore desktop"
+msgstr "ڈیسک ٹاپ بحال کریں"
+
+msgid "Apply to desktop"
+msgstr "ڈیسک ٹاپ پر لاگو کریں"
+
+msgid "Files"
+msgstr "فائلیں"
+
+msgid "Windows taskbar (not changed)"
+msgstr "ونڈوز ٹاسک بار (تبدیل نہیں ہوتا)"
+
+msgid "Current desktop (read only)"
+msgstr "موجودہ ڈیسک ٹاپ (صرف دیکھیں)"
+
+msgid "Selected group"
+msgstr "منتخب گروپ"
+
+msgid "Group opacity"
+msgstr "گروپ کی دھندلاہٹ"
+
+msgid "Delete group"
+msgstr "گروپ حذف کریں"
+
+msgid "Spacing"
+msgstr "فاصلہ"
+
+msgid "Wallpaper"
+msgstr "وال پیپر"
+
+msgid "Keep current wallpaper"
+msgstr "موجودہ وال پیپر رکھیں"
+
+msgid "Window transparency"
+msgstr "ونڈو کی شفافیت"
+
+msgid "Layouts"
+msgstr "لے آؤٹ"
+
+msgid "Layout name"
+msgstr "لے آؤٹ کا نام"
+
+msgid "Reload from desktop"
+msgstr "ڈیسک ٹاپ سے دوبارہ پڑھیں"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "صرف پیش منظر: «لاگو کریں» دبانے تک آپ کا ڈیسک ٹاپ نہیں بدلتا۔ نارنجی نقطہ = ڈیسک ٹاپ پر نہیں۔ دائیں کلک سے پیش منظر سے ہٹائیں۔"
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "ڈیسک ٹاپ پر «آئیکن خودکار ترتیب» بند کریں (دائیں کلک > ویو)، پھر دوبارہ لاگو کریں۔"
+
+msgid "There is nothing on the real desktop to change."
+msgstr "اصل ڈیسک ٹاپ پر بدلنے کو کچھ نہیں۔"
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "ڈیسک ٹاپ کے {} آئیکن پیش منظر کی جگہوں پر لے جائیں؟"
+
+msgid "The wallpaper will change too."
+msgstr "وال پیپر بھی بدلے گا۔"
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "کوئی فائل منتقل یا حذف نہیں ہوتی۔ گروپ اور شامل ایپس صرف پیش منظر میں رہتی ہیں۔ بعد میں ڈیسک ٹاپ بحال کر سکتے ہیں۔"
+
+msgid "Applied: {} icons moved."
+msgstr "لاگو ہو گیا: {} آئیکن منتقل ہوئے۔"
+
+msgid "The desktop is as it was before."
+msgstr "ڈیسک ٹاپ پہلے جیسا ہو گیا۔"
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "اصل ڈیسک ٹاپ کی ترتیب صرف ونڈوز پر دستیاب ہے۔"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "چھپے باکس دکھائیں اور مقام ری سیٹ کریں"
 

@@ -140,11 +140,14 @@ pub struct Background {
     pub tint_amount: i32,
     pub x: i32,
     pub y: i32,
+    /// Show the picture as it is (the desktop preview), with no readability fade.
+    #[serde(skip)]
+    pub faithful: bool,
 }
 
 impl Default for Background {
     fn default() -> Self {
-        Background { path: String::new(), fit: 0, brightness: 100, opacity: 100, blur: 0, tint: "#000000".into(), tint_amount: 25, x: 50, y: 50 }
+        Background { path: String::new(), fit: 0, brightness: 100, opacity: 100, blur: 0, tint: "#000000".into(), tint_amount: 25, x: 50, y: 50, faithful: false }
     }
 }
 
@@ -287,7 +290,9 @@ pub fn render(src: &RgbaImage, w: u32, h: u32, base: Rgb, bg: &Background) -> Rg
     if bg.blur > 0 {
         layer = imageops::fast_blur(&layer, bg.blur as f32);
     }
-    keep_readable(&mut layer, base);
+    if !bg.faithful {
+        keep_readable(&mut layer, base);
+    }
     layer
 }
 

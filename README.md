@@ -53,6 +53,21 @@ Nine themes, custom colours, transparency, own or built-in backgrounds, profiles
 Desktop boxes can be moved, closed and pinned (**+ Desktop** in a panel); drag items between them.
 On Windows you can also change and restore the wallpaper.
 
+## Desktop Studio
+
+The last button on the dock opens a canvas that stands for your desktop: move icons, make and resize
+coloured groups, try icon sizes, spacing and a wallpaper, undo and redo, save layouts and compare.
+
+| In the preview only | Changes Windows, after you confirm |
+|---|---|
+| Groups, their names, colours and size | Positions of icons that are on the desktop |
+| Icon size and spacing | The wallpaper, if you chose one |
+| Apps added from the side list | |
+
+**Restore desktop** puts the icons and wallpaper back as they were before the first apply. If Explorer's
+*Auto arrange icons* is on, VYRON asks you to turn it off and changes nothing. Only the primary canvas
+monitor is arranged. VYRON does not replace Explorer, the Start menu or the taskbar. Apply is Windows only.
+
 ## Release and code signing
 
 On Windows with Rust (MSVC) and Inno Setup 6.4+:

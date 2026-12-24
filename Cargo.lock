@@ -4573,6 +4573,7 @@ dependencies = [
  "signal-hook",
  "slint",
  "slint-build",
+ "windows",
  "windows-sys 0.61.2",
  "x11rb",
 ]

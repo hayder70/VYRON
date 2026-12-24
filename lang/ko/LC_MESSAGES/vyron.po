@@ -639,6 +639,99 @@ msgstr "제목을 끌어 상자를 옮기고, 항목은 다른 상자로 끌어 
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "항목을 마우스 오른쪽 단추로 눌러 숨깁니다. 패널의 ‘+ 바탕 화면’ 단추로 해당 구역을 바탕 화면에 표시합니다."
 
+msgid "Desktop Studio"
+msgstr "바탕 화면 스튜디오"
+
+msgid "Undo"
+msgstr "실행 취소"
+
+msgid "Redo"
+msgstr "다시 실행"
+
+msgid "Auto arrange"
+msgstr "자동 정렬"
+
+msgid "New group"
+msgstr "새 그룹"
+
+msgid "Compare"
+msgstr "비교"
+
+msgid "Back to preview"
+msgstr "미리 보기로 돌아가기"
+
+msgid "Restore desktop"
+msgstr "바탕 화면 복원"
+
+msgid "Apply to desktop"
+msgstr "바탕 화면에 적용"
+
+msgid "Files"
+msgstr "파일"
+
+msgid "Windows taskbar (not changed)"
+msgstr "Windows 작업 표시줄(변경 안 함)"
+
+msgid "Current desktop (read only)"
+msgstr "현재 바탕 화면(읽기 전용)"
+
+msgid "Selected group"
+msgstr "선택한 그룹"
+
+msgid "Group opacity"
+msgstr "그룹 불투명도"
+
+msgid "Delete group"
+msgstr "그룹 삭제"
+
+msgid "Spacing"
+msgstr "간격"
+
+msgid "Wallpaper"
+msgstr "배경 화면"
+
+msgid "Keep current wallpaper"
+msgstr "현재 배경 화면 유지"
+
+msgid "Window transparency"
+msgstr "창 투명도"
+
+msgid "Layouts"
+msgstr "레이아웃"
+
+msgid "Layout name"
+msgstr "레이아웃 이름"
+
+msgid "Reload from desktop"
+msgstr "바탕 화면에서 다시 불러오기"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "미리 보기입니다. ‘적용’을 누르기 전에는 실제 바탕 화면이 바뀌지 않습니다. 주황색 점은 바탕 화면에 없는 항목입니다. 오른쪽 클릭하면 미리 보기에서 제거됩니다."
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "바탕 화면에서 ‘아이콘 자동 정렬’을 끄고(오른쪽 클릭 > 보기) 다시 적용하세요."
+
+msgid "There is nothing on the real desktop to change."
+msgstr "실제 바탕 화면에서 바꿀 항목이 없습니다."
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "바탕 화면 아이콘 {}개를 미리 보기 위치로 옮길까요?"
+
+msgid "The wallpaper will change too."
+msgstr "배경 화면도 바뀝니다."
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "파일은 이동하거나 삭제하지 않습니다. 그룹과 추가한 앱은 미리 보기에만 남습니다. 나중에 바탕 화면을 복원할 수 있습니다."
+
+msgid "Applied: {} icons moved."
+msgstr "적용됨: 아이콘 {}개를 옮겼습니다."
+
+msgid "The desktop is as it was before."
+msgstr "바탕 화면이 이전 상태로 돌아왔습니다."
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "실제 바탕 화면 정렬은 Windows에서만 됩니다."
+
 msgid "Show hidden boxes and reset positions"
 msgstr "숨긴 상자 표시 및 위치 초기화"
 

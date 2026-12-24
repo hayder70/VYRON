@@ -1,0 +1,361 @@
+import { Button, ComboBox, LineEdit, Slider, ListView, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export struct StudioIcon { name: string, letter: string, has-icon: bool, icon: image, x: float, y: float, real: bool }
+export struct StudioGroup { name: string, color: color, x: float, y: float, w: float, h: float, alpha: float, selected: bool }
+export struct StudioSource { name: string, letter: string, has-icon: bool, icon: image, added: bool }
+
+component Head inherits Text { color: Theme.muted; font-size: 11px; font-weight: 700; }
+component Card inherits Rectangle {
+    background: Theme.surface.with-alpha(0.82);
+    border-width: 1px;
+    border-color: Theme.line;
+    border-radius: Theme.radius;
+}
+component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> current;
+    callback clicked();
+    height: 28px;
+    border-radius: 8px;
+    horizontal-stretch: 1;
+    background: root.current ? Theme.accent.with-alpha(0.22) : touch.has-hover ? Theme.hover : transparent;
+    Text { text: root.text; color: root.current ? Theme.text : Theme.muted; font-size: 11px; font-weight: 600; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component StudioWindow inherits Window {
+    title: "VYRON Desktop Studio";
+    background: Theme.bg;
+    preferred-width: 1180px;
+    preferred-height: 680px;
+    min-width: 940px;
+    min-height: 560px;
+
+    in property <[StudioIcon]> icons;
+    in property <[StudioGroup]> groups;
+    in property <[StudioSource]> sources;
+    in property <int> source-tab;
+    in property <image> wallpaper;
+    in property <bool> has-wallpaper;
+    // Width / height and width in pixels of the real desktop.
+    in property <float> aspect: 1.7778;
+    in property <float> screen-width: 1920;
+    in-out property <float> icon-size: 48;
+    in-out property <float> spacing: 16;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <bool> can-apply;
+    in property <bool> can-restore;
+    in property <bool> comparing;
+    in property <string> status;
+    in property <[string]> workspaces;
+    in-out property <int> workspace-index: -1;
+    in property <bool> has-group;
+    in-out property <string> group-name;
+    in-out property <float> group-opacity: 30;
+    in property <[color]> swatches;
+    in property <[string]> themes;
+    in-out property <int> theme-index;
+    in-out property <float> transparency: 96;
+
+    callback icon-press();
+    callback icon-move(int, float, float);
+    callback icon-remove(int);
+    callback group-press(int);
+    callback group-move(int, float, float);
+    callback group-resize(int, float, float);
+    callback gesture-end();
+    callback canvas-press();
+    callback source-tab-clicked(int);
+    callback source-clicked(int);
+    callback undo();
+    callback redo();
+    callback arrange();
+    callback from-desktop();
+    callback add-group();
+    callback compare();
+    callback apply();
+    callback restore();
+    callback rename-group(string);
+    callback group-color(int);
+    callback group-alpha(int);
+    callback delete-group();
+    callback sizes-changed();
+    callback save-workspace(string);
+    callback load-workspace(int);
+    callback delete-workspace();
+    callback choose-wallpaper();
+    callback clear-wallpaper();
+    callback theme-picked(int);
+    callback transparency-picked(int);
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 10px;
+
+        // Floating control bar.
+        Card {
+            height: 46px;
+            HorizontalLayout {
+                padding: 7px;
+                spacing: 6px;
+                Text { text: "VYRON"; color: Theme.accent; font-size: 15px; font-weight: 800; vertical-alignment: center; }
+                Text { text: @tr("Desktop Studio"); color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: @tr("Undo"); enabled: root.can-undo && !root.comparing; clicked => { root.undo(); } }
+                Button { text: @tr("Redo"); enabled: root.can-redo && !root.comparing; clicked => { root.redo(); } }
+                Button { text: @tr("Auto arrange"); enabled: !root.comparing; clicked => { root.arrange(); } }
+                Button { text: @tr("New group"); enabled: !root.comparing; clicked => { root.add-group(); } }
+                Button { text: root.comparing ? @tr("Back to preview") : @tr("Compare"); clicked => { root.compare(); } }
+                Button { text: @tr("Restore desktop"); enabled: root.can-restore; clicked => { root.restore(); } }
+                Button { text: @tr("Apply to desktop"); primary: true; enabled: root.can-apply && !root.comparing; clicked => { root.apply(); } }
+            }
+        }
+
+        Text {
+            text: root.status != "" ? root.status : @tr("Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview.");
+            color: Theme.muted;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+
+            // What can be put on the canvas.
+            Card {
+                width: 190px;
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 2px;
+                        for label[i] in [@tr("Apps"), @tr("Files"), @tr("Folders"), @tr("AI")]: Tab {
+                            text: label;
+                            current: root.source-tab == i;
+                            clicked => { root.source-tab-clicked(i); }
+                        }
+                    }
+                    ListView {
+                        for source[i] in root.sources: Rectangle {
+                            height: 32px;
+                            border-radius: 8px;
+                            background: pick.has-hover ? Theme.hover : transparent;
+                            HorizontalLayout {
+                                padding: 4px;
+                                spacing: 7px;
+                                Rectangle {
+                                    width: 22px;
+                                    if source.has-icon: Image { source: source.icon; width: 100%; height: 100%; }
+                                    if !source.has-icon: Text { text: source.letter; color: Theme.accent; font-size: 10px; font-weight: 700; }
+                                }
+                                Text { text: source.name; color: Theme.text; font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                Text { text: source.added ? "\u{2713}" : "+"; color: source.added ? Theme.accent : Theme.muted; vertical-alignment: center; }
+                            }
+                            pick := TouchArea { mouse-cursor: pointer; clicked => { root.source-clicked(i); } }
+                        }
+                    }
+                }
+            }
+
+            // The miniature desktop.
+            area := Rectangle {
+                horizontal-stretch: 1;
+                canvas := Rectangle {
+                    width: min(parent.width, parent.height * root.aspect);
+                    height: self.width / root.aspect;
+                    property <float> scale: self.width / 1px / root.screen-width;
+                    property <length> icon: max(18px, root.icon-size * 1px * self.scale * 1.25);
+                    clip: true;
+                    border-radius: 10px;
+                    background: @linear-gradient(140deg, Theme.bg.mix(#0a1630, 0.4) 0%, Theme.bg.mix(Theme.accent2, 0.75) 100%);
+                    if root.has-wallpaper: Image { source: root.wallpaper; width: 100%; height: 100%; image-fit: fill; }
+                    TouchArea { clicked => { root.canvas-press(); } }
+
+                    for group[i] in root.groups: Rectangle {
+                        x: group.x * canvas.width;
+                        y: group.y * canvas.height;
+                        width: group.w * canvas.width;
+                        height: group.h * canvas.height;
+                        border-radius: 10px;
+                        background: group.color.with-alpha(group.alpha);
+                        border-width: group.selected ? 2px : 1px;
+                        border-color: group.selected ? group.color : #ffffff40;
+                        move-group := TouchArea {
+                            mouse-cursor: self.pressed ? grabbing : grab;
+                            pointer-event(ev) => {
+                                if ev.button != PointerEventButton.left { return; }
+                                if ev.kind == PointerEventKind.down { root.group-press(i); }
+                                if ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel { root.gesture-end(); }
+                            }
+                            moved => {
+                                if self.pressed {
+                                    root.group-move(i, (self.mouse-x - self.pressed-x) / canvas.width, (self.mouse-y - self.pressed-y) / canvas.height);
+                                }
+                            }
+                        }
+                        Rectangle {
+                            y: 0;
+                            height: 18px;
+                            width: parent.width;
+                            background: #00000055;
+                            Text { x: 7px; width: parent.width - 14px; text: group.name; color: white; font-size: 10px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                        }
+                    }
+
+                    for item[i] in root.icons: Rectangle {
+                        width: canvas.icon + 26px;
+                        height: canvas.icon + 15px;
+                        x: min(item.x * canvas.width, canvas.width - self.width);
+                        y: min(item.y * canvas.height, canvas.height - self.height);
+                        border-radius: 6px;
+                        background: grab-icon.has-hover ? #ffffff26 : transparent;
+                        Rectangle {
+                            width: canvas.icon;
+                            height: canvas.icon;
+                            x: (parent.width - self.width) / 2;
+                            y: 1px;
+                            if item.has-icon: Image { source: item.icon; width: 100%; height: 100%; }
+                            if !item.has-icon: Rectangle {
+                                border-radius: 5px;
+                                background: Theme.surface;
+                                Text { text: item.letter; color: Theme.text; font-size: 9px; font-weight: 700; }
+                            }
+                        }
+                        // Marks entries that exist only in this preview.
+                        if !item.real: Rectangle { x: parent.width - 8px; y: 1px; width: 6px; height: 6px; border-radius: 3px; background: #ffb020; }
+                        Rectangle {
+                            y: canvas.icon + 2px;
+                            height: 13px;
+                            width: parent.width;
+                            border-radius: 3px;
+                            background: #00000066;
+                            Text { width: parent.width; height: parent.height; text: item.name; color: white; font-size: 9px; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                        }
+                        grab-icon := TouchArea {
+                            mouse-cursor: self.pressed ? grabbing : grab;
+                            pointer-event(ev) => {
+                                if ev.button == PointerEventButton.right && ev.kind == PointerEventKind.up { root.icon-remove(i); }
+                                if ev.button != PointerEventButton.left { return; }
+                                if ev.kind == PointerEventKind.down { root.icon-press(); }
+                                if ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel { root.gesture-end(); }
+                            }
+                            moved => {
+                                if self.pressed {
+                                    root.icon-move(i, (self.mouse-x - self.pressed-x) / canvas.width, (self.mouse-y - self.pressed-y) / canvas.height);
+                                }
+                            }
+                        }
+                    }
+
+                    // Resize corners sit above the icons so they can always be grabbed.
+                    for group[i] in root.groups: Rectangle {
+                            x: (group.x + group.w) * canvas.width - self.width;
+                            y: (group.y + group.h) * canvas.height - self.height;
+                            width: 14px;
+                            height: 14px;
+                            border-top-left-radius: 8px;
+                            border-bottom-right-radius: 10px;
+                            background: #ffffff66;
+                            TouchArea {
+                                mouse-cursor: nwse-resize;
+                                pointer-event(ev) => {
+                                    if ev.button != PointerEventButton.left { return; }
+                                    if ev.kind == PointerEventKind.down { root.group-press(i); }
+                                    if ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel { root.gesture-end(); }
+                                }
+                                moved => {
+                                    if self.pressed {
+                                        root.group-resize(i, (self.mouse-x - self.pressed-x) / canvas.width, (self.mouse-y - self.pressed-y) / canvas.height);
+                                    }
+                                }
+                            }
+                        }
+
+                    // A drawing of the taskbar so proportions read correctly; VYRON does not replace it.
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: max(10px, 48px * canvas.scale);
+                        width: parent.width;
+                        background: #0b0f1acc;
+                        Text { text: @tr("Windows taskbar (not changed)"); color: #9aa3b5; font-size: 8px; }
+                    }
+                    if root.comparing: Rectangle {
+                        y: 6px;
+                        x: (parent.width - self.width) / 2;
+                        width: 230px;
+                        height: 24px;
+                        border-radius: 12px;
+                        background: #000000aa;
+                        Text { text: @tr("Current desktop (read only)"); color: white; font-size: 11px; }
+                    }
+                }
+            }
+
+            // Look and layout settings.
+            Card {
+                width: 224px;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        alignment: start;
+                        if root.has-group: Head { text: @tr("Selected group"); }
+                        if root.has-group: LineEdit {
+                            text <=> root.group-name;
+                            edited(text) => { root.rename-group(text); }
+                        }
+                        if root.has-group: HorizontalLayout {
+                            spacing: 4px;
+                            for swatch[i] in root.swatches: Rectangle {
+                                width: 20px;
+                                height: 20px;
+                                border-radius: 10px;
+                                background: swatch;
+                                TouchArea { mouse-cursor: pointer; clicked => { root.group-color(i); } }
+                            }
+                        }
+                        if root.has-group: Head { text: @tr("Group opacity") + "  " + round(root.group-opacity) + "%"; }
+                        if root.has-group: Slider {
+                            minimum: 5;
+                            maximum: 95;
+                            value <=> root.group-opacity;
+                            changed(v) => { root.group-alpha(round(v)); }
+                            released => { root.gesture-end(); }
+                        }
+                        if root.has-group: Button { text: @tr("Delete group"); clicked => { root.delete-group(); } }
+
+                        Head { text: @tr("Icon size") + "  " + round(root.icon-size); }
+                        Slider { minimum: 24; maximum: 96; value <=> root.icon-size; changed => { root.sizes-changed(); } released => { root.gesture-end(); } }
+                        Head { text: @tr("Spacing") + "  " + round(root.spacing); }
+                        Slider { minimum: 0; maximum: 48; value <=> root.spacing; changed => { root.sizes-changed(); } released => { root.gesture-end(); } }
+
+                        Head { text: @tr("Wallpaper"); }
+                        Button { text: @tr("Choose wallpaper…"); clicked => { root.choose-wallpaper(); } }
+                        Button { text: @tr("Keep current wallpaper"); clicked => { root.clear-wallpaper(); } }
+
+                        Head { text: @tr("Themes"); }
+                        ComboBox { model: root.themes; current-index: root.theme-index; selected => { root.theme-picked(self.current-index); } }
+                        Head { text: @tr("Window transparency") + "  " + round(root.transparency) + "%"; }
+                        Slider { minimum: 40; maximum: 100; value <=> root.transparency; released => { root.transparency-picked(round(root.transparency)); } }
+
+                        Head { text: @tr("Layouts"); }
+                        if root.workspaces.length > 0: ComboBox {
+                            model: root.workspaces;
+                            current-index: root.workspace-index;
+                            selected => { root.load-workspace(self.current-index); }
+                        }
+                        name := LineEdit { placeholder-text: @tr("Layout name"); }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            Button { text: @tr("Save"); clicked => { root.save-workspace(name.text); name.text = ""; } }
+                            Button { text: @tr("Delete"); enabled: root.workspaces.length > 0; clicked => { root.delete-workspace(); } }
+                        }
+                        Button { text: @tr("Reload from desktop"); clicked => { root.from-desktop(); } }
+                    }
+                }
+            }
+        }
+    }
+}

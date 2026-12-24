@@ -639,6 +639,99 @@ msgstr "タイトルをドラッグでボックス移動、項目は別のボッ
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "右クリックで項目を隠せます。パネルの「+ デスクトップ」ボタンでその区分をデスクトップに表示します。"
 
+msgid "Desktop Studio"
+msgstr "デスクトップスタジオ"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Redo"
+msgstr "やり直す"
+
+msgid "Auto arrange"
+msgstr "自動整列"
+
+msgid "New group"
+msgstr "新しいグループ"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Back to preview"
+msgstr "プレビューに戻る"
+
+msgid "Restore desktop"
+msgstr "デスクトップを元に戻す"
+
+msgid "Apply to desktop"
+msgstr "デスクトップに適用"
+
+msgid "Files"
+msgstr "ファイル"
+
+msgid "Windows taskbar (not changed)"
+msgstr "Windows タスクバー（変更されません）"
+
+msgid "Current desktop (read only)"
+msgstr "現在のデスクトップ（表示のみ）"
+
+msgid "Selected group"
+msgstr "選択中のグループ"
+
+msgid "Group opacity"
+msgstr "グループの不透明度"
+
+msgid "Delete group"
+msgstr "グループを削除"
+
+msgid "Spacing"
+msgstr "間隔"
+
+msgid "Wallpaper"
+msgstr "壁紙"
+
+msgid "Keep current wallpaper"
+msgstr "今の壁紙のままにする"
+
+msgid "Window transparency"
+msgstr "ウィンドウの透明度"
+
+msgid "Layouts"
+msgstr "レイアウト"
+
+msgid "Layout name"
+msgstr "レイアウト名"
+
+msgid "Reload from desktop"
+msgstr "デスクトップから読み込み直す"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "プレビューのみ：「適用」を押すまで実際のデスクトップは変わりません。オレンジの点はデスクトップにない項目です。右クリックでプレビューから外します。"
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "デスクトップの「アイコンの自動整列」をオフにして（右クリック > 表示）、もう一度適用してください。"
+
+msgid "There is nothing on the real desktop to change."
+msgstr "実際のデスクトップで変更するものはありません。"
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "デスクトップのアイコン {} 個をプレビューの位置へ移動しますか？"
+
+msgid "The wallpaper will change too."
+msgstr "壁紙も変わります。"
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "ファイルの移動や削除はしません。グループと追加したアプリはプレビュー内だけです。あとでデスクトップを元に戻せます。"
+
+msgid "Applied: {} icons moved."
+msgstr "適用しました：{} 個のアイコンを移動しました。"
+
+msgid "The desktop is as it was before."
+msgstr "デスクトップは元の状態に戻りました。"
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "実際のデスクトップの整列は Windows でのみ使えます。"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "非表示のボックスを戻し位置をリセット"
 

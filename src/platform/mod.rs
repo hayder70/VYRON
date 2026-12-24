@@ -58,6 +58,34 @@ pub struct Pixels {
 }
 
 #[cfg(windows)]
+pub mod desktop_icons;
+/// Icon positions can only be changed on Windows.
+#[cfg(unix)]
+pub mod desktop_icons {
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct Icon {
+        pub path: String,
+        pub x: i32,
+        pub y: i32,
+    }
+
+    pub struct Icons {
+        pub items: Vec<Icon>,
+        pub auto_arrange: bool,
+    }
+
+    pub const AVAILABLE: bool = false;
+
+    pub fn read() -> Result<Icons, String> {
+        Err("Arranging the real desktop is available on Windows only.".into())
+    }
+
+    pub fn write(_wanted: &[Icon]) -> Result<usize, String> {
+        read().map(|_| 0)
+    }
+}
+
+#[cfg(windows)]
 mod windows;
 #[cfg(windows)]
 pub use self::windows::*;

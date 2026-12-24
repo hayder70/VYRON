@@ -98,6 +98,7 @@ fn now() -> i64 {
 
 mod desk;
 mod look;
+mod studio;
 
 #[derive(Default)]
 struct State {
@@ -145,6 +146,7 @@ struct App {
     dock: DockWindow,
     panel: PanelWindow,
     settings_window: RefCell<Option<SettingsWindow>>,
+    studio: studio::Canvas,
     state: RefCell<State>,
     loader: Loader,
     painter: Painter,
@@ -183,6 +185,7 @@ pub fn run(dir: &Path) -> Result<Option<bool>, String> {
         dock: DockWindow::new().map_err(e)?,
         panel: PanelWindow::new().map_err(e)?,
         settings_window: RefCell::new(None),
+        studio: Default::default(),
         state: RefCell::new(State { collapsed: settings.auto_hide, settings, scale: 1.0, ..State::default() }),
         db,
         dir: dir.to_owned(),
@@ -250,6 +253,7 @@ impl App {
             })
         });
         self.dock.on_settings_clicked(|| with_app(|a| a.open_settings(0)));
+        self.dock.on_studio_clicked(|| with_app(|a| a.open_studio()));
         self.dock.on_reveal(|| with_app(|a| a.set_collapsed(false)));
         self.dock.on_lock_clicked(|| {
             with_app(|a| {
@@ -359,8 +363,8 @@ impl App {
         st.work = platform::work_area(st.monitor);
         let s = st.settings.clone();
         let (scale, work) = (st.scale, st.work);
-        // Categories, plus desktop, auto-hide, lock and settings buttons, plus the move handle.
-        let count = entries + 4 + i32::from(!s.locked);
+        // Categories, plus desktop, auto-hide, lock, settings and studio buttons, plus the move handle.
+        let count = entries + 5 + i32::from(!s.locked);
         let available = (if s.vertical { work.h } else { work.w }) as f32 / scale - 16.0;
         let labels = s.dock_labels && !s.vertical;
         let wanted_cell = (s.icon_size + 16 + s.spacing).max(if labels { 58 + s.spacing } else { 0 });
@@ -874,6 +878,7 @@ impl App {
         if self.board_items.borrow().iter().any(|e| board_request(&e.found) == request) && self.state.borrow().pending.is_empty() {
             self.refresh_board(true);
         }
+        self.studio_icon_ready();
         if used && self.panel_open.get() && self.state.borrow().pending.len().is_multiple_of(24) {
             self.fill_panel();
             self.style(true);

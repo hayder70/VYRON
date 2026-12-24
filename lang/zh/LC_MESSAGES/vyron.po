@@ -639,6 +639,99 @@ msgstr "拖动标题可移动收纳盒；把项目拖到另一个盒子即可移
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "右键单击项目可将其隐藏。使用面板中的“+ 桌面”按钮把该分区显示在桌面上。"
 
+msgid "Desktop Studio"
+msgstr "桌面工作室"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "Auto arrange"
+msgstr "自动排列"
+
+msgid "New group"
+msgstr "新建分组"
+
+msgid "Compare"
+msgstr "对比"
+
+msgid "Back to preview"
+msgstr "返回预览"
+
+msgid "Restore desktop"
+msgstr "还原桌面"
+
+msgid "Apply to desktop"
+msgstr "应用到桌面"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "Windows taskbar (not changed)"
+msgstr "Windows 任务栏（不会更改）"
+
+msgid "Current desktop (read only)"
+msgstr "当前桌面（只读）"
+
+msgid "Selected group"
+msgstr "所选分组"
+
+msgid "Group opacity"
+msgstr "分组不透明度"
+
+msgid "Delete group"
+msgstr "删除分组"
+
+msgid "Spacing"
+msgstr "间距"
+
+msgid "Wallpaper"
+msgstr "壁纸"
+
+msgid "Keep current wallpaper"
+msgstr "保留当前壁纸"
+
+msgid "Window transparency"
+msgstr "窗口透明度"
+
+msgid "Layouts"
+msgstr "布局"
+
+msgid "Layout name"
+msgstr "布局名称"
+
+msgid "Reload from desktop"
+msgstr "从桌面重新读取"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "仅为预览：按下“应用”前，真实桌面不会改变。橙点表示不在桌面上。右键单击可从预览中移除。"
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "请先在桌面关闭“自动排列图标”（右键 > 查看），然后重新应用。"
+
+msgid "There is nothing on the real desktop to change."
+msgstr "真实桌面上没有可更改的内容。"
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "将 {} 个桌面图标移到预览中的位置？"
+
+msgid "The wallpaper will change too."
+msgstr "壁纸也会更改。"
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "不会移动或删除任何文件。分组和添加的应用仅保留在预览中。之后可以还原桌面。"
+
+msgid "Applied: {} icons moved."
+msgstr "已应用：移动了 {} 个图标。"
+
+msgid "The desktop is as it was before."
+msgstr "桌面已恢复原样。"
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "整理真实桌面仅在 Windows 上可用。"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "显示隐藏的盒子并重置位置"
 

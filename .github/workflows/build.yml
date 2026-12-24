@@ -35,6 +35,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-windows.ps1 target/release/vyron.exe
+      - name: Move a real desktop icon and put it back
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo test --release --locked real_desktop -- --ignored --nocapture
       - name: Build the installer
         if: runner.os == 'Windows'
         shell: pwsh

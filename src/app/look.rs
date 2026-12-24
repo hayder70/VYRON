@@ -48,6 +48,9 @@ impl App {
         if let Some(w) = self.settings_window.borrow().as_ref() {
             paint(w, &s);
         }
+        if let Some(w) = self.studio.window.borrow().as_ref() {
+            paint(w, &s);
+        }
     }
 
     /// The finished background for an area, or `None` while it is being made
@@ -96,6 +99,7 @@ impl App {
             self.fill_panel();
         }
         self.refresh_board(true);
+        self.studio_picture();
     }
 
     pub(super) fn apply_dock_wallpaper(&self) {
@@ -119,7 +123,7 @@ impl App {
         self.sync_settings_window();
     }
 
-    fn change_look(&self, change: impl FnOnce(&mut Settings)) {
+    pub(super) fn change_look(&self, change: impl FnOnce(&mut Settings)) {
         let s = {
             let mut st = self.state.borrow_mut();
             change(&mut st.settings);

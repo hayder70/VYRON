@@ -639,6 +639,99 @@ msgstr "बॉक्स शीर्षक खींचकर खिसकाए
 msgid "Right-click an item to hide it. Use the + Desktop button in a panel to show that section on the desktop."
 msgstr "आइटम छिपाने के लिए राइट-क्लिक करें। किसी खंड को डेस्कटॉप पर दिखाने के लिए पैनल में “+ डेस्कटॉप” बटन दबाएँ।"
 
+msgid "Desktop Studio"
+msgstr "डेस्कटॉप स्टूडियो"
+
+msgid "Undo"
+msgstr "पूर्ववत करें"
+
+msgid "Redo"
+msgstr "फिर करें"
+
+msgid "Auto arrange"
+msgstr "अपने आप सजाएँ"
+
+msgid "New group"
+msgstr "नया समूह"
+
+msgid "Compare"
+msgstr "तुलना करें"
+
+msgid "Back to preview"
+msgstr "पूर्वावलोकन पर लौटें"
+
+msgid "Restore desktop"
+msgstr "डेस्कटॉप वापस लाएँ"
+
+msgid "Apply to desktop"
+msgstr "डेस्कटॉप पर लागू करें"
+
+msgid "Files"
+msgstr "फ़ाइलें"
+
+msgid "Windows taskbar (not changed)"
+msgstr "Windows टास्कबार (नहीं बदलता)"
+
+msgid "Current desktop (read only)"
+msgstr "मौजूदा डेस्कटॉप (केवल देखें)"
+
+msgid "Selected group"
+msgstr "चुना हुआ समूह"
+
+msgid "Group opacity"
+msgstr "समूह की अपारदर्शिता"
+
+msgid "Delete group"
+msgstr "समूह हटाएँ"
+
+msgid "Spacing"
+msgstr "दूरी"
+
+msgid "Wallpaper"
+msgstr "वॉलपेपर"
+
+msgid "Keep current wallpaper"
+msgstr "मौजूदा वॉलपेपर रखें"
+
+msgid "Window transparency"
+msgstr "विंडो पारदर्शिता"
+
+msgid "Layouts"
+msgstr "लेआउट"
+
+msgid "Layout name"
+msgstr "लेआउट का नाम"
+
+msgid "Reload from desktop"
+msgstr "डेस्कटॉप से फिर पढ़ें"
+
+msgid "Preview only: your real desktop does not change until you press Apply. Orange dot = not on the desktop. Right-click removes from the preview."
+msgstr "केवल पूर्वावलोकन: “लागू करें” दबाने तक आपका डेस्कटॉप नहीं बदलता। नारंगी बिंदु = डेस्कटॉप पर नहीं है। राइट-क्लिक से पूर्वावलोकन से हटाएँ।"
+
+msgid "Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again."
+msgstr "डेस्कटॉप पर “आइकन अपने आप सजाएँ” बंद करें (राइट-क्लिक > दृश्य), फिर दोबारा लागू करें।"
+
+msgid "There is nothing on the real desktop to change."
+msgstr "असली डेस्कटॉप पर बदलने को कुछ नहीं है।"
+
+msgid "Move {} desktop icons to the positions in the preview?"
+msgstr "डेस्कटॉप के {} आइकन पूर्वावलोकन वाली जगहों पर ले जाएँ?"
+
+msgid "The wallpaper will change too."
+msgstr "वॉलपेपर भी बदलेगा।"
+
+msgid "No file is moved or deleted. Groups and added apps stay in the preview. You can restore the desktop afterwards."
+msgstr "कोई फ़ाइल हटाई या खिसकाई नहीं जाती। समूह और जोड़े गए ऐप पूर्वावलोकन में ही रहते हैं। बाद में डेस्कटॉप वापस ला सकते हैं।"
+
+msgid "Applied: {} icons moved."
+msgstr "लागू हुआ: {} आइकन खिसकाए गए।"
+
+msgid "The desktop is as it was before."
+msgstr "डेस्कटॉप पहले जैसा हो गया।"
+
+msgid "Arranging the real desktop is available on Windows only."
+msgstr "असली डेस्कटॉप सजाना केवल Windows पर संभव है।"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "छिपे बॉक्स दिखाएँ और स्थान रीसेट करें"
 

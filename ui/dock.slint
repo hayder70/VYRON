@@ -92,6 +92,7 @@ export component DockWindow inherits Window {
     callback entry-left(int);
     callback entry-clicked(int);
     callback settings-clicked();
+    callback studio-clicked();
     callback lock-clicked();
     callback desktop-clicked();
     callback autohide-clicked();
@@ -232,6 +233,20 @@ export component DockWindow inherits Window {
             dim: true;
             
             clicked => { root.settings-clicked(); }
+        }
+        // Desktop Studio: preview and arrange the desktop.
+        DockButton {
+            property <int> i: root.entries.length + root.lead + 4;
+            x: root.vertical ? (parent.width - self.width) / 2 : root.slot(i);
+            y: root.vertical ? root.slot(i) : (parent.height - self.height) / 2;
+            width: root.vertical ? root.thickness - 10px : root.cell;
+            height: root.vertical ? root.cell : root.thickness - 10px;
+            vertical: root.vertical;
+            icon: @image-url("../assets/icons/studio.svg");
+            tint: Theme.accent;
+            icon-size: root.icon-size * 0.85;
+
+            clicked => { root.studio-clicked(); }
         }
     }
 }
