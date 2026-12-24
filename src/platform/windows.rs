@@ -496,3 +496,10 @@ pub fn unmark_running() {
 }
 
 static RUNNING: std::sync::atomic::AtomicPtr<c_void> = std::sync::atomic::AtomicPtr::new(null_mut());
+
+/// Where the installer says VYRON is installed for this user. The key is the
+/// `AppId` in `packaging/vyron.iss`.
+pub fn installed_folder() -> Option<String> {
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B0F4C1E-6E0B-4C53-9E55-2B0D3B7A9A17}_is1");
+    unsafe { registry_string(HKEY_CURRENT_USER, key.as_ptr(), "Inno Setup: App Path") }
+}

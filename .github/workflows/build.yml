@@ -39,15 +39,19 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: cargo test --release --locked real_desktop -- --ignored --nocapture
+      # Its own step, so the third-party package never sees the signing secrets.
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install innosetup --version=6.7.1 -y --no-progress
       - name: Build the installer
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          # Optional repository secrets; without them the installer is unsigned.
-          VYRON_PFX_BASE64: ${{ secrets.VYRON_PFX_BASE64 }}
-          VYRON_PFX_PASSWORD: ${{ secrets.VYRON_PFX_PASSWORD }}
+          # Optional repository secrets, used for tagged releases only.
+          VYRON_PFX_BASE64: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.VYRON_PFX_BASE64 || '' }}
+          VYRON_PFX_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.VYRON_PFX_PASSWORD || '' }}
         run: |
-          choco install innosetup -y --no-progress
           if ($env:VYRON_PFX_BASE64) {
             $pfx = Join-Path $env:RUNNER_TEMP 'vyron.pfx'
             [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:VYRON_PFX_BASE64))

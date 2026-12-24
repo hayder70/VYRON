@@ -29,6 +29,11 @@ fn installed() -> Option<Installed> {
 #[cfg(windows)]
 fn setup_uninstaller(exe: &Path) -> Option<PathBuf> {
     let folder = exe.parent()?;
+    // A portable copy must not run whatever happens to lie beside it.
+    let registered = crate::platform::installed_folder()?;
+    if std::fs::canonicalize(registered).ok()? != std::fs::canonicalize(folder).ok()? {
+        return None;
+    }
     let uninstaller = folder.join("unins000.exe");
     (uninstaller.is_file() && folder.join("unins000.dat").is_file()).then_some(uninstaller)
 }

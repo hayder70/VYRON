@@ -104,7 +104,7 @@ impl Layout {
             g.y = unit(g.y).min(1.0 - g.h);
             g.opacity = g.opacity.clamp(5, 95);
         }
-        if self.wallpaper.len() > 1024 {
+        if self.wallpaper.len() > 1024 || (!self.wallpaper.is_empty() && !crate::security::is_local_path(&self.wallpaper)) {
             self.wallpaper.clear();
         }
         self
@@ -135,8 +135,10 @@ impl Layout {
 
     pub fn resize_group(&mut self, i: usize, dw: f32, dh: f32) {
         if let Some(g) = self.groups.get_mut(i) {
-            g.w = (g.w + dw).clamp(0.08, 1.0 - g.x);
-            g.h = (g.h + dh).clamp(0.08, 1.0 - g.y);
+            // Not `clamp`: at the edge the room left can round to just under the minimum.
+            g.w = (g.w + dw).min(1.0 - g.x).max(0.08);
+            g.h = (g.h + dh).min(1.0 - g.y).max(0.08);
+            (g.x, g.y) = (g.x.min(1.0 - g.w), g.y.min(1.0 - g.h));
         }
     }
 
@@ -204,6 +206,7 @@ impl Layout {
             y += height + margin;
         }
         self.spots = spots;
+        *self = std::mem::take(self).sanitized();
     }
 }
 
@@ -313,6 +316,18 @@ mod tests {
         assert!((l.spots[0].x - 0.05).abs() < 1e-5);
         assert_eq!(l.spots[1].x, 0.9);
         assert!(!l.add_spot(&found("a.txt", ItemKind::File)), "no duplicates");
+    }
+
+    #[test]
+    fn resizing_at_the_edge_is_safe() {
+        let mut l = Layout::default();
+        l.add_group("g".into(), "#ffffff".into());
+        l.resize_group(0, -1.0, -1.0);
+        l.move_group(0, &[], 1.0, 1.0);
+        l.resize_group(0, 1.0, 1.0);
+        l.resize_group(0, -1.0, 0.0);
+        let g = &l.groups[0];
+        assert!(g.x + g.w <= 1.0 + 1e-6 && g.w >= 0.08);
     }
 
     #[test]

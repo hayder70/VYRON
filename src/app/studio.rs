@@ -192,7 +192,7 @@ impl App {
         if let Some(found) = self.state.borrow().icons.get(&request) {
             return found.clone();
         }
-        if f.kind != ItemKind::Url && !is_remote_path(&f.target) && self.state.borrow_mut().pending.insert(request.clone()) {
+        if f.kind != ItemKind::Url && crate::security::is_local_path(&f.target) && self.state.borrow_mut().pending.insert(request.clone()) {
             self.loader.request(request);
         }
         None
@@ -219,7 +219,7 @@ impl App {
         let path = if chosen.is_empty() { platform::wallpaper().unwrap_or_default() } else { chosen };
         let (screen, _) = self.screen();
         let mut picture = None;
-        if !path.is_empty() && !is_remote_path(&path) {
+        if crate::security::is_local_path(&path) {
             let width = 960;
             let height = (width * screen.h.max(1) / screen.w.max(1)).clamp(200, 1200);
             let background = Background { path: path.clone(), tint_amount: 0, faithful: true, ..Background::default() };
@@ -513,7 +513,7 @@ impl App {
                 y: screen.y + (s.y * screen.h as f32).round() as i32,
             })
             .collect();
-        let wallpaper = Some(layout.wallpaper.clone()).filter(|p| !p.is_empty() && !is_remote_path(p) && Path::new(p).is_file());
+        let wallpaper = Some(layout.wallpaper.clone()).filter(|p| crate::security::is_local_path(p) && Path::new(p).is_file());
         if wanted.is_empty() && wallpaper.is_none() {
             return self.studio_status("There is nothing on the real desktop to change.");
         }
@@ -572,14 +572,30 @@ impl App {
         else {
             return;
         };
+        // With auto arrange on, the positions would be ignored: keep the backup.
+        match desktop_icons::read() {
+            Ok(d) if d.auto_arrange => {
+                return self.studio_status("Turn off \"Auto arrange icons\" on the desktop (right-click > View), then apply again.");
+            }
+            Ok(_) => {}
+            Err(e) => return self.studio_status(&e),
+        }
         let icons: Vec<Icon> = backup.icons.into_iter().map(|(path, x, y)| Icon { path, x, y }).collect();
         let mut result = desktop_icons::write(&icons).map(drop);
+        let mut wallpaper_left = false;
         if result.is_ok() {
-            if let Some(path) = backup.wallpaper.filter(|p| !is_remote_path(p)) {
-                result = platform::set_wallpaper(&path);
+            if let Some(path) = backup.wallpaper {
+                // Empty was a plain colour. Anything not on a local drive is
+                // left to the person, and the backup kept.
+                if path.is_empty() || crate::security::is_local_path(&path) {
+                    result = platform::set_wallpaper(&path);
+                } else {
+                    wallpaper_left = true;
+                }
             }
         }
         match result {
+            Ok(()) if wallpaper_left => self.studio_status("The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."),
             Ok(()) => {
                 let _ = self.db.set_value(BACKUP_KEY, "");
                 self.studio_status("The desktop is as it was before.");
@@ -753,7 +769,7 @@ fn connect(w: &StudioWindow) {
     w.on_choose_wallpaper(|| {
         with_app(|a| {
             let Some(path) = rfd::FileDialog::new().add_filter("Images", &["jpg", "jpeg", "png", "bmp", "webp"]).pick_file() else { return };
-            match path.to_str().filter(|p| !is_remote_path(p)) {
+            match path.to_str().filter(|p| crate::security::is_local_path(p)) {
                 Some(p) => {
                     let p = p.to_owned();
                     a.edit(|l| l.wallpaper = p);

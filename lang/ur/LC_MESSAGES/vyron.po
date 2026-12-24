@@ -732,6 +732,9 @@ msgstr "ڈیسک ٹاپ پہلے جیسا ہو گیا۔"
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "اصل ڈیسک ٹاپ کی ترتیب صرف ونڈوز پر دستیاب ہے۔"
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "آئیکن واپس آ گئے۔ پچھلا وال پیپر نیٹ ورک ڈرائیو پر ہے؛ اسے ونڈوز سیٹنگز سے لگائیں۔"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "چھپے باکس دکھائیں اور مقام ری سیٹ کریں"
 

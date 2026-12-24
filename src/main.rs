@@ -60,9 +60,6 @@ fn main() {
     let dir = std::env::var_os("VYRON_DATA_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(platform::data_dir);
-    if let Err(e) = create_private_dir(&dir) {
-        fail(&format!("Cannot create the data folder {}: {e}", dir.display()));
-    }
     // Recovery switch in case VYRON was killed while the desktop was hidden.
     if std::env::args().any(|a| a == "--restore-desktop") {
         if let Err(e) = app::restore_desktop(&dir) {
@@ -70,12 +67,19 @@ fn main() {
         }
         return;
     }
+    if let Err(e) = create_private_dir(&dir) {
+        fail(&format!("Cannot create the data folder {}: {e}", dir.display()));
+    }
     // Used by the uninstaller when the person also wants their settings gone.
     let remove_data = std::env::args().any(|a| a == "--remove-data");
     let Some(lock) = single_instance(&dir) else {
         return; // already running
     };
     if remove_data {
+        // Keep the data, which records how to undo it, if the icons stay hidden.
+        if let Err(e) = app::restore_desktop(&dir) {
+            fail(&e);
+        }
         drop(lock);
         removal::remove_data(&dir);
         return;

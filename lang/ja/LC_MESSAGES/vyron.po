@@ -732,6 +732,9 @@ msgstr "デスクトップは元の状態に戻りました。"
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "実際のデスクトップの整列は Windows でのみ使えます。"
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "アイコンは戻りました。以前の壁紙はネットワーク ドライブにあるため、Windows の設定で指定してください。"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "非表示のボックスを戻し位置をリセット"
 

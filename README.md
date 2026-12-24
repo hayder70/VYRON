@@ -66,7 +66,8 @@ coloured groups, try icon sizes, spacing and a wallpaper, undo and redo, save la
 
 **Restore desktop** puts the icons and wallpaper back as they were before the first apply. If Explorer's
 *Auto arrange icons* is on, VYRON asks you to turn it off and changes nothing. Only the primary canvas
-monitor is arranged. VYRON does not replace Explorer, the Start menu or the taskbar. Apply is Windows only.
+monitor is arranged. Removing VYRON leaves an applied arrangement in place, so press
+**Restore desktop** first if you want the previous one back. VYRON does not replace Explorer, the Start menu or the taskbar. Apply is Windows only.
 
 ## Release and code signing
 
@@ -80,7 +81,7 @@ On Windows with Rust (MSVC) and Inno Setup 6.4+:
 .\scripts\new-test-cert.ps1                                    # self-signed, for local testing only
 ```
 
-CI signs when the repository secrets `VYRON_PFX_BASE64` and `VYRON_PFX_PASSWORD` exist.
+CI signs tagged releases when the repository secrets `VYRON_PFX_BASE64` and `VYRON_PFX_PASSWORD` exist.
 
 The settings button is the gear at the right end of the dock. Right-click an entry for favourite, location and removal.
 

@@ -732,6 +732,9 @@ msgstr "桌面已恢复原样。"
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "整理真实桌面仅在 Windows 上可用。"
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "图标已还原。原壁纸位于网络驱动器上，请在 Windows 设置中设置。"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "显示隐藏的盒子并重置位置"
 

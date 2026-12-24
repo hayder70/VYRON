@@ -732,6 +732,9 @@ msgstr "डेस्कटॉप पहले जैसा हो गया।"
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "असली डेस्कटॉप सजाना केवल Windows पर संभव है।"
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "आइकन वापस आ गए। पिछला वॉलपेपर नेटवर्क ड्राइव पर है; इसे Windows सेटिंग्स में लगाएँ।"
+
 msgid "Show hidden boxes and reset positions"
 msgstr "छिपे बॉक्स दिखाएँ और स्थान रीसेट करें"
 

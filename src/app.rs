@@ -1667,6 +1667,10 @@ fn restore_icons(db: &Database) -> Option<String> {
 
 /// `--restore-desktop`: brings the icons back and turns the preference off.
 pub fn restore_desktop(dir: &Path) -> Result<(), String> {
+    // Never create data just to restore: the person may have deleted it.
+    if !dir.join("vyron.db").is_file() {
+        return Ok(());
+    }
     let db = Database::open(&dir.join("vyron.db")).map_err(|e| e.to_string())?;
     let mut s = db.settings().map_err(|e| e.to_string())?;
     s.desktop_hidden = false;

@@ -7,6 +7,20 @@ use slint::{ComponentHandle, Global};
 const PROFILES_KEY: &str = "profiles";
 const MAX_PROFILE_BYTES: u64 = 2 * 1024 * 1024;
 
+/// What a profile holds: the look, without desktop entries or other data.
+fn look_of(s: &Settings) -> Settings {
+    let mut look = Settings::default();
+    look.apply_appearance(s);
+    look
+}
+
+/// A shared file must not reveal where the person keeps pictures.
+fn for_export(profile: &Profile) -> Profile {
+    let mut out = Profile { name: profile.name.clone(), settings: look_of(&profile.settings) };
+    out.settings.backgrounds.retain(|_, b| b.path.starts_with("preset:"));
+    out
+}
+
 fn color(c: appearance::Rgb) -> slint::Color {
     slint::Color::from_rgb_u8(c[0], c[1], c[2])
 }
@@ -300,7 +314,7 @@ impl App {
     fn new_profile(&self, name: &str) {
         let mut list = self.profiles();
         let name = Self::profile_name(&list, name);
-        list.push(Profile { name, settings: self.state.borrow().settings.clone() });
+        list.push(Profile { name, settings: look_of(&self.state.borrow().settings) });
         if let Some(w) = self.settings_window.borrow().as_ref() {
             w.set_selected_profile(list.len() as i32 - 1);
         }
@@ -321,7 +335,7 @@ impl App {
                     s.schedule_mode = 0;
                 });
             }
-            "update" => list[index].settings = self.state.borrow().settings.clone(),
+            "update" => list[index].settings = look_of(&self.state.borrow().settings),
             "rename" => {
                 let others: Vec<Profile> = list.iter().enumerate().filter(|(i, _)| *i != index).map(|(_, p)| p.clone()).collect();
                 list[index].name = Self::profile_name(&others, name);
@@ -339,7 +353,7 @@ impl App {
             }
             "export" => {
                 let Some(path) = rfd::FileDialog::new().add_filter("JSON", &["json"]).set_file_name("vyron-profile.json").save_file() else { return };
-                let result = serde_json::to_string_pretty(&list[index]).map_err(|e| e.to_string()).and_then(|t| std::fs::write(path, t).map_err(|e| e.to_string()));
+                let result = serde_json::to_string_pretty(&for_export(&list[index])).map_err(|e| e.to_string()).and_then(|t| std::fs::write(path, t).map_err(|e| e.to_string()));
                 return self.report_status(result);
             }
             _ => return,
@@ -397,7 +411,7 @@ impl App {
     /// wallpaper is remembered so that it can be restored.
     fn wallpaper_choose(&self) {
         let Some(path) = rfd::FileDialog::new().add_filter("Images", &["jpg", "jpeg", "png", "bmp", "webp"]).pick_file() else { return };
-        let Some(path) = path.to_str().filter(|p| !is_remote_path(p) && path.is_file()).map(str::to_owned) else {
+        let Some(path) = path.to_str().filter(|p| crate::security::is_local_path(p) && path.is_file()).map(str::to_owned) else {
             self.settings_status("Choose a picture stored on this computer.");
             return;
         };
@@ -414,7 +428,7 @@ impl App {
     fn wallpaper_restore(&self) {
         // An empty value is the plain desktop colour.
         let Some(previous) = self.db.value(WALLPAPER_KEY).ok().flatten() else { return };
-        let result = if is_remote_path(&previous) { Err("The previous wallpaper is on a network drive.".into()) } else { platform::set_wallpaper(&previous) };
+        let result = if !previous.is_empty() && !crate::security::is_local_path(&previous) { Err("The previous wallpaper is on a network drive.".into()) } else { platform::set_wallpaper(&previous) };
         self.report(result);
     }
 

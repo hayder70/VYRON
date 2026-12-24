@@ -732,6 +732,9 @@ msgstr "바탕 화면이 이전 상태로 돌아왔습니다."
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "실제 바탕 화면 정렬은 Windows에서만 됩니다."
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "아이콘을 되돌렸습니다. 이전 배경 화면은 네트워크 드라이브에 있으니 Windows 설정에서 지정하세요."
+
 msgid "Show hidden boxes and reset positions"
 msgstr "숨긴 상자 표시 및 위치 초기화"
 

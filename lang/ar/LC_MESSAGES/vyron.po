@@ -732,6 +732,9 @@ msgstr "عاد سطح المكتب كما كان."
 msgid "Arranging the real desktop is available on Windows only."
 msgstr "ترتيب سطح المكتب الحقيقي متاح على ويندوز فقط."
 
+msgid "The icons are back. The previous wallpaper is on a network drive; set it in Windows settings."
+msgstr "عادت الأيقونات. الخلفية السابقة على قرص شبكة؛ اضبطها من إعدادات ويندوز."
+
 msgid "Show hidden boxes and reset positions"
 msgstr "إظهار الصناديق المخفية وإعادة المواضع"
 
