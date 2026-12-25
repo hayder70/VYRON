@@ -1,4 +1,6 @@
 import {
+  AppWindow,
+  Folder,
   Box,
   Compass,
   FileCode2,
@@ -32,7 +34,13 @@ export type AppIconId =
   | 'music'
   | 'video'
   | 'files'
-  | 'security';
+  | 'security'
+  | 'sec-images'
+  | 'sec-audio'
+  | 'sec-videos'
+  | 'sec-windows'
+  | 'sec-ai'
+  | 'sec-files';
 
 export type AiToolId =
   | 'summarize'
@@ -174,6 +182,36 @@ export function SquircleAppIcon({
           <rect x="3" y="9" width="18" height="10" rx="1.5" fill="#fffbeb" fillOpacity="0.92" />
         </svg>
       ),
+    },
+    'sec-images': {
+      bg: 'linear-gradient(145deg, #0369a1 0%, #38bdf8 100%)',
+      fg: '#ffffff',
+      inner: <ImageIcon style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
+    },
+    'sec-audio': {
+      bg: 'linear-gradient(145deg, #4f46e5 0%, #8b5cf6 100%)',
+      fg: '#ffffff',
+      inner: <Music2 style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
+    },
+    'sec-videos': {
+      bg: 'linear-gradient(145deg, #be123c 0%, #fb7185 100%)',
+      fg: '#ffffff',
+      inner: <Film style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
+    },
+    'sec-windows': {
+      bg: 'linear-gradient(145deg, #1d4ed8 0%, #0ea5e9 100%)',
+      fg: '#ffffff',
+      inner: <AppWindow style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
+    },
+    'sec-ai': {
+      bg: 'linear-gradient(145deg, #6d28d9 0%, #c084fc 100%)',
+      fg: '#ffffff',
+      inner: <Sparkles style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
+    },
+    'sec-files': {
+      bg: 'linear-gradient(145deg, #b45309 0%, #fbbf24 100%)',
+      fg: '#ffffff',
+      inner: <Folder style={{ width: size * glyphScale, height: size * glyphScale }} strokeWidth={1.6} />,
     },
     security: {
       bg: 'linear-gradient(145deg, #0f766e 0%, #14b8a6 100%)',

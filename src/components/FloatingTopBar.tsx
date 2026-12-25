@@ -4,6 +4,8 @@ import {
   Download,
   ImagePlus,
   Lock,
+  LayoutGrid,
+  Monitor,
   Pencil,
   Plus,
   SlidersHorizontal,
@@ -33,6 +35,9 @@ interface FloatingTopBarProps {
   onToggleEditMode: () => void;
   onToggleStudio: () => void;
   onDownloadProject: () => void;
+  desktopView: boolean;
+  onToggleDesktopView: () => void;
+  onOpenLibrary: () => void;
 }
 
 /**
@@ -58,6 +63,9 @@ export function FloatingTopBar({
   onToggleEditMode,
   onToggleStudio,
   onDownloadProject,
+  desktopView,
+  onToggleDesktopView,
+  onOpenLibrary,
 }: FloatingTopBarProps) {
   const [dragPos, setDragPos] = useState<WindowPosition | null>(null);
   const dragRef = useRef<{
@@ -181,6 +189,30 @@ export function FloatingTopBar({
 
       {/* Right: Quiet translucent corner action orbs */}
       <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 opacity-92 transition-opacity hover:opacity-100">
+        <button
+          type="button"
+          onClick={onToggleDesktopView}
+          aria-pressed={desktopView}
+          title={lang === 'ar' ? 'إخفاء خلفية البرنامج وإبقاء الأدوات' : 'Hide the program background, keep the tools'}
+          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
+            desktopView ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
+          }`}
+        >
+          <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">
+            {desktopView ? (lang === 'ar' ? 'إظهار الخلفية' : 'Show background') : lang === 'ar' ? 'وضع سطح المكتب' : 'Desktop view'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenLibrary}
+          className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
+        >
+          <LayoutGrid className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">{lang === 'ar' ? 'المكتبة' : 'Library'}</span>
+        </button>
+
         {onOpenWallpaperHub && (
           <button
             type="button"

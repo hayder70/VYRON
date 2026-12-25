@@ -1,0 +1,360 @@
+import { useEffect, useRef, useState } from 'react';
+import { AppWindow, Check, Film, File as FileIcon, FolderPlus, Image as ImageIcon, Music2, Sparkles, Trash2, Upload, Wand2, X } from 'lucide-react';
+import {
+  allSections,
+  classify,
+  makeThumbnail,
+  newId,
+  type Library,
+  type LibraryItem,
+} from '../utils/library';
+import type { StudioLang } from '../types/vyron';
+
+export const DRAG_TYPE = 'application/x-vyron-items';
+
+interface Props {
+  library: Library;
+  sectionId: string;
+  lang: StudioLang;
+  accent: string;
+  onOpenSection: (id: string) => void;
+  onChange: (next: Library) => void;
+  onMove: (ids: string[], sectionId: string) => void;
+  onClose: () => void;
+  onToast: (message: string, onUndo?: () => void) => void;
+}
+
+/** Files added in this session, so they can be previewed. Never written anywhere. */
+const sessionUrls = new Map<string, { url: string; kind: string }>();
+
+const ICONS: Record<string, typeof FileIcon> = {
+  images: ImageIcon,
+  audio: Music2,
+  videos: Film,
+  windows: AppWindow,
+  ai: Sparkles,
+};
+
+export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection, onChange, onMove, onClose, onToast }: Props) {
+  const ar = lang === 'ar';
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const sections = allSections(library);
+  const section = sections.find((s) => s.id === sectionId) ?? sections[0];
+  const items = library.items.filter((i) => i.section === section.id);
+  const isCustom = library.custom.some((c) => c.id === section.id);
+
+  const [selected, setSelected] = useState<string[]>([]);
+  const [preview, setPreview] = useState<LibraryItem | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  // Thumbnails arrive asynchronously, so additions must build on the newest state.
+  const latest = useRef(library);
+  latest.current = library;
+
+  useEffect(() => setSelected([]), [section.id]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (preview) setPreview(null);
+      else onClose();
+    };
+    // A file dropped beside the panel must not navigate away from the app.
+    const block = (e: DragEvent) => e.preventDefault();
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('dragover', block);
+    window.addEventListener('drop', block);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('dragover', block);
+      window.removeEventListener('drop', block);
+    };
+  }, [preview, onClose]);
+
+  const addFiles = async (files: File[]) => {
+    const added: LibraryItem[] = [];
+    for (const file of files.slice(0, 200)) {
+      const id = newId();
+      const target = classify(file.name, 'file');
+      const item: LibraryItem = { id, name: file.name.slice(0, 200), origin: 'file', section: target, bytes: file.size };
+      if (target === 'images' || target === 'audio' || target === 'videos') {
+        const url = URL.createObjectURL(file);
+        sessionUrls.set(id, { url, kind: target });
+        if (target === 'images') item.thumb = await makeThumbnail(url);
+      }
+      added.push(item);
+    }
+    if (!added.length) return;
+    const lib = latest.current;
+    onChange({ ...lib, items: [...lib.items, ...added].slice(0, 1000) });
+    onToast(t(`Added ${added.length} and sorted by type`, `تمت إضافة ${added.length} وفرزها حسب النوع`));
+  };
+
+  const dragIds = (id: string) => (selected.includes(id) ? selected : [id]);
+
+  const move = (ids: string[], target: string) => {
+    onMove(ids, target);
+    setSelected([]);
+  };
+
+  const removeSelected = () => {
+    const before = library;
+    onChange({ ...library, items: library.items.filter((i) => !selected.includes(i.id)) });
+    onToast(t('Removed from VYRON (your files are untouched)', 'أُزيلت من VYRON (ملفاتك لم تُمس)'), () => onChange(before));
+    setSelected([]);
+  };
+
+  const autoArrange = () => {
+    const before = library;
+    const builtin = (i: LibraryItem) => !library.custom.some((c) => c.id === i.section);
+    onChange({
+      ...library,
+      items: library.items.map((i) => (builtin(i) ? { ...i, section: classify(i.name, i.origin) } : i)),
+    });
+    onToast(t('Sorted by type', 'تم الفرز حسب النوع'), () => onChange(before));
+  };
+
+  const addSection = () => {
+    const id = `sec-${newId()}`;
+    const title = `${t('Section', 'قسم')} ${library.custom.length + 1}`;
+    onChange({ ...library, custom: [...library.custom, { id, title }].slice(0, 12) });
+    onOpenSection(id);
+  };
+
+  const renameSection = (title: string) =>
+    onChange({
+      ...library,
+      custom: library.custom.map((c) => (c.id === section.id ? { ...c, title: title.slice(0, 24) } : c)),
+    });
+
+  const deleteSection = () => {
+    const before = library;
+    onChange({
+      ...library,
+      custom: library.custom.filter((c) => c.id !== section.id),
+      items: library.items.map((i) => (i.section === section.id ? { ...i, section: 'files' } : i)),
+    });
+    onOpenSection('files');
+    onToast(t('Section deleted; its items are in Files', 'حُذف القسم ونُقلت عناصره إلى الملفات'), () => onChange(before));
+  };
+
+  const open = (item: LibraryItem) => {
+    if (sessionUrls.has(item.id)) setPreview(item);
+    else
+      onToast(
+        item.origin === 'file'
+          ? t('Add the file again to preview it', 'أضف الملف مرة أخرى لمعاينته')
+          : t('Launching programs needs the desktop version', 'تشغيل البرامج يحتاج نسخة سطح المكتب'),
+      );
+  };
+
+  const toolButton =
+    'vyron-inner-surface vyron-inner-hover vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px]';
+
+  return (
+    <section
+      role="dialog"
+      aria-label={t('Library', 'المكتبة')}
+      dir={ar ? 'rtl' : 'ltr'}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) void addFiles([...e.dataTransfer.files]);
+      }}
+      className="vyron-glass fixed top-1/2 left-1/2 z-38 flex max-h-[68vh] w-[min(680px,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-3xl p-4"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="vyron-text-primary text-[14px] font-semibold">{t('Library', 'المكتبة')}</h2>
+        <div className="flex items-center gap-2">
+          <span className="vyron-text-muted text-[11px]">{t('Dock circles show', 'دوائر الشريط تعرض')}</span>
+          {(['sections', 'apps'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={library.dockMode === mode}
+              onClick={() => onChange({ ...library, dockMode: mode })}
+              className={`${toolButton} ${library.dockMode === mode ? 'vyron-accent-ring vyron-accent-soft' : ''}`}
+            >
+              {mode === 'sections' ? t('Sections', 'الأقسام') : t('Pinned apps', 'البرامج المثبتة')}
+            </button>
+          ))}
+          <button type="button" onClick={onClose} aria-label={t('Close', 'إغلاق')} className={`${toolButton} !w-8 justify-center !px-0`}>
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </header>
+
+      <nav className="flex flex-wrap gap-1.5">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => onOpenSection(s.id)}
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+              e.preventDefault();
+              setOver(s.id);
+            }}
+            onDragLeave={() => setOver(null)}
+            onDrop={(e) => {
+              const data = e.dataTransfer.getData(DRAG_TYPE);
+              if (!data) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setOver(null);
+              move(data.split(','), s.id);
+            }}
+            className={`${toolButton} ${s.id === section.id || over === s.id ? 'vyron-accent-ring vyron-accent-soft' : ''}`}
+          >
+            {ar ? s.titleAr : s.title}
+            <span className="vyron-text-muted">{library.items.filter((i) => i.section === s.id).length}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button type="button" onClick={() => fileInput.current?.click()} className={toolButton}>
+          <Upload className="h-3.5 w-3.5" style={{ color: accent }} />
+          {t('Add files', 'إضافة ملفات')}
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          hidden
+          onChange={(e) => {
+            void addFiles([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+        <button type="button" onClick={autoArrange} className={toolButton}>
+          <Wand2 className="h-3.5 w-3.5" style={{ color: accent }} />
+          {t('Auto-sort', 'فرز تلقائي')}
+        </button>
+        <button type="button" onClick={addSection} className={toolButton}>
+          <FolderPlus className="h-3.5 w-3.5" style={{ color: accent }} />
+          {t('New section', 'قسم جديد')}
+        </button>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSelected(selected.length === items.length ? [] : items.map((i) => i.id))}
+            className={toolButton}
+          >
+            <Check className="h-3.5 w-3.5" style={{ color: accent }} />
+            {t('Select all', 'تحديد الكل')}
+          </button>
+        )}
+        {isCustom && (
+          <>
+            <input
+              value={section.title}
+              onChange={(e) => renameSection(e.target.value)}
+              aria-label={t('Section name', 'اسم القسم')}
+              className="vyron-inner-surface vyron-text-primary h-8 w-32 rounded-full px-3 text-[11.5px] outline-none"
+            />
+            <button type="button" onClick={deleteSection} className={toolButton}>
+              <Trash2 className="h-3.5 w-3.5" />
+              {t('Delete section', 'حذف القسم')}
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="grid min-h-[140px] grid-cols-[repeat(auto-fill,minmax(96px,1fr))] content-start gap-2 overflow-y-auto p-0.5">
+        {items.map((item) => {
+          const Icon = ICONS[item.section] ?? FileIcon;
+          const picked = selected.includes(item.id);
+          return (
+            <div
+              key={item.id}
+              draggable
+              onDragStart={(e) => e.dataTransfer.setData(DRAG_TYPE, dragIds(item.id).join(','))}
+              className={`vyron-inner-surface vyron-inner-hover relative rounded-2xl ${picked ? 'vyron-accent-ring vyron-accent-soft' : ''}`}
+            >
+              <button
+                type="button"
+                title={item.name}
+                onClick={() => open(item)}
+                className="vyron-text-primary flex w-full cursor-pointer flex-col items-center gap-1.5 px-2 py-3"
+              >
+                {item.thumb ? (
+                  <img src={item.thumb} alt="" draggable={false} className="h-10 w-10 rounded-lg object-cover" />
+                ) : (
+                  <Icon className="h-10 w-10 p-2" style={{ color: accent }} />
+                )}
+                <span className="line-clamp-2 text-center text-[11px] leading-tight break-all">{item.name}</span>
+              </button>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={picked}
+                aria-label={`${t('Select', 'تحديد')} ${item.name}`}
+                onClick={() => setSelected(picked ? selected.filter((id) => id !== item.id) : [...selected, item.id])}
+                className="vyron-inner-surface absolute top-1 right-1 grid h-5 w-5 cursor-pointer place-items-center rounded-full"
+              >
+                {picked && <Check className="h-3 w-3" style={{ color: accent }} />}
+              </button>
+            </div>
+          );
+        })}
+        {items.length === 0 && (
+          <p className="vyron-text-muted col-span-full py-8 text-center text-[12px]">
+            {t('Empty. Drop files here or drag items onto this section.', 'القسم فارغ. أفلت ملفات هنا أو اسحب عناصر إليه.')}
+          </p>
+        )}
+      </div>
+
+      <footer className="flex flex-wrap items-center gap-2">
+        {selected.length > 0 ? (
+          <>
+            <span className="vyron-text-primary text-[11.5px]">
+              {selected.length} {t('selected', 'محدد')}
+            </span>
+            <select
+              value=""
+              onChange={(e) => e.target.value && move(selected, e.target.value)}
+              aria-label={t('Move to', 'نقل إلى')}
+              className="vyron-inner-surface vyron-text-primary h-8 cursor-pointer rounded-full px-3 text-[11.5px]"
+            >
+              <option value="" className="bg-slate-900 text-white">
+                {t('Move to…', 'نقل إلى…')}
+              </option>
+              {sections
+                .filter((s) => s.id !== section.id)
+                .map((s) => (
+                  <option key={s.id} value={s.id} className="bg-slate-900 text-white">
+                    {ar ? s.titleAr : s.title}
+                  </option>
+                ))}
+            </select>
+            <button type="button" onClick={removeSelected} className={toolButton}>
+              <Trash2 className="h-3.5 w-3.5" />
+              {t('Remove', 'إزالة')}
+            </button>
+          </>
+        ) : (
+          <span className="vyron-text-muted text-[11px]">
+            {t('Drag items onto a section or a dock circle to move them.', 'اسحب العناصر إلى قسم أو إلى دائرة في الشريط لنقلها.')}
+          </span>
+        )}
+      </footer>
+
+      {preview && sessionUrls.has(preview.id) && (
+        <div className="vyron-glass absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl p-4">
+          <button type="button" onClick={() => setPreview(null)} aria-label={t('Close preview', 'إغلاق المعاينة')} className={`${toolButton} self-end`}>
+            <X className="h-3.5 w-3.5" />
+          </button>
+          {sessionUrls.get(preview.id)!.kind === 'images' && (
+            <img src={sessionUrls.get(preview.id)!.url} alt={preview.name} className="min-h-0 max-h-full max-w-full object-contain" />
+          )}
+          {sessionUrls.get(preview.id)!.kind === 'audio' && <audio src={sessionUrls.get(preview.id)!.url} controls autoPlay />}
+          {sessionUrls.get(preview.id)!.kind === 'videos' && (
+            <video src={sessionUrls.get(preview.id)!.url} controls autoPlay className="min-h-0 max-h-full max-w-full" />
+          )}
+          <span className="vyron-text-primary text-[12px] break-all">{preview.name}</span>
+        </div>
+      )}
+    </section>
+  );
+}

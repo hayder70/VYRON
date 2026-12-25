@@ -8,6 +8,7 @@ import type {
   IconStyle,
   WindowPosition,
 } from '../types/vyron';
+import { DRAG_TYPE } from './SectionLibrary';
 import { SquircleAppIcon } from './AppIcons';
 
 interface CustomDockProps {
@@ -40,6 +41,10 @@ interface CustomDockProps {
   onEditDockApps: () => void;
   onRemoveDockApp: (id: string) => void;
   onNotify: (msg: string) => void;
+  /** Each circle is a section: no unpin buttons, and items can be dropped on it. */
+  sectionMode?: boolean;
+  onActivate: (app: DockAppItem) => void;
+  onDropItems?: (app: DockAppItem, ids: string[]) => void;
 }
 
 const CORNER_POSITIONS = new Set<DockPosition>([
@@ -212,6 +217,9 @@ export function CustomDock({
   onEditDockApps,
   onRemoveDockApp,
   onNotify,
+  sectionMode = false,
+  onActivate,
+  onDropItems,
 }: CustomDockProps) {
   const [dragRailS, setDragRailS] = useState<number | null>(null);
   const [isDraggingRail, setIsDraggingRail] = useState(false);
@@ -242,6 +250,22 @@ export function CustomDock({
   const suppressClickRef = useRef(false);
 
   if (!visible) return null;
+
+  const dropProps = (app: DockAppItem) =>
+    sectionMode
+      ? {
+          onDragOver: (e: React.DragEvent) => {
+            if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault();
+          },
+          onDrop: (e: React.DragEvent) => {
+            const data = e.dataTransfer.getData(DRAG_TYPE);
+            if (!data) return;
+            e.preventDefault();
+            onDropItems?.(app, data.split(','));
+          },
+        }
+      : {};
+  const addLabel = sectionMode ? 'Open the library' : 'Pin or remove horizon apps';
 
   const isCorner = CORNER_POSITIONS.has(position);
   const isBaseVertical = position === 'left' || position === 'right';
@@ -489,9 +513,10 @@ export function CustomDock({
                 type="button"
                 title={app.label}
                 aria-label={app.label}
+                {...dropProps(app)}
                 onClick={() => {
                   if (suppressClickRef.current) return;
-                  onNotify(`Launched: ${app.label}`);
+                  onActivate(app);
                 }}
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
@@ -521,7 +546,7 @@ export function CustomDock({
                 )}
               </button>
 
-              <button
+              {!sectionMode && <button
                 type="button"
                 data-unpin-btn
                 title={`Unpin ${app.label}`}
@@ -535,7 +560,7 @@ export function CustomDock({
                 }`}
               >
                 <X className="h-2.5 w-2.5" />
-              </button>
+              </button>}
             </div>
           );
         })}
@@ -551,7 +576,7 @@ export function CustomDock({
           return (
             <button
               type="button"
-              title="Pin or remove horizon apps"
+              title={addLabel}
               aria-label="Edit pinned apps"
               onClick={() => {
                 if (suppressClickRef.current) return;
@@ -766,7 +791,8 @@ export function CustomDock({
                 type="button"
                 title={app.label}
                 aria-label={app.label}
-                onClick={() => onNotify(`Launched: ${app.label}`)}
+                {...dropProps(app)}
+                onClick={() => onActivate(app)}
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
               >
@@ -794,7 +820,7 @@ export function CustomDock({
                 )}
               </button>
 
-              <button
+              {!sectionMode && <button
                 type="button"
                 aria-label={`Unpin ${app.label}`}
                 onClick={(e) => {
@@ -806,7 +832,7 @@ export function CustomDock({
                 }`}
               >
                 <X className="h-2.5 w-2.5" />
-              </button>
+              </button>}
             </div>
           );
         })}
@@ -816,7 +842,7 @@ export function CustomDock({
           return (
             <button
               type="button"
-              title="Pin or remove horizon apps"
+              title={addLabel}
               aria-label="Edit pinned apps"
               onClick={onEditDockApps}
               style={{
@@ -949,7 +975,8 @@ export function CustomDock({
                 type="button"
                 title={app.label}
                 aria-label={app.label}
-                onClick={() => onNotify(`Launched: ${app.label}`)}
+                {...dropProps(app)}
+                onClick={() => onActivate(app)}
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
               >
@@ -983,7 +1010,7 @@ export function CustomDock({
                 )}
               </button>
 
-              <button
+              {!sectionMode && <button
                 type="button"
                 title={`Unpin ${app.label}`}
                 aria-label={`Unpin ${app.label}`}
@@ -996,7 +1023,7 @@ export function CustomDock({
                 }`}
               >
                 <X className="h-2.5 w-2.5" />
-              </button>
+              </button>}
             </div>
           );
         })}
@@ -1010,7 +1037,7 @@ export function CustomDock({
         >
           <button
             type="button"
-            title="Pin or remove horizon apps"
+            title={addLabel}
             aria-label="Edit pinned apps"
             onClick={onEditDockApps}
             style={{ width: addOrbSize, height: addOrbSize }}

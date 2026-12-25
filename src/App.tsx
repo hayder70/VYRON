@@ -43,6 +43,8 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
+import { SectionLibrary } from './components/SectionLibrary';
+import { allSections, importKnown, loadLibrary, saveLibrary, type Library } from './utils/library';
 
 const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
 const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
@@ -126,6 +128,8 @@ export default function App() {
     return DEFAULT_DOCK_APPS;
   });
 
+  const [library, setLibrary] = useState<Library>(loadLibrary);
+  const [openSection, setOpenSection] = useState<string | null>(null);
   const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -266,8 +270,10 @@ export default function App() {
       root.style.backgroundColor = '#050608';
       document.body.style.backgroundColor = '#050608';
     } else {
-      root.style.backgroundColor = 'transparent';
-      document.body.style.backgroundColor = 'transparent';
+      // A web page cannot show the real desktop; a plain dark surface stands in for it.
+      // A native shell with a transparent window would leave this transparent.
+      root.style.backgroundColor = '#101216';
+      document.body.style.backgroundColor = '#101216';
     }
   }, [activeTheme]);
 
@@ -416,6 +422,7 @@ export default function App() {
   }, [activeTheme.customWallpaperUrl]);
 
   const isLightBackdrop = useMemo(() => {
+    if (!activeTheme.showBackground) return false;
     if (activeTheme.bgMode === 'wallpaper') {
       if (activeTheme.customWallpaperUrl) {
         return Boolean(activeTheme.customWallpaperIsLight);
@@ -434,6 +441,7 @@ export default function App() {
     activeTheme.bgMode,
     activeTheme.customWallpaperIsLight,
     activeTheme.customWallpaperUrl,
+    activeTheme.showBackground,
     currentWallpaper.isLight,
   ]);
 
@@ -790,6 +798,45 @@ export default function App() {
     [],
   );
 
+  // ===== SECTION LIBRARY =====
+  useEffect(() => {
+    setLibrary((prev) => importKnown(prev, groups, dockApps));
+  }, [groups, dockApps]);
+
+  useEffect(() => {
+    saveLibrary(library);
+  }, [library]);
+
+  const sectionMode = library.dockMode === 'sections';
+  const sectionDockApps = useMemo<DockAppItem[]>(
+    () =>
+      allSections(library).map((s) => ({
+        id: s.id,
+        icon: s.icon,
+        label: `${studioLang === 'ar' ? s.titleAr : s.title} · ${library.items.filter((i) => i.section === s.id).length}`,
+        active: s.id === openSection,
+      })),
+    [library, openSection, studioLang],
+  );
+
+  const closeLibrary = useCallback(() => setOpenSection(null), []);
+
+  const handleMoveItems = useCallback(
+    (ids: string[], section: string) => {
+      const before = library;
+      setLibrary({
+        ...library,
+        items: library.items.map((i) => (ids.includes(i.id) ? { ...i, section } : i)),
+      });
+      const target = allSections(library).find((s) => s.id === section);
+      showToast(
+        studioLang === 'ar' ? `تم النقل إلى ${target?.titleAr}` : `Moved to ${target?.title}`,
+        () => setLibrary(before),
+      );
+    },
+    [library, showToast, studioLang],
+  );
+
   // ===== DOCK CRUD =====
   const handleToggleDockApp = useCallback((icon: AppIconId, label: string) => {
     setDockApps((prev) => {
@@ -844,6 +891,8 @@ export default function App() {
   const handleResetDefaults = useCallback(() => {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
+    setLibrary((prev) => ({ ...prev, dockMode: 'sections' }));
+    setOpenSection(null);
     setTheme(DEFAULT_THEME);
     setActivePresetId('eclipse');
     setChrome(DEFAULT_CHROME);
@@ -1223,6 +1272,9 @@ export default function App() {
         onToggleEditMode={() => setEditMode((e) => !e)}
         onToggleStudio={() => setStudioOpen((o) => !o)}
         onDownloadProject={handleDownloadProject}
+        desktopView={!activeTheme.showBackground}
+        onToggleDesktopView={() => handleUpdateTheme({ showBackground: !theme.showBackground })}
+        onOpenLibrary={() => setOpenSection((s) => (s ? null : 'windows'))}
       />
 
       {/* 3. Orbital Spatial Nodes & On-Demand Bloom Panels */}
@@ -1280,7 +1332,13 @@ export default function App() {
       {/* 4. Dynamic Orbital Dock (All 8 Anchors + Symmetrical Corner Triangles + Continuous Wall Climb) */}
       <CustomDock
         visible={chrome.dock}
-        dockApps={dockApps}
+        dockApps={sectionMode ? sectionDockApps : dockApps}
+        sectionMode={sectionMode}
+        onActivate={(app) => {
+          if (sectionMode) setOpenSection((s) => (s === app.id ? null : app.id));
+          else showToast(`Launched: ${app.label}`);
+        }}
+        onDropItems={(app, ids) => handleMoveItems(ids, app.id)}
         position={activeTheme.dockPosition}
         arrangement={activeTheme.dockArrangement}
         dockRotation={activeTheme.dockRotation}
@@ -1307,10 +1365,27 @@ export default function App() {
         }
         onToggleLauncher={() => handleToggleChrome('launcher')}
         onToggleStudio={() => setStudioOpen((o) => !o)}
-        onEditDockApps={() => setModal({ type: 'edit-dock' })}
+        onEditDockApps={() => {
+          if (sectionMode) setOpenSection((s) => (s ? null : 'windows'));
+          else setModal({ type: 'edit-dock' });
+        }}
         onRemoveDockApp={handleRemoveDockApp}
         onNotify={(msg) => showToast(msg)}
       />
+
+      {openSection && (
+        <SectionLibrary
+          library={library}
+          sectionId={openSection}
+          lang={studioLang}
+          accent={activeTheme.accent}
+          onOpenSection={setOpenSection}
+          onChange={setLibrary}
+          onMove={handleMoveItems}
+          onClose={closeLibrary}
+          onToast={showToast}
+        />
+      )}
 
       {/* 5. Customization Studio */}
       <VisualStudio
