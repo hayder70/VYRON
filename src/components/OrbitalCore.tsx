@@ -44,6 +44,7 @@ interface OrbitalCoreProps {
   alarmEnabled: boolean;
   alarmTime: string;
   alarmRinging: boolean;
+  showClockButton: boolean;
   timerDurationSec: number;
   timerSecondsLeft: number;
   timerRunning: boolean;
@@ -66,6 +67,42 @@ interface OrbitalCoreProps {
   onMoveClockCustom: (pos: WindowPosition) => void;
   onZoneChange: (zone: WorkspaceZone) => void;
   onOpenLauncher: () => void;
+}
+
+/** Start/pause and reset under the timer or stopwatch. */
+function ClockButtons({ running, lang, accent, color, rgb, onToggle, onReset }: {
+  running: boolean;
+  lang: string;
+  accent: string;
+  color: string;
+  rgb: string;
+  onToggle: () => void;
+  onReset: () => void;
+}) {
+  const label = running ? (lang === 'ar' ? 'إيقاف مؤقت' : 'Pause') : lang === 'ar' ? 'ابدأ' : 'Start';
+  return (
+    <div className="mt-4 flex items-center gap-2" onPointerDown={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex h-10 cursor-pointer items-center gap-2 rounded-full px-6 text-[13px] font-semibold shadow-lg transition-transform active:scale-95"
+        style={{ backgroundColor: running ? 'rgba(8, 9, 12, 0.78)' : accent, color: running ? '#ffffff' : '#050913' }}
+      >
+        {running ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+        <span>{label}</span>
+      </button>
+      <button
+        type="button"
+        onClick={onReset}
+        title={lang === 'ar' ? 'تصفير' : 'Reset'}
+        aria-label={lang === 'ar' ? 'تصفير' : 'Reset'}
+        className="vyron-fluid-node grid h-10 w-10 cursor-pointer place-items-center rounded-full"
+        style={{ color }}
+      >
+        <RotateCcw className="h-4 w-4" />
+      </button>
+    </div>
+  );
 }
 
 function formatTimerReadout(totalSec: number) {
@@ -121,6 +158,7 @@ export function OrbitalCore({
   alarmEnabled,
   alarmTime,
   alarmRinging,
+  showClockButton,
   timerDurationSec,
   timerSecondsLeft,
   timerRunning,
@@ -491,6 +529,9 @@ export function OrbitalCore({
                 </span>
               </h1>
 
+              {!timerRinging && showClockButton && (
+                <ClockButtons running={timerRunning} lang={lang} accent={accent} color={clockColor} rgb={colorRgb} onToggle={onToggleCountdownTimer} onReset={onResetCountdownTimer} />
+              )}
               {timerRinging && (
                 <button
                   type="button"
@@ -530,6 +571,9 @@ export function OrbitalCore({
                 </span>
               </h1>
 
+              {showClockButton && (
+                <ClockButtons running={stopwatchRunning} lang={lang} accent={accent} color={clockColor} rgb={colorRgb} onToggle={onToggleStopwatch} onReset={onResetStopwatch} />
+              )}
             </div>
           ) : clockMode === 'analog' ? (
             <div className="flex flex-col items-center">

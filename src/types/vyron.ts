@@ -160,6 +160,7 @@ export interface VyronTheme {
   alarmEnabled: boolean;
   alarmTime: string;
   alarmTone: AlarmToneType;
+  showClockButton: boolean;
   timerDurationSec: number;
   timerTone: AlarmToneType;
   layoutLocked: boolean;
@@ -210,6 +211,7 @@ export interface VyronPreset {
     | 'alarmEnabled'
     | 'alarmTime'
     | 'alarmTone'
+    | 'showClockButton'
     | 'timerDurationSec'
     | 'timerTone'
     | 'layoutLocked'
@@ -225,6 +227,7 @@ export interface VyronPreset {
         | 'alarmEnabled'
         | 'alarmTime'
         | 'alarmTone'
+        | 'showClockButton'
         | 'timerDurationSec'
         | 'timerTone'
         | 'layoutLocked'
@@ -1114,6 +1117,7 @@ const BASE_EXTRA_THEME = {
   alarmEnabled: false,
   alarmTime: '07:00',
   alarmTone: 'crystal' as AlarmToneType,
+  showClockButton: true,
   timerDurationSec: 5 * 60,
   timerTone: 'horizon' as AlarmToneType,
   layoutLocked: false,

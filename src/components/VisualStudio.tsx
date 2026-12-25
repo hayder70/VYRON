@@ -6,6 +6,9 @@ import {
   Download,
   EyeOff,
   Globe,
+  Hourglass,
+  History,
+  Watch,
   LayoutGrid,
   Lock,
   Palette,
@@ -51,6 +54,24 @@ import { playAlarmPhrase } from '../utils/alarmSound';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
 import { AlarmTimeTrigger2050 } from './TimePicker2050';
+
+// A drawing and a sentence for each clock mode.
+const MODE_GUIDE: Record<ClockDisplayMode, { Icon: typeof Clock; en: string; ar: string }> = {
+  standard: { Icon: Clock, en: 'Hours and minutes.', ar: 'الساعة والدقائق.' },
+  seconds: { Icon: History, en: 'The time with seconds.', ar: 'الوقت مع الثواني.' },
+  analog: { Icon: Watch, en: 'A dial with hands.', ar: 'ساعة بعقارب.' },
+  alarm: { Icon: Bell, en: 'Rings at the time you set.', ar: 'يرن في الوقت الذي تحدده.' },
+  timer: { Icon: Hourglass, en: 'Counts down, then rings.', ar: 'يعد تنازلياً ثم يرن.' },
+  stopwatch: { Icon: Timer, en: 'Measures how long something takes.', ar: 'يقيس المدة التي يستغرقها شيء.' },
+};
+
+// What each tab is for, with its picture.
+const TAB_GUIDE = {
+  icons: { Icon: Shapes, en: 'Shape, size and colour of the dock icons, and where the dock sits.', ar: 'شكل أيقونات الشريط وحجمها ولونها ومكانه.' },
+  clock: { Icon: Clock, en: 'Choose what the centre shows: time, alarm, timer or stopwatch.', ar: 'اختر ما يظهر في الوسط: الوقت أو المنبه أو المؤقت.' },
+  themes: { Icon: Palette, en: 'Ready-made looks, colours and wallpapers.', ar: 'مظاهر جاهزة وألوان وخلفيات.' },
+  layout: { Icon: LayoutGrid, en: 'Show, hide and arrange what is on the desktop.', ar: 'أظهر ورتب ما على سطح المكتب أو أخفه.' },
+} as const;
 
 type StudioTab = 'icons' | 'clock' | 'themes' | 'layout';
 
@@ -232,6 +253,16 @@ export function VisualStudio({
 
       {/* Organized Tab Body */}
       <div className="vyron-scroll flex flex-col gap-3.5 overflow-y-auto p-3.5">
+        {(() => {
+          const { Icon, [lang]: text } = TAB_GUIDE[activeTab];
+          return (
+            <div className="vyron-accent-soft flex items-center gap-3 rounded-xl p-2.5">
+              <Icon className="h-8 w-8 shrink-0" strokeWidth={1.2} style={{ color: theme.accent }} />
+              <span className="vyron-text-primary text-[11px] leading-snug">{text}</span>
+            </div>
+          );
+        })()}
+
         {/* ================= TAB 1: ALL ICONS & DOCK SETTINGS IN ONE PLACE ================= */}
         {activeTab === 'icons' && (
           <>
@@ -521,21 +552,50 @@ export function VisualStudio({
                     ['timer', t.cmTimer],
                     ['stopwatch', t.cmStopwatch],
                   ] as [ClockDisplayMode, string][]
-                ).map(([cm, label]) => (
+                ).map(([cm, label]) => {
+                  const { Icon } = MODE_GUIDE[cm];
+                  return (
                   <button
                     key={cm}
                     type="button"
                     onClick={() => onUpdateTheme({ clockMode: cm })}
-                    className={`vyron-inner-surface cursor-pointer px-1 py-1.5 text-[10px] font-medium whitespace-nowrap hover:bg-white/10 ${
+                    className={`vyron-inner-surface flex cursor-pointer flex-col items-center gap-1 px-1 py-2 text-[10.5px] font-medium whitespace-nowrap hover:bg-white/10 ${
                       theme.clockMode === cm
                         ? 'vyron-accent-soft vyron-accent-ring'
                         : 'vyron-text-muted'
                     }`}
                   >
+                    <Icon className="h-6 w-6" strokeWidth={1.4} style={{ color: theme.clockMode === cm ? theme.accent : undefined }} />
                     {label}
                   </button>
-                ))}
+                  );
+                })}
               </div>
+              <p className="vyron-text-muted text-[11px]">{MODE_GUIDE[theme.clockMode][lang]}</p>
+
+              {/* The Start button on the desktop, with a picture of where it sits */}
+              <label className="vyron-inner-surface flex cursor-pointer items-center gap-3 rounded-lg p-2.5">
+                <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true" className="shrink-0">
+                  <rect x="1" y="1" width="54" height="38" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.45" />
+                  <text x="28" y="18" textAnchor="middle" fontSize="11" fill="currentColor">05:00</text>
+                  {theme.showClockButton && (
+                    <>
+                      <rect x="16" y="24" width="24" height="9" rx="4.5" fill={theme.accent} />
+                      <path d="M26 26.2 L31 28.5 L26 30.8 Z" fill="#050913" />
+                    </>
+                  )}
+                </svg>
+                <span className="vyron-text-primary flex-1 text-[11px]">
+                  {lang === 'ar' ? 'إظهار زر التشغيل على سطح المكتب (المؤقت وساعة الإيقاف)' : 'Show Start button on the desktop (Timer and Stopwatch)'}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={theme.showClockButton}
+                  onChange={(e) => onUpdateTheme({ showClockButton: e.target.checked })}
+                  className="h-4 w-4 cursor-pointer"
+                  style={{ accentColor: theme.accent }}
+                />
+              </label>
             </section>
 
             {/* Countdown Timer Section (Independent Duration & Ringtone) */}
