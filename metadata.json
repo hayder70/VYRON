@@ -1,0 +1,6 @@
+{
+  "name": "VYRON Visual Studio",
+  "description": "Interactive visual prototype and customization studio for the VYRON standalone Windows desktop workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

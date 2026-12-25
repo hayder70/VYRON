@@ -1,0 +1,275 @@
+import { useRef, useState } from 'react';
+import {
+  Check,
+  Download,
+  ImagePlus,
+  Lock,
+  Pencil,
+  Plus,
+  SlidersHorizontal,
+  Unlock,
+} from 'lucide-react';
+import { VyronMark } from './AppIcons';
+import type { WindowPosition, WorkspaceZone } from '../types/vyron';
+
+interface FloatingTopBarProps {
+  visible: boolean;
+  zone: WorkspaceZone;
+  accent: string;
+  violet: string;
+  isLight: boolean;
+  studioOpen: boolean;
+  editMode: boolean;
+  layoutLocked: boolean;
+  lang?: 'en' | 'ar';
+  wallpaperHubOpen?: boolean;
+  logoCustomPos?: WindowPosition;
+  onMoveLogoCustom: (pos: WindowPosition) => void;
+  onToggleLock: () => void;
+  onZoneChange: (zone: WorkspaceZone) => void;
+  onOpenLauncher: () => void;
+  onOpenWallpaperHub?: () => void;
+  onAddGroup: () => void;
+  onToggleEditMode: () => void;
+  onToggleStudio: () => void;
+  onDownloadProject: () => void;
+}
+
+/**
+ * 2050 Whisper Corner Chrome:
+ * Zero top bar slicing the horizon — URUK ARC-7 VYRON logo lockup (freely draggable when unlocked)
+ * and ultra-quiet circular glass utility orbs dissolving into the right corner.
+ */
+export function FloatingTopBar({
+  visible,
+  accent,
+  violet,
+  isLight,
+  studioOpen,
+  editMode,
+  layoutLocked,
+  lang = 'en',
+  wallpaperHubOpen = false,
+  logoCustomPos,
+  onMoveLogoCustom,
+  onToggleLock,
+  onOpenWallpaperHub,
+  onAddGroup,
+  onToggleEditMode,
+  onToggleStudio,
+  onDownloadProject,
+}: FloatingTopBarProps) {
+  const [dragPos, setDragPos] = useState<WindowPosition | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
+
+  if (!visible) return null;
+
+  const textShadowClass = isLight ? 'vyron-float-text-light' : 'vyron-float-text';
+
+  const handleLogoDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (layoutLocked || e.button !== 0) return;
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: rect.left,
+      origY: rect.top,
+    };
+  };
+
+  const handleLogoMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const st = dragRef.current;
+    if (!st) return;
+    setDragPos({
+      x: Math.max(12, Math.min(window.innerWidth - 180, st.origX + (e.clientX - st.startX))),
+      y: Math.max(10, Math.min(window.innerHeight - 60, st.origY + (e.clientY - st.startY))),
+    });
+  };
+
+  const handleLogoUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    dragRef.current = null;
+    if (dragPos) {
+      onMoveLogoCustom(dragPos);
+      setDragPos(null);
+    }
+  };
+
+  const activeLogoPos = dragPos ?? logoCustomPos;
+
+  return (
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-end px-7 py-5">
+      {/* URUK ARC-7 VYRON emblem & wordmark lockup — freely draggable when unlocked */}
+      <div
+        onPointerDown={handleLogoDown}
+        onPointerMove={handleLogoMove}
+        onPointerUp={handleLogoUp}
+        title={layoutLocked ? 'VYRON (Pinned)' : 'Drag logo anywhere'}
+        style={
+          activeLogoPos
+            ? {
+                left: `${activeLogoPos.x}px`,
+                top: `${activeLogoPos.y}px`,
+              }
+            : { left: '28px', top: '20px' }
+        }
+        className={`pointer-events-auto fixed flex shrink-0 items-center gap-3 opacity-92 transition-opacity hover:opacity-100 ${
+          layoutLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
+        }`}
+      >
+        <VyronMark accent={accent} violet={violet} size={38} isLight={isLight} />
+        <span
+          aria-hidden="true"
+          className="h-8 w-[1px] shrink-0"
+          style={{
+            background: isLight
+              ? `linear-gradient(180deg, transparent, rgba(15,23,42,0.28), transparent)`
+              : `linear-gradient(180deg, transparent, ${accent}88, transparent)`,
+          }}
+        />
+        <div className="inline-flex flex-col items-stretch leading-none">
+          <span
+            className={`text-center text-[16px] font-semibold tracking-[0.34em] whitespace-nowrap ${textShadowClass}`}
+            style={{
+              paddingLeft: '0.34em',
+              backgroundImage: isLight
+                ? `linear-gradient(180deg, #0f172a 0%, #334155 100%)`
+                : `linear-gradient(180deg, #FFFFFF 0%, ${violet} 65%, ${accent} 100%)`,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            VYRON
+          </span>
+          <span
+            className="mt-1.5 flex w-full items-center justify-between gap-2 text-[7px] font-semibold tracking-[0.2em] whitespace-nowrap uppercase"
+            style={{
+              color: isLight ? 'rgba(15,23,42,0.68)' : violet,
+              opacity: isLight ? 0.85 : 0.88,
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-[1px] flex-1"
+              style={{
+                background: isLight
+                  ? 'linear-gradient(90deg, transparent, rgba(15,23,42,0.45))'
+                  : `linear-gradient(90deg, transparent, ${accent}aa)`,
+              }}
+            />
+            <span className="shrink-0 pl-[0.2em]">by URUK ARC-7</span>
+            <span
+              aria-hidden="true"
+              className="h-[1px] flex-1"
+              style={{
+                background: isLight
+                  ? 'linear-gradient(270deg, transparent, rgba(15,23,42,0.45))'
+                  : `linear-gradient(270deg, transparent, ${accent}aa)`,
+              }}
+            />
+          </span>
+        </div>
+      </div>
+
+      {/* Right: Quiet translucent corner action orbs */}
+      <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 opacity-92 transition-opacity hover:opacity-100">
+        {onOpenWallpaperHub && (
+          <button
+            type="button"
+            onClick={onOpenWallpaperHub}
+            title={lang === 'ar' ? 'خلفيات بنترست وأي موقع' : 'Pinterest & Web Wallpapers'}
+            aria-label={lang === 'ar' ? 'خلفيات بنترست وأي موقع' : 'Pinterest & Web Wallpapers'}
+            className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium transition-all ${
+              wallpaperHubOpen
+                ? 'vyron-accent-ring vyron-accent-soft'
+                : 'vyron-text-primary hover:bg-white/10'
+            }`}
+          >
+            <ImagePlus className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+            <span className="whitespace-nowrap">
+              {lang === 'ar' ? 'بنترست والخلفيات' : 'Pinterest & Web'}
+            </span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={onAddGroup}
+          title="Add Orbital Group"
+          aria-label="Add Orbital Group"
+          className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full"
+        >
+          <Plus className="h-3.5 w-3.5" style={{ color: accent }} />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleLock}
+          title={layoutLocked ? 'Unlock to move everything' : 'Pin / Lock all positions'}
+          aria-label={layoutLocked ? 'Unlock Layout' : 'Pin Layout'}
+          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
+            layoutLocked
+              ? 'vyron-accent-ring vyron-accent-soft'
+              : 'vyron-text-muted hover:vyron-text-primary'
+          }`}
+        >
+          {layoutLocked ? (
+            <Lock className="h-3 w-3" style={{ color: accent }} />
+          ) : (
+            <Unlock className="h-3 w-3" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleEditMode}
+          title={editMode ? 'Done Editing' : 'Edit Orbits'}
+          aria-label={editMode ? 'Done Editing' : 'Edit Orbits'}
+          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
+            editMode
+              ? 'vyron-accent-ring vyron-accent-soft'
+              : 'vyron-text-muted hover:vyron-text-primary'
+          }`}
+        >
+          {editMode ? (
+            <Check className="h-3.5 w-3.5" />
+          ) : (
+            <Pencil className="h-3 w-3" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onDownloadProject}
+          title="Download Project ZIP"
+          aria-label="Download Project ZIP"
+          className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary hidden h-8 w-8 cursor-pointer place-items-center rounded-full sm:grid"
+        >
+          <Download className="h-3 w-3" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleStudio}
+          title="Customize 2050 Space"
+          aria-label="Customize Appearance"
+          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
+            studioOpen
+              ? 'vyron-accent-ring vyron-accent-soft'
+              : 'vyron-text-primary'
+          }`}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: accent }} />
+        </button>
+      </div>
+    </header>
+  );
+}

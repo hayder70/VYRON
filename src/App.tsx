@@ -1,0 +1,1511 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BellRing } from 'lucide-react';
+import { AppLauncher } from './components/AppLauncher';
+import type { AiToolId, AppIconId } from './components/AppIcons';
+import { CustomDock } from './components/CustomDock';
+import { DesktopContainers } from './components/DesktopContainers';
+import { FloatingTopBar } from './components/FloatingTopBar';
+import {
+  ItemPickerModal,
+  type PickerModalState,
+} from './components/ItemPickerModal';
+import { OrbitalCore } from './components/OrbitalCore';
+import { PinterestWallpaperHub } from './components/PinterestWallpaperHub';
+import { formatAlarmDisplay12, parseAlarmTime } from './components/TimePicker2050';
+import { VisualStudio } from './components/VisualStudio';
+import { WindowsTaskbar } from './components/WindowsTaskbar';
+import { startAlarmLoop, stopAlarmLoop } from './utils/alarmSound';
+import {
+  COMMON_TIMEZONES,
+  detectCountryTimeZone,
+  formatShortCity,
+  getClockPartsInTimeZone,
+  getInitialDetectedTimezone,
+  type DetectedTimezoneInfo,
+} from './utils/timezone';
+import {
+  APP_CATALOG,
+  DEFAULT_CHROME,
+  DEFAULT_DOCK_APPS,
+  DEFAULT_THEME,
+  PRESETS,
+  SURFACES,
+  TOOL_CATALOG,
+  WALLPAPERS,
+  createDefaultGroups,
+  hexToRgbString,
+  type CustomWallpaper,
+  type DesktopGroup,
+  type DockAppItem,
+  type GroupKind,
+  type StudioLang,
+  type VyronChromeVisibility,
+  type VyronTheme,
+  type WorkspaceZone,
+} from './types/vyron';
+
+const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
+const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
+const STORAGE_DOCK_KEY = 'vyron_2050_dock_v6';
+const STORAGE_NOTE_KEY = 'vyron_2050_note_v6';
+
+interface ToastState {
+  message: string;
+  onUndo?: () => void;
+}
+
+export default function App() {
+  const [theme, setTheme] = useState<VyronTheme>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<VyronTheme>;
+        return {
+          ...DEFAULT_THEME,
+          ...parsed,
+          bgMode: parsed.bgMode ?? DEFAULT_THEME.bgMode,
+          bgColor: parsed.bgColor ?? DEFAULT_THEME.bgColor,
+          bgColor2: parsed.bgColor2 ?? DEFAULT_THEME.bgColor2,
+          iconStyle: parsed.iconStyle ?? DEFAULT_THEME.iconStyle,
+          iconShape: parsed.iconShape ?? DEFAULT_THEME.iconShape,
+          iconSize: parsed.iconSize ?? DEFAULT_THEME.iconSize,
+          iconBgColor: parsed.iconBgColor ?? DEFAULT_THEME.iconBgColor,
+          iconGlyphColor: parsed.iconGlyphColor ?? DEFAULT_THEME.iconGlyphColor,
+          iconOpacity: parsed.iconOpacity ?? DEFAULT_THEME.iconOpacity,
+          clockThemeId: parsed.clockThemeId ?? DEFAULT_THEME.clockThemeId,
+          clockMode: parsed.clockMode ?? DEFAULT_THEME.clockMode,
+          clockShape: parsed.clockShape ?? DEFAULT_THEME.clockShape,
+          clockColor: parsed.clockColor ?? DEFAULT_THEME.clockColor,
+          clockBgColor: parsed.clockBgColor ?? DEFAULT_THEME.clockBgColor,
+          clockBgOpacity: parsed.clockBgOpacity ?? DEFAULT_THEME.clockBgOpacity,
+          clockScale: parsed.clockScale ?? DEFAULT_THEME.clockScale,
+          clockPosition: parsed.clockPosition ?? DEFAULT_THEME.clockPosition,
+          clockTimezone: parsed.clockTimezone ?? DEFAULT_THEME.clockTimezone,
+          alarmEnabled: parsed.alarmEnabled ?? DEFAULT_THEME.alarmEnabled,
+          alarmTime: parsed.alarmTime ?? DEFAULT_THEME.alarmTime,
+          alarmTone: parsed.alarmTone ?? DEFAULT_THEME.alarmTone,
+          timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
+          timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
+          layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
+          dockArrangement: parsed.dockArrangement ?? DEFAULT_THEME.dockArrangement,
+          showBackground: parsed.showBackground ?? DEFAULT_THEME.showBackground,
+          dockRotation: parsed.dockRotation ?? DEFAULT_THEME.dockRotation,
+          dockCurve: parsed.dockCurve ?? DEFAULT_THEME.dockCurve,
+        };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_THEME;
+  });
+
+  const [groups, setGroups] = useState<DesktopGroup[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_GROUPS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return createDefaultGroups(false);
+  });
+
+  const [dockApps, setDockApps] = useState<DockAppItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_DOCK_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_DOCK_APPS;
+  });
+
+  const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
+  const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioLang, setStudioLang] = useState<StudioLang>('en');
+  const [editMode, setEditMode] = useState(false);
+  const [zone, setZone] = useState<WorkspaceZone>('overview');
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const [isRunning, setIsRunning] = useState(false);
+  const [alarmRinging, setAlarmRinging] = useState(false);
+  const [timerSecondsLeft, setTimerSecondsLeft] = useState<number>(
+    () => theme.timerDurationSec ?? 5 * 60,
+  );
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerRinging, setTimerRinging] = useState(false);
+  const [stopwatchMs, setStopwatchMs] = useState(0);
+  const [stopwatchRunning, setStopwatchRunning] = useState(false);
+  const [stopwatchLaps, setStopwatchLaps] = useState<number[]>([]);
+  const swStartRef = useRef<number>(0);
+  const lastAlarmKeyRef = useRef<string>('');
+  const [noteText, setNoteText] = useState<string>(() => {
+    try {
+      return (
+        localStorage.getItem(STORAGE_NOTE_KEY) ??
+        'Click any orbital node to bloom its contents.\nDrag any orb freely to reshape your space.'
+      );
+    } catch {
+      return 'Build your orbital space freely.';
+    }
+  });
+
+  const [wallpaperFailed, setWallpaperFailed] = useState<Record<string, boolean>>({});
+  const [customWallProxyStage, setCustomWallProxyStage] = useState(0);
+  const [wallpaperHubOpen, setWallpaperHubOpen] = useState(false);
+  const [customWallpapers, setCustomWallpapers] = useState<CustomWallpaper[]>(() => {
+    try {
+      const raw = localStorage.getItem('vyron.customWallpapers.v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as CustomWallpaper[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+  const [pinterestUser, setPinterestUser] = useState<string>(() => {
+    try {
+      return localStorage.getItem('vyron.pinterestUser.v1') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimer = useRef<number | null>(null);
+  const [detectedTz, setDetectedTz] = useState<DetectedTimezoneInfo>(() =>
+    getInitialDetectedTimezone(),
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    detectCountryTimeZone().then((info) => {
+      if (!cancelled) setDetectedTz(info);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const effectiveTimeZone =
+    theme.clockTimezone && theme.clockTimezone !== 'auto'
+      ? theme.clockTimezone
+      : detectedTz.timeZone;
+
+  const locationLabel = useMemo(() => {
+    const manual = theme.clockTimezone && theme.clockTimezone !== 'auto';
+    if (manual) {
+      const opt = COMMON_TIMEZONES.find((t) => t.value === theme.clockTimezone);
+      if (opt) return studioLang === 'ar' ? opt.labelAr : opt.labelEn;
+      return formatShortCity(theme.clockTimezone!);
+    }
+    if (detectedTz.country && detectedTz.city) {
+      return `${detectedTz.city}, ${detectedTz.country}`;
+    }
+    if (detectedTz.country) return detectedTz.country;
+    return formatShortCity(detectedTz.timeZone);
+  }, [detectedTz, studioLang, theme.clockTimezone]);
+
+  const [zOrderMap, setZOrderMap] = useState<Record<string, number>>({});
+  const topZRef = useRef(25);
+
+  const bringToFront = useCallback((groupId: string) => {
+    topZRef.current += 1;
+    const nextZ = topZRef.current;
+    setZOrderMap((prev) => ({ ...prev, [groupId]: nextZ }));
+  }, []);
+
+  const showToast = useCallback((message: string, onUndo?: () => void) => {
+    setToast({ message, onUndo });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(
+      () => setToast(null),
+      onUndo ? 4800 : 2200,
+    );
+  }, []);
+
+  const [previewPatch, setPreviewPatch] = useState<Partial<VyronTheme> | null>(null);
+  const activeTheme = useMemo<VyronTheme>(
+    () => (previewPatch ? { ...theme, ...previewPatch } : theme),
+    [previewPatch, theme],
+  );
+
+  // Live visual theme CSS variables (reacts instantly to hover previews!)
+  useEffect(() => {
+    const root = document.documentElement;
+    const surface = SURFACES[activeTheme.surface];
+    root.style.setProperty('--vyron-accent', activeTheme.accent);
+    root.style.setProperty('--vyron-accent-rgb', hexToRgbString(activeTheme.accent));
+    root.style.setProperty('--vyron-violet', activeTheme.violet);
+    root.style.setProperty('--vyron-violet-rgb', hexToRgbString(activeTheme.violet));
+    root.style.setProperty('--vyron-bg-rgb', surface.bgRgb);
+    root.style.setProperty('--vyron-elev-rgb', surface.elevRgb);
+    root.style.setProperty('--vyron-elev-alpha', String(surface.elevAlpha));
+    root.style.setProperty('--vyron-text', surface.text);
+    root.style.setProperty('--vyron-muted', surface.muted);
+    root.style.setProperty('--vyron-subtle', surface.subtle);
+    root.style.setProperty('--vyron-border-rgb', surface.borderRgb);
+    root.style.setProperty('--vyron-opacity', String(activeTheme.opacity / 100));
+    root.style.setProperty('--vyron-blur', `${activeTheme.blur}px`);
+    root.style.setProperty('--vyron-border-alpha', String(activeTheme.borderAlpha / 100));
+    root.style.setProperty('--vyron-shadow-alpha', String(activeTheme.shadowAlpha / 100));
+    root.style.setProperty('--vyron-radius', `${activeTheme.radius}px`);
+    root.style.setProperty('--vyron-dock-scale', String(activeTheme.dockScale / 100));
+    root.style.setProperty('--vyron-dock-gap', `${activeTheme.dockGap}px`);
+
+    if (activeTheme.showBackground) {
+      root.style.backgroundColor = '#050608';
+      document.body.style.backgroundColor = '#050608';
+    } else {
+      root.style.backgroundColor = 'transparent';
+      document.body.style.backgroundColor = 'transparent';
+    }
+  }, [activeTheme]);
+
+  // Persist committed theme ONLY (hover previews never touch localStorage)
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_THEME_KEY, JSON.stringify(theme));
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(groups));
+    } catch {
+      // ignore
+    }
+  }, [groups]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_DOCK_KEY, JSON.stringify(dockApps));
+    } catch {
+      // ignore
+    }
+  }, [dockApps]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_NOTE_KEY, noteText);
+    } catch {
+      // ignore
+    }
+  }, [noteText]);
+
+  // Synchronized global focus timer driving the central Horizon Ring
+  useEffect(() => {
+    if (!isRunning) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setIsRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isRunning]);
+
+  // Alarm watcher — rings melodic Web Audio chime when local country clock hits exact HH:MM:SS
+  useEffect(() => {
+    if (!theme.alarmEnabled || !theme.alarmTime) return;
+    const target = parseAlarmTime(theme.alarmTime);
+    const id = window.setInterval(() => {
+      const parts = getClockPartsInTimeZone(new Date(), effectiveTimeZone);
+      const dayKey = `${parts.dateKey}-${target.hour24}:${target.minute}:${target.second}`;
+      if (
+        parts.hour24 === target.hour24 &&
+        parts.minute === target.minute &&
+        parts.second === target.second &&
+        lastAlarmKeyRef.current !== dayKey
+      ) {
+        lastAlarmKeyRef.current = dayKey;
+        setAlarmRinging(true);
+        startAlarmLoop(theme.alarmTone);
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [effectiveTimeZone, theme.alarmEnabled, theme.alarmTime, theme.alarmTone]);
+
+  // Dedicated Countdown Timer ticker (rings custom timerTone when finished!)
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setTimerSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          setTimerRinging(true);
+          startAlarmLoop(theme.timerTone);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning, theme.timerTone]);
+
+  // Precision Stopwatch ticker (seconds + centiseconds)
+  useEffect(() => {
+    if (!stopwatchRunning) return;
+    swStartRef.current = performance.now() - stopwatchMs;
+    const id = window.setInterval(() => {
+      setStopwatchMs(Math.max(0, performance.now() - swStartRef.current));
+    }, 40);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stopwatchRunning]);
+
+  useEffect(() => {
+    return () => stopAlarmLoop();
+  }, []);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.code === 'Space') {
+        e.preventDefault();
+        setChrome((prev) => ({ ...prev, launcher: !prev.launcher }));
+      } else if (e.key === 'Escape') {
+        setModal({ type: 'closed' });
+        setActiveGroupId(null);
+        setChrome((prev) =>
+          prev.launcher ? { ...prev, launcher: false } : prev,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const currentWallpaper = useMemo(
+    () => WALLPAPERS.find((w) => w.id === activeTheme.wallpaperId) ?? WALLPAPERS[0],
+    [activeTheme.wallpaperId],
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vyron.customWallpapers.v1', JSON.stringify(customWallpapers));
+    } catch {
+      // ignore quota errors
+    }
+  }, [customWallpapers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vyron.pinterestUser.v1', pinterestUser);
+    } catch {
+      // ignore
+    }
+  }, [pinterestUser]);
+
+  useEffect(() => {
+    setCustomWallProxyStage(0);
+  }, [activeTheme.customWallpaperUrl]);
+
+  const isLightBackdrop = useMemo(() => {
+    if (activeTheme.bgMode === 'wallpaper') {
+      if (activeTheme.customWallpaperUrl) {
+        return Boolean(activeTheme.customWallpaperIsLight);
+      }
+      return currentWallpaper.isLight;
+    }
+    const clean = activeTheme.bgColor.replace('#', '');
+    const num = parseInt(clean, 16);
+    if (Number.isNaN(num)) return false;
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
+  }, [
+    activeTheme.bgColor,
+    activeTheme.bgMode,
+    activeTheme.customWallpaperIsLight,
+    activeTheme.customWallpaperUrl,
+    currentWallpaper.isLight,
+  ]);
+
+  const backdropStyle = useMemo<React.CSSProperties>(() => {
+    if (activeTheme.bgMode === 'solid') {
+      return { background: activeTheme.bgColor };
+    }
+    if (activeTheme.bgMode === 'gradient') {
+      return {
+        background: `radial-gradient(ellipse at 50% 24%, ${activeTheme.bgColor2} 0%, ${activeTheme.bgColor} 72%)`,
+      };
+    }
+    return { background: currentWallpaper.fallbackGradient };
+  }, [
+    activeTheme.bgColor,
+    activeTheme.bgColor2,
+    activeTheme.bgMode,
+    currentWallpaper.fallbackGradient,
+  ]);
+
+  // ===== GROUP CRUD =====
+  const handleCreateGroup = useCallback(
+    (kind: GroupKind, title: string, includeDefaults: boolean) => {
+      const id = `grp-${Date.now()}`;
+      const offset = (groups.length % 6) * 28;
+      const newGroup: DesktopGroup = {
+        id,
+        kind,
+        title,
+        visible: true,
+        position: { x: 140 + offset, y: 112 + offset },
+        width: kind === 'companion' ? 280 : kind === 'files' || kind === 'tools' ? 392 : 356,
+        apps:
+          kind === 'apps'
+            ? includeDefaults
+              ? APP_CATALOG.slice(0, 4).map((a, idx) => ({
+                  id: `app-${Date.now()}-${idx}`,
+                  icon: a.icon,
+                  label: a.label,
+                  zone: a.zone,
+                }))
+              : []
+            : undefined,
+        files:
+          kind === 'files'
+            ? includeDefaults
+              ? [
+                  {
+                    id: `f-${Date.now()}`,
+                    name: 'New_Project_Notes.md',
+                    folder: 'Documents',
+                    ext: 'md',
+                    date: 'Just now',
+                    size: '24 KB',
+                  },
+                ]
+              : []
+            : undefined,
+        folders:
+          kind === 'folders'
+            ? includeDefaults
+              ? [
+                  {
+                    id: `fld-${Date.now()}-1`,
+                    name: 'Personal',
+                    count: 12,
+                    tint: 'accent',
+                  },
+                  {
+                    id: `fld-${Date.now()}-2`,
+                    name: 'Archive',
+                    count: 8,
+                    tint: 'violet',
+                  },
+                ]
+              : []
+            : undefined,
+        tools:
+          kind === 'tools'
+            ? includeDefaults
+              ? TOOL_CATALOG.slice(0, 2).map((t, idx) => ({
+                  id: `tool-${Date.now()}-${idx}`,
+                  icon: t.icon,
+                  name: t.name,
+                  desc: t.desc,
+                }))
+              : []
+            : undefined,
+        widgets:
+          kind === 'companion'
+            ? { timer: true, footprint: true, notes: includeDefaults }
+            : undefined,
+      };
+      setGroups((prev) => [...prev, newGroup]);
+      bringToFront(id);
+      showToast(`Created group: ${title}`);
+    },
+    [bringToFront, groups.length, showToast],
+  );
+
+  const handleMoveGroup = useCallback(
+    (groupId: string, pos: { x: number; y: number }) => {
+      setGroups((prev) =>
+        prev.map((g) => (g.id === groupId ? { ...g, position: pos } : g)),
+      );
+    },
+    [],
+  );
+
+  const handleRenameGroup = useCallback((groupId: string, newTitle: string) => {
+    setGroups((prev) =>
+      prev.map((g) => (g.id === groupId ? { ...g, title: newTitle } : g)),
+    );
+  }, []);
+
+  const handleToggleGroupVisible = useCallback((groupId: string) => {
+    setGroups((prev) =>
+      prev.map((g) => (g.id === groupId ? { ...g, visible: !g.visible } : g)),
+    );
+  }, []);
+
+  const handleDeleteGroup = useCallback(
+    (groupId: string) => {
+      const target = groups.find((g) => g.id === groupId);
+      if (!target) return;
+      const previous = groups;
+      setGroups((prev) => prev.filter((g) => g.id !== groupId));
+      showToast(`Deleted "${target.title}"`, () => setGroups(previous));
+    },
+    [groups, showToast],
+  );
+
+  // ===== ITEM CRUD INSIDE GROUPS =====
+  const handleToggleGroupApp = useCallback(
+    (groupId: string, icon: AppIconId, label: string) => {
+      setGroups((prev) =>
+        prev.map((g) => {
+          if (g.id !== groupId) return g;
+          const apps = g.apps ?? [];
+          const existing = apps.find(
+            (a) => a.label.toLowerCase() === label.toLowerCase(),
+          );
+          if (existing) {
+            return { ...g, apps: apps.filter((a) => a.id !== existing.id) };
+          }
+          const catalogItem = APP_CATALOG.find((c) => c.icon === icon);
+          return {
+            ...g,
+            apps: [
+              ...apps,
+              {
+                id: `app-${Date.now()}`,
+                icon,
+                label,
+                zone: catalogItem?.zone ?? ['overview', 'creative', 'focus'],
+              },
+            ],
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const handleAddCustomApp = useCallback(
+    (groupId: string, icon: AppIconId, label: string) => {
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? {
+                ...g,
+                apps: [
+                  ...(g.apps ?? []),
+                  {
+                    id: `app-${Date.now()}`,
+                    icon,
+                    label,
+                    zone: ['overview', 'creative', 'focus'],
+                  },
+                ],
+              }
+            : g,
+        ),
+      );
+      showToast(`Added ${label}`);
+    },
+    [showToast],
+  );
+
+  const handleDeleteApp = useCallback(
+    (groupId: string, appId: string) => {
+      const previous = groups;
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? { ...g, apps: (g.apps ?? []).filter((a) => a.id !== appId) }
+            : g,
+        ),
+      );
+      showToast('App removed', () => setGroups(previous));
+    },
+    [groups, showToast],
+  );
+
+  const handleAddFile = useCallback(
+    (groupId: string, name: string, folder: string, ext: string, size: string) => {
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? {
+                ...g,
+                files: [
+                  {
+                    id: `f-${Date.now()}`,
+                    name,
+                    folder,
+                    ext,
+                    date: 'Just now',
+                    size,
+                  },
+                  ...(g.files ?? []),
+                ],
+              }
+            : g,
+        ),
+      );
+      showToast(`Added ${name}`);
+    },
+    [showToast],
+  );
+
+  const handleDeleteFile = useCallback(
+    (groupId: string, fileId: string) => {
+      const previous = groups;
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? { ...g, files: (g.files ?? []).filter((f) => f.id !== fileId) }
+            : g,
+        ),
+      );
+      showToast('File removed', () => setGroups(previous));
+    },
+    [groups, showToast],
+  );
+
+  const handleAddFolder = useCallback(
+    (
+      groupId: string,
+      name: string,
+      count: number,
+      tint: 'accent' | 'violet' | 'silver',
+    ) => {
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? {
+                ...g,
+                folders: [
+                  ...(g.folders ?? []),
+                  { id: `fld-${Date.now()}`, name, count, tint },
+                ],
+              }
+            : g,
+        ),
+      );
+      showToast(`Created folder: ${name}`);
+    },
+    [showToast],
+  );
+
+  const handleDeleteFolder = useCallback(
+    (groupId: string, folderId: string) => {
+      const previous = groups;
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? { ...g, folders: (g.folders ?? []).filter((f) => f.id !== folderId) }
+            : g,
+        ),
+      );
+      showToast('Folder removed', () => setGroups(previous));
+    },
+    [groups, showToast],
+  );
+
+  const handleToggleGroupTool = useCallback(
+    (groupId: string, icon: AiToolId, name: string, desc: string) => {
+      setGroups((prev) =>
+        prev.map((g) => {
+          if (g.id !== groupId) return g;
+          const tools = g.tools ?? [];
+          const existing = tools.find(
+            (t) => t.name.toLowerCase() === name.toLowerCase(),
+          );
+          if (existing) {
+            return { ...g, tools: tools.filter((t) => t.id !== existing.id) };
+          }
+          return {
+            ...g,
+            tools: [...tools, { id: `tool-${Date.now()}`, icon, name, desc }],
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const handleAddCustomTool = useCallback(
+    (groupId: string, icon: AiToolId, name: string, desc: string) => {
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? {
+                ...g,
+                tools: [
+                  ...(g.tools ?? []),
+                  { id: `tool-${Date.now()}`, icon, name, desc },
+                ],
+              }
+            : g,
+        ),
+      );
+      showToast(`Added tool: ${name}`);
+    },
+    [showToast],
+  );
+
+  const handleDeleteTool = useCallback(
+    (groupId: string, toolId: string) => {
+      const previous = groups;
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === groupId
+            ? { ...g, tools: (g.tools ?? []).filter((t) => t.id !== toolId) }
+            : g,
+        ),
+      );
+      showToast('Tool removed', () => setGroups(previous));
+    },
+    [groups, showToast],
+  );
+
+  const handleToggleCompanionWidget = useCallback(
+    (groupId: string, widget: 'timer' | 'footprint' | 'notes') => {
+      setGroups((prev) =>
+        prev.map((g) => {
+          if (g.id !== groupId) return g;
+          const current = g.widgets ?? { timer: true, footprint: true, notes: true };
+          return { ...g, widgets: { ...current, [widget]: !current[widget] } };
+        }),
+      );
+    },
+    [],
+  );
+
+  // ===== DOCK CRUD =====
+  const handleToggleDockApp = useCallback((icon: AppIconId, label: string) => {
+    setDockApps((prev) => {
+      const exists = prev.find((d) => d.icon === icon);
+      if (exists) return prev.filter((d) => d.id !== exists.id);
+      return [...prev, { id: `d-${Date.now()}`, icon, label }];
+    });
+  }, []);
+
+  const handleRemoveDockApp = useCallback(
+    (id: string) => {
+      const previous = dockApps;
+      setDockApps((prev) => prev.filter((d) => d.id !== id));
+      showToast('Unpinned from dock', () => setDockApps(previous));
+    },
+    [dockApps, showToast],
+  );
+
+  // ===== LAYOUT & THEME =====
+  const handleArrangeGrid = useCallback(
+    (nextStudioOpen = studioOpen) => {
+      const defaults = createDefaultGroups(nextStudioOpen);
+      const defaultPos = new Map(defaults.map((d) => [d.id, d.position]));
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 820;
+      const cx = vw / 2;
+      const cy = Math.max(255, vh * 0.44);
+      const rx = Math.min(410, Math.max(230, vw * 0.285));
+      const ry = Math.min(185, Math.max(125, vh * 0.23));
+      setGroups((prev) => {
+        let extraIdx = 0;
+        return prev.map((g) => {
+          const preset = defaultPos.get(g.id);
+          if (preset) return { ...g, position: preset };
+          const rad = (((extraIdx * 55 + 65) % 360) * Math.PI) / 180;
+          extraIdx += 1;
+          return {
+            ...g,
+            position: {
+              x: Math.round(cx + rx * Math.cos(rad) - 72),
+              y: Math.round(cy + ry * Math.sin(rad) - 24),
+            },
+          };
+        });
+      });
+      setActiveGroupId(null);
+      showToast('Orbital constellation aligned');
+    },
+    [showToast, studioOpen],
+  );
+
+  const handleResetDefaults = useCallback(() => {
+    setGroups(createDefaultGroups(studioOpen));
+    setDockApps(DEFAULT_DOCK_APPS);
+    setTheme(DEFAULT_THEME);
+    setActivePresetId('eclipse');
+    setChrome(DEFAULT_CHROME);
+    setActiveGroupId(null);
+    setSecondsLeft(25 * 60);
+    setIsRunning(false);
+    showToast('Default 2050 orbital space restored');
+  }, [showToast, studioOpen]);
+
+  const handleUpdateTheme = useCallback((patch: Partial<VyronTheme>) => {
+    setPreviewPatch(null);
+    setActivePresetId(null);
+    setTheme((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handlePreviewTheme = useCallback((patch: Partial<VyronTheme>) => {
+    setPreviewPatch(patch);
+  }, []);
+
+  const handleClearPreview = useCallback(() => {
+    setPreviewPatch(null);
+  }, []);
+
+  const handleApplyPreset = useCallback(
+    (presetId: string) => {
+      const preset = PRESETS.find((p) => p.id === presetId);
+      if (!preset) return;
+      setPreviewPatch(null);
+      setTheme((prev) => ({
+        ...prev,
+        ...preset.theme,
+        clockMode: prev.clockMode,
+        alarmEnabled: prev.alarmEnabled,
+        alarmTime: prev.alarmTime,
+        alarmTone: prev.alarmTone,
+        timerDurationSec: prev.timerDurationSec,
+        timerTone: prev.timerTone,
+        layoutLocked: prev.layoutLocked,
+        dockArrangement: prev.dockArrangement,
+        showBackground: prev.showBackground,
+        dockRotation: prev.dockRotation,
+        dockCurve: prev.dockCurve,
+        customWallpaperUrl: undefined,
+        customWallpaperIsLight: undefined,
+      }));
+      setActivePresetId(preset.id);
+      showToast(`Theme applied: ${preset.label}`);
+    },
+    [showToast],
+  );
+
+  const handleStopAlarm = useCallback(() => {
+    stopAlarmLoop();
+    setAlarmRinging(false);
+    showToast(studioLang === 'ar' ? 'تم إيقاف المنبّه' : 'Alarm stopped');
+  }, [showToast, studioLang]);
+
+  const handleSnoozeAlarm = useCallback(() => {
+    stopAlarmLoop();
+    setAlarmRinging(false);
+    const next = new Date(Date.now() + 5 * 60 * 1000);
+    const tp = getClockPartsInTimeZone(next, effectiveTimeZone);
+    const snoozeTime = `${String(tp.hour24).padStart(2, '0')}:${String(tp.minute).padStart(2, '0')}:${String(tp.second).padStart(2, '0')}`;
+    const display12 = formatAlarmDisplay12(snoozeTime, studioLang);
+    setTheme((prev) => ({ ...prev, alarmTime: snoozeTime, alarmEnabled: true }));
+    showToast(studioLang === 'ar' ? `غفوة حتى ${display12}` : `Snoozed until ${display12}`);
+  }, [effectiveTimeZone, showToast, studioLang]);
+
+  const handleSetTimerDuration = useCallback((sec: number) => {
+    const safe = Math.max(1, Math.min(24 * 3600 - 1, Math.round(sec)));
+    setTimerRunning(false);
+    setTimerRinging(false);
+    stopAlarmLoop();
+    setTheme((prev) => ({ ...prev, timerDurationSec: safe }));
+    setTimerSecondsLeft(safe);
+  }, []);
+
+  const handleToggleCountdownTimer = useCallback(() => {
+    setTimerRinging(false);
+    stopAlarmLoop();
+    setTimerSecondsLeft((prev) => {
+      if (prev <= 0) return theme.timerDurationSec || 60;
+      return prev;
+    });
+    setTimerRunning((r) => !r);
+  }, [theme.timerDurationSec]);
+
+  const handleResetCountdownTimer = useCallback(() => {
+    setTimerRunning(false);
+    setTimerRinging(false);
+    stopAlarmLoop();
+    setTimerSecondsLeft(theme.timerDurationSec);
+  }, [theme.timerDurationSec]);
+
+  const handleStopTimerRing = useCallback(() => {
+    stopAlarmLoop();
+    setTimerRinging(false);
+    setTimerSecondsLeft(theme.timerDurationSec);
+    showToast(studioLang === 'ar' ? 'تم إيقاف المؤقت' : 'Timer stopped');
+  }, [showToast, studioLang, theme.timerDurationSec]);
+
+  const handleRestartTimer = useCallback(() => {
+    stopAlarmLoop();
+    setTimerRinging(false);
+    setTimerSecondsLeft(theme.timerDurationSec);
+    setTimerRunning(true);
+  }, [theme.timerDurationSec]);
+
+  const handleToggleStopwatch = useCallback(() => {
+    setStopwatchRunning((r) => !r);
+  }, []);
+
+  const handleResetStopwatch = useCallback(() => {
+    setStopwatchRunning(false);
+    setStopwatchMs(0);
+    setStopwatchLaps([]);
+  }, []);
+
+  const handleLapStopwatch = useCallback(() => {
+    setStopwatchLaps((prev) => (stopwatchMs > 0 ? [...prev, stopwatchMs] : prev));
+  }, [stopwatchMs]);
+
+  const handleSaveCustomWallpaper = useCallback(
+    (wp: CustomWallpaper) => {
+      setCustomWallpapers((prev) => {
+        if (prev.some((w) => w.url === wp.url)) return prev;
+        return [wp, ...prev].slice(0, 24);
+      });
+      showToast(studioLang === 'ar' ? 'تم حفظ الخلفية في مكتبتك' : 'Saved to your wallpaper library');
+    },
+    [showToast, studioLang],
+  );
+
+  const handleApplyCustomWallpaper = useCallback(
+    (wp: CustomWallpaper) => {
+      setTheme((prev) => ({
+        ...prev,
+        showBackground: true,
+        bgMode: 'wallpaper',
+        customWallpaperUrl: wp.url,
+        customWallpaperIsLight: Boolean(wp.isLight),
+      }));
+      showToast(studioLang === 'ar' ? `تم تعيين الخلفية: ${wp.title}` : `Wallpaper set: ${wp.title}`);
+    },
+    [showToast, studioLang],
+  );
+
+  const handleDeleteCustomWallpaper = useCallback(
+    (id: string) => {
+      setCustomWallpapers((prev) => {
+        const target = prev.find((w) => w.id === id);
+        if (target && theme.customWallpaperUrl === target.url) {
+          setTheme((t) => ({
+            ...t,
+            customWallpaperUrl: undefined,
+            customWallpaperIsLight: undefined,
+          }));
+        }
+        return prev.filter((w) => w.id !== id);
+      });
+    },
+    [theme.customWallpaperUrl],
+  );
+
+  const handleToggleCustomWallpaperTone = useCallback((id: string) => {
+    setCustomWallpapers((prev) =>
+      prev.map((w) => {
+        if (w.id !== id) return w;
+        const nextLight = !w.isLight;
+        if (theme.customWallpaperUrl === w.url) {
+          setTheme((t) => ({ ...t, customWallpaperIsLight: nextLight }));
+        }
+        return { ...w, isLight: nextLight };
+      }),
+    );
+  }, [theme.customWallpaperUrl]);
+
+  const handleToggleChrome = useCallback((key: keyof VyronChromeVisibility) => {
+    setChrome((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const handleExportTheme = useCallback(async () => {
+    const payload = JSON.stringify(
+      {
+        product: 'VYRON',
+        preset: activePresetId ?? 'custom',
+        wallpaper: currentWallpaper.label,
+        theme,
+        groupCount: groups.length,
+        dockCount: dockApps.length,
+      },
+      null,
+      2,
+    );
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast('Configuration copied');
+    } catch {
+      showToast('Clipboard unavailable');
+    }
+  }, [activePresetId, currentWallpaper.label, dockApps.length, groups.length, showToast, theme]);
+
+  const handleDownloadProject = useCallback(async () => {
+    showToast('Preparing VYRON-project.zip...');
+    try {
+      const res = await fetch('/api/download-project');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'VYRON-project.zip';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('VYRON-project.zip downloaded (3.2 MB)');
+    } catch {
+      showToast('Download failed — try opening the dev URL in a new tab');
+    }
+  }, [showToast]);
+
+  return (
+    <main className="relative h-screen w-screen overflow-hidden select-none">
+      {/* Desktop Wallpaper / Custom Color Canvas (Hidden completely when Tools-Only mode is active) */}
+      <div
+        onClick={() => {
+          if (activeGroupId) setActiveGroupId(null);
+        }}
+        className="fixed inset-0 z-0 transition-all duration-300"
+        style={activeTheme.showBackground ? backdropStyle : { background: 'transparent' }}
+      >
+        {activeTheme.showBackground && activeTheme.bgMode === 'wallpaper' && activeTheme.customWallpaperUrl && (() => {
+          const rawUrl = activeTheme.customWallpaperUrl;
+          const imgSrc =
+            customWallProxyStage === 0
+              ? rawUrl
+              : customWallProxyStage === 1 && rawUrl.startsWith('http')
+                ? `/api/image-proxy?url=${encodeURIComponent(rawUrl)}`
+                : null;
+          if (!imgSrc) return null;
+          return (
+            <img
+              src={imgSrc}
+              alt="Custom wallpaper"
+              referrerPolicy="no-referrer"
+              onError={() => setCustomWallProxyStage((s) => s + 1)}
+              className="h-full w-full object-cover transition-opacity duration-500"
+            />
+          );
+        })()}
+        {activeTheme.showBackground && activeTheme.bgMode === 'wallpaper' && !activeTheme.customWallpaperUrl && !wallpaperFailed[currentWallpaper.id] && (
+          <img
+            src={currentWallpaper.url}
+            alt={currentWallpaper.label}
+            referrerPolicy="no-referrer"
+            onError={() =>
+              setWallpaperFailed((prev) => ({
+                ...prev,
+                [currentWallpaper.id]: true,
+              }))
+            }
+            className="h-full w-full object-cover transition-opacity duration-500"
+          />
+        )}
+        {activeTheme.showBackground && (
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: isLightBackdrop
+                ? 'radial-gradient(circle at 50% 42%, rgba(255,255,255,0.08), rgba(15,23,42,0.06))'
+                : 'radial-gradient(ellipse at 50% 48%, rgba(8,10,14,0.04) 0%, rgba(4,5,7,0.44) 100%)',
+            }}
+          />
+        )}
+        {activeTheme.showBackground && !isLightBackdrop && (
+          <div
+            aria-hidden="true"
+            className="vyron-ambient-beam pointer-events-none absolute top-0 left-1/2 h-[220px] w-[min(920px,70vw)]"
+            style={{
+              background: `radial-gradient(ellipse at 50% 0%, rgba(${hexToRgbString(activeTheme.accent)}, 0.16), transparent 68%)`,
+            }}
+          />
+        )}
+      </div>
+
+      {/* 1. Central Living Orbital Horizon Core (The 2050 Singular Focal Anchor) */}
+      <OrbitalCore
+        accent={activeTheme.accent}
+        isLight={isLightBackdrop}
+        zone={zone}
+        secondsLeft={secondsLeft}
+        isRunning={isRunning}
+        hasActivePanel={activeGroupId !== null}
+        clockMode={activeTheme.clockMode}
+        clockShape={activeTheme.clockShape}
+        clockColor={activeTheme.clockColor}
+        clockBgColor={activeTheme.clockBgColor}
+        clockBgOpacity={activeTheme.clockBgOpacity}
+        clockScale={activeTheme.clockScale}
+        clockPosition={activeTheme.clockPosition}
+        clockCustomPos={activeTheme.clockCustomPos}
+        alarmEnabled={activeTheme.alarmEnabled}
+        alarmTime={activeTheme.alarmTime}
+        alarmRinging={alarmRinging}
+        timerDurationSec={activeTheme.timerDurationSec}
+        timerSecondsLeft={timerSecondsLeft}
+        timerRunning={timerRunning}
+        timerRinging={timerRinging}
+        stopwatchMs={stopwatchMs}
+        stopwatchRunning={stopwatchRunning}
+        stopwatchLaps={stopwatchLaps}
+        lang={studioLang}
+        timeZone={effectiveTimeZone}
+        locationLabel={locationLabel}
+        layoutLocked={activeTheme.layoutLocked}
+        onToggleAlarm={() => {
+          if (alarmRinging) {
+            handleStopAlarm();
+          } else {
+            handleUpdateTheme({ alarmEnabled: !theme.alarmEnabled });
+          }
+        }}
+        onToggleCountdownTimer={handleToggleCountdownTimer}
+        onResetCountdownTimer={handleResetCountdownTimer}
+        onSetTimerPreset={handleSetTimerDuration}
+        onStopTimerRing={handleStopTimerRing}
+        onToggleStopwatch={handleToggleStopwatch}
+        onResetStopwatch={handleResetStopwatch}
+        onLapStopwatch={handleLapStopwatch}
+        onMoveClockCustom={(pos) =>
+          handleUpdateTheme({ clockPosition: 'custom', clockCustomPos: pos })
+        }
+        onZoneChange={(z) => {
+          setZone(z);
+          showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
+        }}
+        onOpenLauncher={() => handleToggleChrome('launcher')}
+      />
+
+      {/* 2. Whisper Corner Chrome (Draggable Logo + Quick Lock/Pin Button) */}
+      <FloatingTopBar
+        visible={chrome.topBar}
+        zone={zone}
+        accent={activeTheme.accent}
+        violet={activeTheme.violet}
+        isLight={isLightBackdrop}
+        studioOpen={studioOpen}
+        editMode={editMode}
+        layoutLocked={activeTheme.layoutLocked}
+        lang={studioLang}
+        wallpaperHubOpen={wallpaperHubOpen}
+        logoCustomPos={activeTheme.logoCustomPos}
+        onMoveLogoCustom={(pos) => handleUpdateTheme({ logoCustomPos: pos })}
+        onToggleLock={() => {
+          const next = !theme.layoutLocked;
+          handleUpdateTheme({ layoutLocked: next });
+          showToast(
+            next
+              ? studioLang === 'ar'
+                ? 'تم تثبيت جميع العناصر'
+                : 'All positions pinned'
+              : studioLang === 'ar'
+                ? 'يمكنك الآن تحريك كل شيء بالماوس'
+                : 'Unlocked — drag anything freely',
+          );
+        }}
+        onZoneChange={(z) => {
+          setZone(z);
+          showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
+        }}
+        onOpenLauncher={() => handleToggleChrome('launcher')}
+        onOpenWallpaperHub={() => setWallpaperHubOpen(true)}
+        onAddGroup={() => setModal({ type: 'new-group' })}
+        onToggleEditMode={() => setEditMode((e) => !e)}
+        onToggleStudio={() => setStudioOpen((o) => !o)}
+        onDownloadProject={handleDownloadProject}
+      />
+
+      {/* 3. Orbital Spatial Nodes & On-Demand Bloom Panels */}
+      <DesktopContainers
+        groups={groups}
+        activeGroupId={activeGroupId}
+        zone={zone}
+        accent={activeTheme.accent}
+        violet={activeTheme.violet}
+        iconStyle={activeTheme.iconStyle}
+        iconShape={activeTheme.iconShape}
+        iconBgColor={activeTheme.iconBgColor}
+        iconGlyphColor={activeTheme.iconGlyphColor}
+        iconOpacity={activeTheme.iconOpacity}
+        isLight={isLightBackdrop}
+        editMode={editMode}
+        layoutLocked={activeTheme.layoutLocked}
+        zOrderMap={zOrderMap}
+        secondsLeft={secondsLeft}
+        isRunning={isRunning}
+        noteText={noteText}
+        onSetActiveGroup={setActiveGroupId}
+        onNoteChange={setNoteText}
+        onToggleTimer={() => setIsRunning((r) => !r)}
+        onResetTimer={() => {
+          setIsRunning(false);
+          setSecondsLeft(25 * 60);
+        }}
+        onFocusGroup={bringToFront}
+        onMoveGroup={handleMoveGroup}
+        onRenameGroup={handleRenameGroup}
+        onDeleteGroup={handleDeleteGroup}
+        onOpenAddItem={(groupId) => setModal({ type: 'add-item', groupId })}
+        onDeleteApp={handleDeleteApp}
+        onDeleteFile={handleDeleteFile}
+        onDeleteFolder={handleDeleteFolder}
+        onDeleteTool={handleDeleteTool}
+        onToggleCompanionWidget={handleToggleCompanionWidget}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      {/* 3. Centered Command Launcher */}
+      <AppLauncher
+        visible={chrome.launcher}
+        accent={activeTheme.accent}
+        groups={groups}
+        onClose={() => setChrome((prev) => ({ ...prev, launcher: false }))}
+        onAddGroup={() => setModal({ type: 'new-group' })}
+        onToggleGroupVisible={handleToggleGroupVisible}
+        onApplyPreset={handleApplyPreset}
+        onArrangeGrid={() => handleArrangeGrid()}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      {/* 4. Dynamic Orbital Dock (All 8 Anchors + Symmetrical Corner Triangles + Continuous Wall Climb) */}
+      <CustomDock
+        visible={chrome.dock}
+        dockApps={dockApps}
+        position={activeTheme.dockPosition}
+        arrangement={activeTheme.dockArrangement}
+        dockRotation={activeTheme.dockRotation}
+        dockCurve={activeTheme.dockCurve}
+        dockCustomPos={activeTheme.dockCustomPos}
+        dockRailPos={activeTheme.dockRailPos}
+        layoutLocked={activeTheme.layoutLocked}
+        scale={activeTheme.dockScale}
+        gap={activeTheme.dockGap}
+        accent={activeTheme.accent}
+        iconStyle={activeTheme.iconStyle}
+        iconShape={activeTheme.iconShape}
+        iconSize={activeTheme.iconSize}
+        iconBgColor={activeTheme.iconBgColor}
+        iconGlyphColor={activeTheme.iconGlyphColor}
+        iconOpacity={activeTheme.iconOpacity}
+        isLight={isLightBackdrop}
+        editMode={editMode}
+        launcherOpen={chrome.launcher}
+        hasTaskbar={chrome.taskbar}
+        onMoveDockCustom={(pos) => handleUpdateTheme({ dockCustomPos: pos })}
+        onMoveDockRail={(railRatio) =>
+          handleUpdateTheme({ dockRailPos: railRatio, dockCustomPos: undefined })
+        }
+        onToggleLauncher={() => handleToggleChrome('launcher')}
+        onToggleStudio={() => setStudioOpen((o) => !o)}
+        onEditDockApps={() => setModal({ type: 'edit-dock' })}
+        onRemoveDockApp={handleRemoveDockApp}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      {/* 5. Customization Studio */}
+      <VisualStudio
+        open={studioOpen}
+        lang={studioLang}
+        theme={theme}
+        activePresetId={activePresetId}
+        groups={groups}
+        chrome={chrome}
+        timerSecondsLeft={timerSecondsLeft}
+        timerRunning={timerRunning}
+        stopwatchMs={stopwatchMs}
+        stopwatchRunning={stopwatchRunning}
+        stopwatchLaps={stopwatchLaps}
+        customWallpapers={customWallpapers}
+        timeZone={effectiveTimeZone}
+        locationLabel={locationLabel}
+        onOpenWallpaperHub={() => setWallpaperHubOpen(true)}
+        onApplyCustomWallpaper={handleApplyCustomWallpaper}
+        onSetTimerDuration={handleSetTimerDuration}
+        onToggleCountdownTimer={handleToggleCountdownTimer}
+        onResetCountdownTimer={handleResetCountdownTimer}
+        onToggleStopwatch={handleToggleStopwatch}
+        onResetStopwatch={handleResetStopwatch}
+        onLapStopwatch={handleLapStopwatch}
+        onToggleOpen={() => setStudioOpen((o) => !o)}
+        onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onUpdateTheme={handleUpdateTheme}
+        onPreviewTheme={handlePreviewTheme}
+        onClearPreview={handleClearPreview}
+        onApplyPreset={handleApplyPreset}
+        onToggleGroupVisible={handleToggleGroupVisible}
+        onDeleteGroup={handleDeleteGroup}
+        onAddGroup={() => setModal({ type: 'new-group' })}
+        onToggleChrome={handleToggleChrome}
+        onArrangeGrid={() => handleArrangeGrid()}
+        onResetDefaults={handleResetDefaults}
+        onExportTheme={handleExportTheme}
+        onDownloadProject={handleDownloadProject}
+      />
+
+      {/* 6. Native Windows 11 Taskbar */}
+      <WindowsTaskbar
+        visible={chrome.taskbar}
+        isLightWallpaper={isLightBackdrop}
+        accent={theme.accent}
+        violet={theme.violet}
+        timeZone={effectiveTimeZone}
+        onNotify={(msg) => showToast(msg)}
+        onToggleWorkspace={() =>
+          setGroups((prev) => prev.map((g) => ({ ...g, visible: true })))
+        }
+      />
+
+      {/* 7. Add / Choose Items & Groups Modal */}
+      <ItemPickerModal
+        modal={modal}
+        lang={studioLang}
+        accent={theme.accent}
+        violet={theme.violet}
+        iconStyle={theme.iconStyle}
+        iconShape={theme.iconShape}
+        iconBgColor={theme.iconBgColor}
+        iconGlyphColor={theme.iconGlyphColor}
+        iconOpacity={theme.iconOpacity}
+        isLight={isLightBackdrop}
+        groups={groups}
+        dockApps={dockApps}
+        onClose={() => setModal({ type: 'closed' })}
+        onCreateGroup={handleCreateGroup}
+        onToggleGroupApp={handleToggleGroupApp}
+        onAddCustomApp={handleAddCustomApp}
+        onAddFile={handleAddFile}
+        onAddFolder={handleAddFolder}
+        onToggleGroupTool={handleToggleGroupTool}
+        onAddCustomTool={handleAddCustomTool}
+        onToggleCompanionWidget={handleToggleCompanionWidget}
+        onToggleDockApp={handleToggleDockApp}
+      />
+
+      {/* Melodic Alarm Ringing Banner */}
+      {alarmRinging && (
+        <div
+          dir={studioLang === 'ar' ? 'rtl' : 'ltr'}
+          className="vyron-glass fixed top-[82px] left-1/2 z-70 flex -translate-x-1/2 items-center gap-4 rounded-2xl px-5 py-3.5 shadow-2xl"
+          style={{
+            borderColor: theme.accent,
+            boxShadow: `0 0 42px -6px ${theme.accent}, 0 20px 50px rgba(0,0,0,0.6)`,
+          }}
+        >
+          <BellRing className="h-5 w-5 animate-bounce" style={{ color: theme.accent }} />
+          <div className="flex flex-col leading-tight">
+            <span className="vyron-text-primary text-[13px] font-semibold">
+              {studioLang === 'ar'
+                ? `منبّه VYRON — ${formatAlarmDisplay12(theme.alarmTime, 'ar')}`
+                : `VYRON Alarm — ${formatAlarmDisplay12(theme.alarmTime, 'en')}`}
+            </span>
+            <span className="vyron-text-muted text-[11px]">
+              {studioLang === 'ar' ? 'حان الوقت الآن' : 'Time is up'}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleSnoozeAlarm}
+              className="vyron-inner-surface vyron-text-primary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium hover:bg-white/15"
+            >
+              {studioLang === 'ar' ? 'غفوة 5 د' : 'Snooze 5m'}
+            </button>
+            <button
+              type="button"
+              onClick={handleStopAlarm}
+              className="cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
+              style={{ backgroundColor: theme.accent, color: '#050913' }}
+            >
+              {studioLang === 'ar' ? 'إيقاف' : 'Stop'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Melodic Timer Finished Banner */}
+      {timerRinging && (
+        <div
+          dir={studioLang === 'ar' ? 'rtl' : 'ltr'}
+          className="vyron-glass fixed top-[82px] left-1/2 z-70 flex -translate-x-1/2 items-center gap-4 rounded-2xl px-5 py-3.5 shadow-2xl"
+          style={{
+            borderColor: theme.accent,
+            boxShadow: `0 0 42px -6px ${theme.accent}, 0 20px 50px rgba(0,0,0,0.6)`,
+          }}
+        >
+          <BellRing className="h-5 w-5 animate-bounce" style={{ color: theme.accent }} />
+          <div className="flex flex-col leading-tight">
+            <span className="vyron-text-primary text-[13px] font-semibold">
+              {studioLang === 'ar' ? 'انتهى المؤقت!' : 'Timer Finished!'}
+            </span>
+            <span className="vyron-text-muted text-[11px]">
+              {studioLang === 'ar' ? 'حان الوقت الآن' : 'Time is up'}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleRestartTimer}
+              className="vyron-inner-surface vyron-text-primary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium hover:bg-white/15"
+            >
+              {studioLang === 'ar' ? 'إعادة تشغيل' : 'Restart'}
+            </button>
+            <button
+              type="button"
+              onClick={handleStopTimerRing}
+              className="cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
+              style={{ backgroundColor: theme.accent, color: '#050913' }}
+            >
+              {studioLang === 'ar' ? 'إيقاف' : 'Stop'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Pinterest & Any-Website Wallpaper Hub */}
+      <PinterestWallpaperHub
+        open={wallpaperHubOpen}
+        lang={studioLang}
+        accent={activeTheme.accent}
+        onAccent="#050913"
+        activeWallpaperUrl={activeTheme.customWallpaperUrl}
+        customWallpapers={customWallpapers}
+        savedPinterestUser={pinterestUser}
+        onSavePinterestUser={setPinterestUser}
+        onApplyWallpaper={handleApplyCustomWallpaper}
+        onSaveWallpaper={handleSaveCustomWallpaper}
+        onDeleteWallpaper={handleDeleteCustomWallpaper}
+        onToggleWallpaperTone={handleToggleCustomWallpaperTone}
+        onClose={() => setWallpaperHubOpen(false)}
+      />
+
+      {/* Feedback & Undo Toast */}
+      {toast && (
+        <div
+          className="vyron-mist-rail fixed top-[64px] left-1/2 z-65 flex -translate-x-1/2 items-center gap-3 rounded-full px-4 py-1.5 text-[11.5px] font-medium whitespace-nowrap"
+        >
+          <span>{toast.message}</span>
+          {toast.onUndo && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.onUndo?.();
+                setToast(null);
+              }}
+              className="cursor-pointer font-semibold underline-offset-2 hover:underline"
+              style={{ color: theme.accent }}
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
+    </main>
+  );
+}
