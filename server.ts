@@ -13,7 +13,9 @@ import {
   createOAuthState,
   deleteSessionToken,
   getRedirectUri,
+  getExpectedOrigin,
   getSessionToken,
+  readLimited,
   isAllowedRequestOrigin,
   renderOAuthCallbackHtml,
   safePublicFetch,
@@ -245,7 +247,24 @@ function extractImagesFromHtml(html: string, baseUrl: string): ExtractedPin[] {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json());
+  app.use(express.json({ limit: '16kb' }));
+  // Only our own pages may use this server: a web site cannot drive it through
+  // the person's browser, not even by pointing its own name at this computer.
+  const allowedHosts = new Set([new URL(getExpectedOrigin()).host]);
+  const localHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+  app.use((req, res, next) => {
+    const host = req.headers.host || '';
+    const site = req.headers['sec-fetch-site'];
+    const foreign = req.path.startsWith('/api/') && (site === 'cross-site' || site === 'same-site');
+    if (foreign || !(localHost.test(host) || allowedHosts.has(host))) {
+      res.status(403).end('Forbidden');
+      return;
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
   app.use(cookieParser());
   const isProd = process.env['NODE_ENV'] === 'production';
 
@@ -515,8 +534,8 @@ async function startServer() {
       }
       res.json({ siteUrl: finalUrl, images });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Extraction failed';
-      res.status(400).json({ error: msg });
+      console.error('Image extraction error:', err);
+      res.status(400).json({ error: 'That page could not be read.' });
     }
   });
 
@@ -545,20 +564,20 @@ async function startServer() {
         res.status(400).end('Not an image');
         return;
       }
-      const len = Number(response.headers.get('content-length') || '0');
-      if (len > 12_000_000) {
-        res.status(413).end('Image too large');
+      // Bitmaps only: an SVG from a stranger could run script on our origin.
+      if (!/^image\/(jpeg|png|webp|gif|avif)\s*(;|$)/.test(ct)) {
+        res.status(415).end('Unsupported image type');
         return;
       }
-      const arrBuf = await response.arrayBuffer();
-      if (arrBuf.byteLength > 12_000_000) {
+      const image = await readLimited(response, 12_000_000);
+      if (!image) {
         res.status(413).end('Image too large');
         return;
       }
       res.setHeader('Content-Type', ct);
-      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.end(Buffer.from(arrBuf));
+      res.end(image);
     } catch {
       res.status(400).end('Blocked or unavailable image');
     }
@@ -613,8 +632,10 @@ async function startServer() {
   }
 
   const port = Number(process.env['PORT'] || 3000);
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`VYRON server listening on http://0.0.0.0:${port}`);
+  // This computer only, unless a host is asked for on purpose (cloud hosting).
+  const host = process.env['HOST'] || '127.0.0.1';
+  app.listen(port, host, () => {
+    console.log(`VYRON server listening on http://${host}:${port}`);
   });
 }
 

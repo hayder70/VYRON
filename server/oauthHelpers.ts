@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
+import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
+import { Readable } from 'node:stream';
 
 const STATE_TTL_MS = 10 * 60 * 1000;
 const MAX_PENDING_STATES = 1000;
@@ -148,37 +151,29 @@ export function renderOAuthCallbackHtml(
 
 // ===== SSRF PROTECTION FOR PUBLIC URL EXTRACTION & IMAGE PROXY =====
 
+// Everything that is not ordinary public unicast, IPv4 and IPv6.
+const restricted = new net.BlockList();
+for (const [addr, prefix] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
+  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24],
+  ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24],
+  ['203.0.113.0', 24], ['224.0.0.0', 3],
+] as [string, number][]) {
+  restricted.addSubnet(addr, prefix, 'ipv4');
+}
+// Loopback, mapped and translated IPv4, unique local, link local, multicast.
+for (const [addr, prefix] of [
+  ['::', 96], ['::ffff:0:0', 96], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64],
+  ['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10],
+  ['fec0::', 10], ['ff00::', 8],
+] as [string, number][]) {
+  restricted.addSubnet(addr, prefix, 'ipv6');
+}
+
 function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const parts = ip.split('.').map(Number);
-    const [a, b] = parts;
-    if (a === 0 || a === 10 || a === 127) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-    if (a >= 224) return true;
-    return false;
-  }
-  const norm = ip.toLowerCase();
-  if (
-    norm === '::1' ||
-    norm === '::' ||
-    norm.startsWith('fc') ||
-    norm.startsWith('fd') ||
-    norm.startsWith('fe80') ||
-    norm.startsWith('::ffff:127.') ||
-    norm.startsWith('::ffff:10.') ||
-    norm.startsWith('::ffff:169.254.') ||
-    norm.startsWith('::ffff:192.168.')
-  ) {
-    return true;
-  }
-  if (norm.startsWith('::ffff:172.')) {
-    const b = Number(norm.split('.')[1]);
-    if (b >= 16 && b <= 31) return true;
-  }
-  return false;
+  const family = net.isIP(ip);
+  if (!family) return true;
+  return restricted.check(ip, family === 4 ? 'ipv4' : 'ipv6');
 }
 
 export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
@@ -191,64 +186,95 @@ export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     throw new Error('Only http and https URLs are allowed');
   }
-  const host = parsed.hostname.toLowerCase();
-  if (
-    !host ||
-    host === 'localhost' ||
-    host.endsWith('.local') ||
-    host.endsWith('.internal') ||
-    host === 'metadata.google.internal'
-  ) {
+  if (parsed.username || parsed.password || parsed.port) {
+    throw new Error('URLs with a password or a custom port are not allowed');
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!host || host === 'localhost' || /\.(localhost|local|internal)$/.test(host)) {
     throw new Error('Private or internal addresses are blocked');
   }
-  if (net.isIP(host)) {
-    if (isPrivateIp(host)) {
-      throw new Error('Private IP addresses are blocked');
-    }
-    return parsed;
-  }
-  const records = await dns.lookup(host, { all: true });
-  if (!records.length || records.some((r) => isPrivateIp(r.address))) {
-    throw new Error('Destination resolves to a restricted address');
+  if (net.isIP(host) && isPrivateIp(host)) {
+    throw new Error('Private IP addresses are blocked');
   }
   return parsed;
 }
 
+// The address is checked at the moment of connecting, so a name cannot answer
+// with a public address for a check and a private one for the request.
+const publicLookup: net.LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, { all: true }).then(
+    (records) => {
+      if (!records.length || records.some((r) => isPrivateIp(r.address))) {
+        callback(new Error('Destination resolves to a restricted address'), '', 4);
+      } else if (options.all) {
+        (callback as unknown as (e: null, a: typeof records) => void)(null, records);
+      } else {
+        callback(null, records[0].address, records[0].family);
+      }
+    },
+    (error) => callback(error, '', 4),
+  );
+};
+
+function requestOnce(url: URL, headers: Record<string, string>, signal: AbortSignal) {
+  return new Promise<http.IncomingMessage>((resolve, reject) => {
+    const client = url.protocol === 'https:' ? https : http;
+    client
+      .get(url, { headers: { ...headers, 'Accept-Encoding': 'identity' }, lookup: publicLookup, signal }, resolve)
+      .on('error', reject);
+  });
+}
+
 export async function safePublicFetch(
   rawUrl: string,
-  init: RequestInit = {},
+  init: { headers?: Record<string, string> } = {},
   maxRedirects = 5,
   timeoutMs = 9000,
 ): Promise<{ response: Response; finalUrl: string }> {
   let currentUrl = rawUrl;
+  // One deadline for the whole exchange, body included.
+  const signal = AbortSignal.timeout(timeoutMs);
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const safeUrl = await assertSafePublicUrl(currentUrl);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await fetch(safeUrl.toString(), {
-        ...init,
-        redirect: 'manual',
-        signal: controller.signal,
-      });
-      if (
-        response.status >= 300 &&
-        response.status < 400 &&
-        response.headers.get('location')
-      ) {
-        const nextLoc = new URL(
-          response.headers.get('location')!,
-          safeUrl.toString(),
-        ).toString();
-        currentUrl = nextLoc;
-        continue;
-      }
-      return { response, finalUrl: safeUrl.toString() };
-    } finally {
-      clearTimeout(timer);
+    const incoming = await requestOnce(safeUrl, init.headers || {}, signal);
+    const status = incoming.statusCode || 502;
+    if (status >= 300 && status < 400 && incoming.headers.location) {
+      incoming.destroy();
+      currentUrl = new URL(incoming.headers.location, safeUrl).toString();
+      continue;
     }
+    const headers = new Headers();
+    for (const name of ['content-type', 'content-length']) {
+      const value = incoming.headers[name];
+      if (typeof value === 'string') headers.set(name, value);
+    }
+    const empty = status === 204 || status === 205 || status === 304;
+    if (empty) incoming.destroy();
+    const body = empty ? null : (Readable.toWeb(incoming) as ReadableStream<Uint8Array>);
+    return {
+      response: new Response(body, { status: status >= 200 && status <= 599 ? status : 502, headers }),
+      finalUrl: safeUrl.toString(),
+    };
   }
   throw new Error('Too many redirects');
+}
+
+/** Reads at most `limit` bytes; `null` if there is more. */
+export async function readLimited(response: Response, limit: number): Promise<Buffer | null> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const reader = response.body?.getReader();
+  if (!reader) return Buffer.alloc(0);
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks);
+    total += value.byteLength;
+    if (total > limit) {
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
 }
 
 export function upgradePinimgUrl(url: string): string {
