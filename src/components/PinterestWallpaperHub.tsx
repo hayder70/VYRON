@@ -511,7 +511,7 @@ export function PinterestWallpaperHub({
             </div>
             <div className="flex flex-col leading-tight">
               <h2 className="vyron-text-primary text-[13.5px] font-semibold">
-                {isAr ? 'استوديو الخلفيات — بنترست وأي موقع' : 'Wallpaper Hub — Pinterest & Any Web'}
+                {isAr ? 'استوديو الخلفيات — بنترست وأي موقع' : 'Images & Web'}
               </h2>
               <span className="vyron-text-muted text-[10.5px]">
                 {isAr

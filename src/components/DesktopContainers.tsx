@@ -397,7 +397,7 @@ function SpatialOrbNode({
             <span className="vyron-text-primary text-[12px] font-medium whitespace-nowrap">
               {group.title}
             </span>
-            <span className="vyron-text-subtle font-mono text-[9.5px] tabular-nums">
+            <span className="vyron-text-muted font-mono text-[11px] tabular-nums">
               {group.kind === 'companion'
                 ? `${focusMins}:${focusSecs}`
                 : `${String(itemCount).padStart(2, '0')} items`}

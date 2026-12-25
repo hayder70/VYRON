@@ -185,8 +185,8 @@ export function FloatingTopBar({
           <button
             type="button"
             onClick={onOpenWallpaperHub}
-            title={lang === 'ar' ? 'خلفيات بنترست وأي موقع' : 'Pinterest & Web Wallpapers'}
-            aria-label={lang === 'ar' ? 'خلفيات بنترست وأي موقع' : 'Pinterest & Web Wallpapers'}
+            title={lang === 'ar' ? 'صور وويب' : 'Images & Web'}
+            aria-label={lang === 'ar' ? 'صور وويب' : 'Images & Web'}
             className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium transition-all ${
               wallpaperHubOpen
                 ? 'vyron-accent-ring vyron-accent-soft'
@@ -195,7 +195,7 @@ export function FloatingTopBar({
           >
             <ImagePlus className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
             <span className="whitespace-nowrap">
-              {lang === 'ar' ? 'بنترست والخلفيات' : 'Pinterest & Web'}
+              {lang === 'ar' ? 'صور وويب' : 'Images & Web'}
             </span>
           </button>
         )}

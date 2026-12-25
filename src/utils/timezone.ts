@@ -96,55 +96,9 @@ export function getInitialDetectedTimezone(): DetectedTimezoneInfo {
   };
 }
 
-/**
- * Automatically detects the user's real country & IANA timezone from their browser's public IP,
- * falling back seamlessly to the browser's Intl timezone if offline or blocked.
- */
+/** The computer's own time zone; nothing is sent anywhere. */
 export async function detectCountryTimeZone(): Promise<DetectedTimezoneInfo> {
-  const fallback: DetectedTimezoneInfo = {
-    timeZone: getBrowserTimeZone(),
-    country: '',
-    city: '',
-    source: 'browser',
-  };
-
-  try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 4500);
-    const res = await fetch(
-      'https://ipwho.is/?fields=success,country,city,timezone',
-      { signal: controller.signal },
-    );
-    window.clearTimeout(timer);
-
-    if (res.ok) {
-      const data = (await res.json()) as {
-        success?: boolean;
-        country?: string;
-        city?: string;
-        timezone?: { id?: string };
-      };
-      const tzId = data?.timezone?.id;
-      if (data?.success !== false && tzId && isValidTimeZone(tzId)) {
-        const info: DetectedTimezoneInfo = {
-          timeZone: tzId,
-          country: data.country || '',
-          city: data.city || '',
-          source: 'ip',
-        };
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify(info));
-        } catch {
-          // ignore
-        }
-        return info;
-      }
-    }
-  } catch {
-    // Fallback to browser Intl timezone below
-  }
-
-  return fallback;
+  return { timeZone: getBrowserTimeZone(), country: '', city: '', source: 'browser' };
 }
 
 export function getClockPartsInTimeZone(

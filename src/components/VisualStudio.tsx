@@ -1058,7 +1058,7 @@ export function VisualStudio({
                 <span>
                   {lang === 'ar'
                     ? 'بنترست وأي موقع / رفع صورة'
-                    : 'Pinterest & Web / Upload Image'}
+                    : 'Images & Web / Upload Image'}
                 </span>
               </span>
               <span
@@ -1276,7 +1276,7 @@ export function VisualStudio({
                 <span>
                   {lang === 'ar'
                     ? 'بنترست وأي موقع / رفع صورة'
-                    : 'Pinterest & Web / Upload Image'}
+                    : 'Images & Web / Upload Image'}
                 </span>
               </button>
                 </>

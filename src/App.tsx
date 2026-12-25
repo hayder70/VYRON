@@ -374,7 +374,7 @@ export default function App() {
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.code === 'Space') {
+      if ((e.altKey && e.code === 'Space') || (e.ctrlKey && e.code === 'KeyK')) {
         e.preventDefault();
         setChrome((prev) => ({ ...prev, launcher: !prev.launcher }));
       } else if (e.key === 'Escape') {

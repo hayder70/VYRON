@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Segoe UI Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -376,5 +376,18 @@ input[type="range"].vyron-slider::-moz-range-thumb {
   .vyron-orbit-slow,
   .vyron-ambient-beam {
     animation: none;
+  }
+}
+
+/* Legible over bright parts of any wallpaper. */
+.vyron-fluid-node {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

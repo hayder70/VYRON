@@ -465,31 +465,6 @@ export function OrbitalCore({
                 )}
               </span>
             )}
-            {!isTimerMode && !isStopwatchMode && (alarmEnabled || alarmRinging || clockMode === 'alarm') && (
-              <button
-                type="button"
-                onClick={onToggleAlarm}
-                title={alarmEnabled ? `Alarm ${alarmDisplay12} (Click to turn off)` : 'Turn alarm on'}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9.5px] tracking-normal transition-all ${
-                  alarmRinging ? 'animate-pulse' : ''
-                }`}
-                style={{
-                  background: alarmRinging
-                    ? accent
-                    : alarmEnabled
-                      ? `rgba(${hexToRgbString(accent)}, 0.22)`
-                      : `rgba(${colorRgb}, 0.1)`,
-                  color: alarmRinging ? '#050913' : alarmEnabled ? accent : `rgba(${colorRgb}, 0.6)`,
-                }}
-              >
-                {alarmEnabled || alarmRinging ? (
-                  <Bell className="h-2.5 w-2.5" />
-                ) : (
-                  <BellOff className="h-2.5 w-2.5" />
-                )}
-                <span>{alarmDisplay12}</span>
-              </button>
-            )}
           </span>
 
           {/* MAIN DISPLAY AREA */}
@@ -516,83 +491,17 @@ export function OrbitalCore({
                 </span>
               </h1>
 
-              {/* Quick Preset Chips */}
-              <div className="mt-3 flex items-center gap-1.5">
-                {[
-                  { label: '1m', sec: 60 },
-                  { label: '5m', sec: 300 },
-                  { label: '10m', sec: 600 },
-                  { label: '25m', sec: 1500 },
-                ].map((p) => {
-                  const active = timerDurationSec === p.sec && !timerRunning;
-                  return (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => onSetTimerPreset(p.sec)}
-                      className="cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium transition-all hover:bg-white/15"
-                      style={{
-                        background: active
-                          ? `rgba(${hexToRgbString(accent)}, 0.24)`
-                          : `rgba(${colorRgb}, 0.08)`,
-                        color: active ? accent : `rgba(${colorRgb}, 0.78)`,
-                      }}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Start / Pause / Reset / Stop Ringing */}
-              <div className="mt-4 flex items-center gap-2">
-                {timerRinging ? (
-                  <button
-                    type="button"
-                    onClick={onStopTimerRing}
-                    className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-5 text-[12px] font-semibold shadow-lg transition-transform active:scale-95"
-                    style={{ backgroundColor: accent, color: '#050913' }}
-                  >
-                    <BellRing className="h-3.5 w-3.5 animate-bounce" />
-                    <span>Stop</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onToggleCountdownTimer}
-                    className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-5 text-[12px] font-semibold transition-transform active:scale-95"
-                    style={{
-                      backgroundColor: timerRunning
-                        ? `rgba(${colorRgb}, 0.16)`
-                        : accent,
-                      color: timerRunning ? clockColor : '#050913',
-                    }}
-                  >
-                    {timerRunning ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5 fill-current" />
-                        <span>Pause</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5 fill-current" />
-                        <span>Start</span>
-                      </>
-                    )}
-                  </button>
-                )}
-
+              {timerRinging && (
                 <button
                   type="button"
-                  onClick={onResetCountdownTimer}
-                  title="Reset Timer"
-                  aria-label="Reset Timer"
-                  className="vyron-fluid-node grid h-9 w-9 cursor-pointer place-items-center rounded-full"
-                  style={{ color: clockColor }}
+                  onClick={onStopTimerRing}
+                  className="mt-4 flex h-9 cursor-pointer items-center gap-2 rounded-full px-5 text-[12px] font-semibold shadow-lg transition-transform active:scale-95"
+                  style={{ backgroundColor: accent, color: '#050913' }}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <BellRing className="h-3.5 w-3.5 animate-bounce" />
+                  <span>{lang === 'ar' ? 'إيقاف' : 'Stop'}</span>
                 </button>
-              </div>
+              )}
             </div>
           ) : isStopwatchMode ? (
             <div className="flex flex-col items-center">
@@ -621,70 +530,6 @@ export function OrbitalCore({
                 </span>
               </h1>
 
-              {/* Start / Pause / Lap / Reset */}
-              <div className="mt-5 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onToggleStopwatch}
-                  className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-5 text-[12px] font-semibold transition-transform active:scale-95"
-                  style={{
-                    backgroundColor: stopwatchRunning
-                      ? `rgba(${colorRgb}, 0.16)`
-                      : accent,
-                    color: stopwatchRunning ? clockColor : '#050913',
-                  }}
-                >
-                  {stopwatchRunning ? (
-                    <>
-                      <Pause className="h-3.5 w-3.5 fill-current" />
-                      <span>{lang === 'ar' ? 'إيقاف' : 'Pause'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>{lang === 'ar' ? 'انطلاق' : 'Start'}</span>
-                    </>
-                  )}
-                </button>
-
-                {onLapStopwatch && (
-                  <button
-                    type="button"
-                    disabled={stopwatchMs === 0}
-                    onClick={onLapStopwatch}
-                    title={lang === 'ar' ? 'تسجيل دورة' : 'Record Lap'}
-                    aria-label={lang === 'ar' ? 'تسجيل دورة' : 'Record Lap'}
-                    className="vyron-fluid-node grid h-9 w-9 cursor-pointer place-items-center rounded-full disabled:cursor-not-allowed disabled:opacity-35"
-                    style={{ color: accent }}
-                  >
-                    <Flag className="h-3.5 w-3.5" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={onResetStopwatch}
-                  title="Reset Stopwatch"
-                  aria-label="Reset Stopwatch"
-                  className="vyron-fluid-node grid h-9 w-9 cursor-pointer place-items-center rounded-full"
-                  style={{ color: clockColor }}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              {stopwatchLaps.length > 0 && (
-                <div
-                  className="mt-2.5 flex items-center gap-2 rounded-full px-3 py-0.5 font-mono text-[10px] tabular-nums"
-                  style={{
-                    background: `rgba(${colorRgb}, 0.1)`,
-                    color: `rgba(${colorRgb}, 0.85)`,
-                  }}
-                >
-                  <span style={{ color: accent }}>#{stopwatchLaps.length}</span>
-                  <span>{formatRaceMs(stopwatchLaps[stopwatchLaps.length - 1])}</span>
-                </div>
-              )}
             </div>
           ) : clockMode === 'analog' ? (
             <div className="flex flex-col items-center">
@@ -805,7 +650,7 @@ export function OrbitalCore({
                       type="button"
                       onClick={() => onZoneChange(id)}
                       style={{
-                        color: active ? clockColor : `rgba(${colorRgb}, 0.52)`,
+                        color: active ? clockColor : `rgba(${colorRgb}, 0.82)`,
                       }}
                       className={`relative cursor-pointer py-0.5 text-[11.5px] whitespace-nowrap transition-all hover:opacity-100 ${textShadowClass} ${
                         active ? 'font-medium' : 'font-normal'
