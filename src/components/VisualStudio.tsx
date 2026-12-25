@@ -48,6 +48,7 @@ import {
   type VyronTheme,
 } from '../types/vyron';
 import { playAlarmPhrase } from '../utils/alarmSound';
+import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
 import { AlarmTimeTrigger2050 } from './TimePicker2050';
 
@@ -131,6 +132,7 @@ export function VisualStudio({
   onDownloadProject,
 }: VisualStudioProps) {
   const [activeTab, setActiveTab] = useState<StudioTab>('icons');
+  const [transparency, setTransparency] = useState(loadTransparency);
   const [failedWalls, setFailedWalls] = useState<Record<string, boolean>>({});
   const t = STUDIO_COPY[lang];
   const isRtl = lang === 'ar';
@@ -206,6 +208,27 @@ export function VisualStudio({
           );
         })}
       </div>
+
+      {/* Always in sight: how see-through the panels are */}
+      <label className="vyron-hairline vyron-text-primary flex flex-col gap-1.5 border-b px-4 py-2.5 text-[12px] font-medium">
+        <span className="flex justify-between">
+          <span>{lang === 'ar' ? 'شفافية اللوحات' : 'Panel transparency'}</span>
+          <span className="font-mono">{transparency}%</span>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={MAX_TRANSPARENCY}
+          value={transparency}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            setTransparency(value);
+            applyTransparency(value);
+          }}
+          className="w-full cursor-pointer"
+          style={{ accentColor: theme.accent }}
+        />
+      </label>
 
       {/* Organized Tab Body */}
       <div className="vyron-scroll flex flex-col gap-3.5 overflow-y-auto p-3.5">

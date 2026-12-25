@@ -391,3 +391,14 @@ input[type="range"].vyron-slider::-moz-range-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Panels are solid enough to read; the person chooses how see-through. */
+.vyron-glass,
+.vyron-bloom-panel {
+  background: rgba(var(--vyron-bg-rgb), var(--vyron-solid, 0.96)) !important;
+}
+
+.vyron-glass .vyron-text-muted,
+.vyron-glass .vyron-text-subtle {
+  color: color-mix(in srgb, var(--vyron-text) 84%, transparent);
+}
