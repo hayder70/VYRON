@@ -93,6 +93,8 @@ export interface DockAppItem {
   id: string;
   icon: AppIconId;
   label: string;
+  /** This circle's own colour. */
+  color?: string;
   /** Name written under the circle when names are shown. */
   short?: string;
   active?: boolean;

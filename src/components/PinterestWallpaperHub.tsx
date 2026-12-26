@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { hexToRgbString, type CustomWallpaper, type StudioLang } from '../types/vyron';
+import { linkWallpaper, loadsAsPicture } from '../utils/linkWallpaper';
 
 type HubTab = 'pinterest' | 'web' | 'upload' | 'library';
 
@@ -311,6 +312,16 @@ export function PinterestWallpaperHub({
     if (!trimmed) return;
     setWebLoading(true);
     setWebError(null);
+    // A link to the picture itself is used at once, with or without the server.
+    if (await loadsAsPicture(trimmed)) {
+      const wp = linkWallpaper(trimmed);
+      onSaveWallpaper(wp);
+      onApplyWallpaper(wp);
+      setWebUrl('');
+      setWebLoading(false);
+      onClose(); // show the new background straight away
+      return;
+    }
     try {
       const resp = await fetch(`/api/wallpaper/extract?url=${encodeURIComponent(trimmed)}`);
       const data = (await resp.json()) as { images?: ExtractedImage[]; error?: string };
@@ -325,7 +336,11 @@ export function PinterestWallpaperHub({
       }
       setWebResults(data.images);
     } catch {
-      setWebError(isAr ? 'تعذر جلب الصور من الموقع' : 'Could not extract images from site');
+      setWebError(
+        isAr
+          ? 'هذا رابط صفحة وليس صورة. في الموقع: انقر على الصورة بالزر الأيمن ثم «نسخ عنوان الصورة» والصقه هنا.'
+          : 'This is a page, not a picture. On the site, right-click the picture, choose "Copy image address" and paste it here.',
+      );
     } finally {
       setWebLoading(false);
     }

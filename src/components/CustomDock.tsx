@@ -47,6 +47,7 @@ interface CustomDockProps {
   onDropItems?: (app: DockAppItem, ids: string[]) => void;
   onReorder: (fromId: string, toId: string) => void;
   showNames?: boolean;
+  onPickColor: (app: DockAppItem) => void;
 }
 
 const CORNER_POSITIONS = new Set<DockPosition>([
@@ -224,6 +225,7 @@ export function CustomDock({
   onDropItems,
   onReorder,
   showNames = false,
+  onPickColor,
 }: CustomDockProps) {
   const [dragRailS, setDragRailS] = useState<number | null>(null);
   const [isDraggingRail, setIsDraggingRail] = useState(false);
@@ -258,6 +260,10 @@ export function CustomDock({
   // A circle can be dragged onto another to trade places; library items can be dropped on a section.
   const dropProps = (app: DockAppItem) => ({
     'data-dock-item': true,
+    onContextMenu: (e: React.MouseEvent) => {
+      e.preventDefault();
+      onPickColor(app);
+    },
     draggable: !layoutLocked,
     onDragStart: (e: React.DragEvent) => {
       e.dataTransfer.setData(DOCK_DRAG_TYPE, app.id);
@@ -552,9 +558,9 @@ export function CustomDock({
                   shape={iconShape}
                   triangleInverted={idx % 2 === 0}
                   glyphRotation={-itemAngle}
-                  bgColor={iconBgColor}
-                  glyphColor={iconGlyphColor}
-                  opacity={iconOpacity}
+                  bgColor={app.color ?? iconBgColor}
+                  glyphColor={app.color ? '#ffffff' : iconGlyphColor}
+                  opacity={app.color ? Math.max(iconOpacity ?? 72, 88) : iconOpacity}
                   isLight={isLight}
                 />
                 {app.active && (
@@ -828,9 +834,9 @@ export function CustomDock({
                   shape={iconShape}
                   triangleInverted={idx % 2 === 0}
                   glyphRotation={-itemAngle}
-                  bgColor={iconBgColor}
-                  glyphColor={iconGlyphColor}
-                  opacity={iconOpacity}
+                  bgColor={app.color ?? iconBgColor}
+                  glyphColor={app.color ? '#ffffff' : iconGlyphColor}
+                  opacity={app.color ? Math.max(iconOpacity ?? 72, 88) : iconOpacity}
                   isLight={isLight}
                 />
                 {app.active && (
@@ -1013,9 +1019,9 @@ export function CustomDock({
                   shape={iconShape}
                   triangleInverted={idx % 2 === 0}
                   glyphRotation={-itemAngle}
-                  bgColor={iconBgColor}
-                  glyphColor={iconGlyphColor}
-                  opacity={iconOpacity}
+                  bgColor={app.color ?? iconBgColor}
+                  glyphColor={app.color ? '#ffffff' : iconGlyphColor}
+                  opacity={app.color ? Math.max(iconOpacity ?? 72, 88) : iconOpacity}
                   isLight={isLight}
                 />
                 {app.active && (

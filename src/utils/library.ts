@@ -31,6 +31,8 @@ export interface Library {
   order: string[];
   /** Write each section's name under its dock circle. */
   showLabels: boolean;
+  /** A colour of its own for a dock circle, by section or app id. */
+  iconColors: Record<string, string>;
 }
 
 const KEY = 'vyron.library.v1';
@@ -120,7 +122,7 @@ export function importKnown(lib: Library, groups: DesktopGroup[], dockApps: Dock
 }
 
 export function loadLibrary(): Library {
-  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [], order: [], showLabels: false };
+  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [], order: [], showLabels: false, iconColors: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (!raw || typeof raw !== 'object') return empty;
@@ -145,6 +147,11 @@ export function loadLibrary(): Library {
       custom,
       order: (Array.isArray(raw.order) ? raw.order : []).filter((s: unknown) => typeof s === 'string'),
       showLabels: raw.showLabels === true,
+      iconColors: Object.fromEntries(
+        Object.entries((raw.iconColors ?? {}) as Record<string, unknown>).filter(
+          (e): e is [string, string] => typeof e[1] === 'string' && /^#[0-9a-f]{6}$/i.test(e[1]),
+        ),
+      ),
       seen: (Array.isArray(raw.seen) ? raw.seen : []).filter((s: unknown) => typeof s === 'string'),
     };
   } catch {

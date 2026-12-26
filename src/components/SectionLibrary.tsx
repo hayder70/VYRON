@@ -24,6 +24,7 @@ interface Props {
   onMove: (ids: string[], sectionId: string) => void;
   onClose: () => void;
   onSwapSections: (a: string, b: string) => void;
+  onPickColor: (sectionId: string) => void;
   onToast: (message: string, onUndo?: () => void) => void;
 }
 
@@ -38,7 +39,7 @@ const ICONS: Record<string, typeof FileIcon> = {
   ai: Sparkles,
 };
 
-export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection, onChange, onMove, onSwapSections, onClose, onToast }: Props) {
+export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection, onChange, onMove, onSwapSections, onPickColor, onClose, onToast }: Props) {
   const ar = lang === 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const sections = allSections(library);
@@ -237,6 +238,10 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
             </button>
           );
         })}
+        <button type="button" onClick={() => onPickColor(section.id)} className={toolButton}>
+          <span className="h-3.5 w-3.5 rounded-full" style={{ background: library.iconColors[section.id] ?? accent }} />
+          {t('Icon colour', 'لون الأيقونة')}
+        </button>
         <button type="button" onClick={() => onChange({ ...library, order: [] })} className={toolButton}>
           {t('Original order', 'الترتيب الأصلي')}
         </button>

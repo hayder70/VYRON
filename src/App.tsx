@@ -43,8 +43,10 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
+import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
 import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadWidgets, saveWidgets, type WidgetKind, type Widgets } from './components/DeskWidgets';
+import { ICON_COLORS, IconColorPicker } from './components/IconColorPicker';
 import { SectionLibrary } from './components/SectionLibrary';
 import { allSections, importKnown, loadLibrary, saveLibrary, swap, type Library } from './utils/library';
 
@@ -391,6 +393,7 @@ export default function App() {
         e.preventDefault();
         setChrome((prev) => ({ ...prev, launcher: !prev.launcher }));
       } else if (e.key === 'Escape') {
+        setWallpaperHubOpen(false);
         setClockSettingsOpen(false);
         setModal({ type: 'closed' });
         setActiveGroupId(null);
@@ -848,6 +851,7 @@ export default function App() {
         short: studioLang === 'ar' ? s.titleAr : s.title,
         label: `${studioLang === 'ar' ? s.titleAr : s.title} · ${library.items.filter((i) => i.section === s.id).length}`,
         active: s.id === openSection,
+        color: library.iconColors[s.id],
       })),
     [library, openSection, studioLang],
   );
@@ -874,6 +878,14 @@ export default function App() {
     },
     [library.dockMode, handleSwapSections, dockApps, showToast, studioLang],
   );
+
+  const [colorTarget, setColorTarget] = useState<string | null>(null);
+  const closeColorPicker = useCallback(() => setColorTarget(null), []);
+  const dockItems = sectionMode
+    ? sectionDockApps
+    : dockApps.map((a) => ({ ...a, color: library.iconColors[a.id] }));
+  const setIconColors = (next: Record<string, string>) => setLibrary((prev) => ({ ...prev, iconColors: next }));
+  const colorItem = dockItems.find((a) => a.id === colorTarget);
 
   const closeLibrary = useCallback(() => setOpenSection(null), []);
 
@@ -1115,6 +1127,28 @@ export default function App() {
     },
     [theme.customWallpaperUrl],
   );
+
+  // ===== A PICTURE DRAGGED IN FROM A WEB PAGE =====
+  useEffect(() => {
+    const over = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('text/uri-list')) e.preventDefault();
+    };
+    const drop = (e: DragEvent) => {
+      const link = e.dataTransfer?.getData('text/uri-list').split('\n')[0]?.trim() ?? '';
+      if (!/^https?:\/\//i.test(link) || e.dataTransfer?.files.length) return;
+      e.preventDefault();
+      void loadsAsPicture(link).then((ok) => {
+        if (ok) handleApplyCustomWallpaper(linkWallpaper(link));
+        else showToast(studioLang === 'ar' ? 'هذا الرابط ليس صورة' : 'That link is not a picture');
+      });
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+    };
+  }, [handleApplyCustomWallpaper, showToast, studioLang]);
 
   const handleToggleCustomWallpaperTone = useCallback((id: string) => {
     setCustomWallpapers((prev) =>
@@ -1422,7 +1456,8 @@ export default function App() {
       {/* 4. Dynamic Orbital Dock (All 8 Anchors + Symmetrical Corner Triangles + Continuous Wall Climb) */}
       <CustomDock
         visible={chrome.dock}
-        dockApps={sectionMode ? sectionDockApps : dockApps}
+        dockApps={dockItems}
+        onPickColor={(app) => setColorTarget(app.id)}
         sectionMode={sectionMode}
         onReorder={handleReorderDock}
         showNames={library.showLabels}
@@ -1476,7 +1511,30 @@ export default function App() {
           onMove={handleMoveItems}
           onClose={closeLibrary}
           onSwapSections={handleSwapSections}
+          onPickColor={setColorTarget}
           onToast={showToast}
+        />
+      )}
+
+      {colorItem && (
+        <IconColorPicker
+          name={colorItem.short ?? colorItem.label}
+          value={colorItem.color}
+          lang={studioLang}
+          onPick={(color) => {
+            const next = { ...library.iconColors };
+            if (color) next[colorItem.id] = color;
+            else delete next[colorItem.id];
+            setIconColors(next);
+          }}
+          onEachDifferent={() =>
+            setIconColors({
+              ...library.iconColors,
+              ...Object.fromEntries(dockItems.map((a, i) => [a.id, ICON_COLORS[(i * 5) % ICON_COLORS.length]])),
+            })
+          }
+          onResetAll={() => setIconColors({})}
+          onClose={closeColorPicker}
         />
       )}
 
