@@ -87,6 +87,7 @@ export default function App() {
           alarmTime: parsed.alarmTime ?? DEFAULT_THEME.alarmTime,
           alarmTone: parsed.alarmTone ?? DEFAULT_THEME.alarmTone,
           showClockButton: parsed.showClockButton !== false,
+          showClockGear: parsed.showClockGear ?? DEFAULT_THEME.showClockGear,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
@@ -955,6 +956,7 @@ export default function App() {
         alarmTime: prev.alarmTime,
         alarmTone: prev.alarmTone,
         showClockButton: prev.showClockButton,
+        showClockGear: prev.showClockGear,
         timerDurationSec: prev.timerDurationSec,
         timerTone: prev.timerTone,
         layoutLocked: prev.layoutLocked,
@@ -1226,6 +1228,7 @@ export default function App() {
         alarmTime={activeTheme.alarmTime}
         alarmRinging={alarmRinging}
         showClockButton={activeTheme.showClockButton}
+        showSettingsButton={activeTheme.showClockGear}
         timerDurationSec={activeTheme.timerDurationSec}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}

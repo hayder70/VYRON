@@ -654,6 +654,17 @@ export function VisualStudio({
                   style={{ accentColor: theme.accent }}
                 />
               </label>
+              <div className="vyron-inner-surface flex items-center justify-between gap-3 rounded-lg p-2.5">
+                <span className="vyron-text-primary text-[11px]">
+                  {lang === 'ar' ? 'زر الإعدادات على سطح المكتب (على الساعة)' : 'Settings button on the desktop (on the clock)'}
+                </span>
+                <SwitchButton
+                  label={lang === 'ar' ? 'زر الإعدادات على سطح المكتب' : 'Settings button on the desktop'}
+                  checked={theme.showClockGear}
+                  accent={theme.accent}
+                  onToggle={() => onUpdateTheme({ showClockGear: !theme.showClockGear })}
+                />
+              </div>
             </section>
 
             {/* Countdown Timer Section (Independent Duration & Ringtone) */}

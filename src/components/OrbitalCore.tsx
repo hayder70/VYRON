@@ -57,6 +57,7 @@ interface OrbitalCoreProps {
   locationLabel?: string;
   layoutLocked: boolean;
   onOpenSettings: () => void;
+  showSettingsButton: boolean;
   onToggleAlarm: () => void;
   onToggleCountdownTimer: () => void;
   onResetCountdownTimer: () => void;
@@ -172,6 +173,7 @@ export function OrbitalCore({
   locationLabel,
   layoutLocked,
   onOpenSettings,
+  showSettingsButton,
   onToggleAlarm,
   onToggleCountdownTimer,
   onResetCountdownTimer,
@@ -370,6 +372,7 @@ export function OrbitalCore({
         style={surfaceStyle}
       >
         {/* The clock's own settings */}
+        {showSettingsButton && (
         <button
           type="button"
           onClick={onOpenSettings}
@@ -380,6 +383,7 @@ export function OrbitalCore({
         >
           <Settings className="h-3.5 w-3.5" />
         </button>
+        )}
 
         {/* Subtle Drag Handle (visible on hover when unlocked) */}
         {!layoutLocked && (
