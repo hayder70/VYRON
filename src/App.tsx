@@ -44,7 +44,7 @@ import {
   type WorkspaceZone,
 } from './types/vyron';
 import { SectionLibrary } from './components/SectionLibrary';
-import { allSections, importKnown, loadLibrary, saveLibrary, type Library } from './utils/library';
+import { allSections, importKnown, loadLibrary, saveLibrary, swap, type Library } from './utils/library';
 
 const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
 const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
@@ -813,10 +813,34 @@ export default function App() {
       allSections(library).map((s) => ({
         id: s.id,
         icon: s.icon,
+        short: studioLang === 'ar' ? s.titleAr : s.title,
         label: `${studioLang === 'ar' ? s.titleAr : s.title} · ${library.items.filter((i) => i.section === s.id).length}`,
         active: s.id === openSection,
       })),
     [library, openSection, studioLang],
+  );
+
+  const handleSwapSections = useCallback(
+    (a: string, b: string) => {
+      if (a === b) return;
+      const before = library;
+      const sections = allSections(library);
+      if (!sections.some((s) => s.id === a) || !sections.some((s) => s.id === b)) return;
+      setLibrary({ ...library, order: swap(sections, a, b).map((s) => s.id) });
+      showToast(studioLang === 'ar' ? 'تم تبديل المكانين' : 'Places swapped', () => setLibrary(before));
+    },
+    [library, showToast, studioLang],
+  );
+
+  const handleReorderDock = useCallback(
+    (a: string, b: string) => {
+      if (library.dockMode === 'sections') return handleSwapSections(a, b);
+      if (a === b) return;
+      const before = dockApps;
+      setDockApps(swap(dockApps, a, b));
+      showToast(studioLang === 'ar' ? 'تم تبديل المكانين' : 'Places swapped', () => setDockApps(before));
+    },
+    [library.dockMode, handleSwapSections, dockApps, showToast, studioLang],
   );
 
   const closeLibrary = useCallback(() => setOpenSection(null), []);
@@ -891,7 +915,7 @@ export default function App() {
   const handleResetDefaults = useCallback(() => {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
-    setLibrary((prev) => ({ ...prev, dockMode: 'sections' }));
+    setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showNames: true }));
     setOpenSection(null);
     setTheme(DEFAULT_THEME);
     setActivePresetId('eclipse');
@@ -1334,6 +1358,8 @@ export default function App() {
         visible={chrome.dock}
         dockApps={sectionMode ? sectionDockApps : dockApps}
         sectionMode={sectionMode}
+        onReorder={handleReorderDock}
+        showNames={library.showNames}
         onActivate={(app) => {
           if (sectionMode) setOpenSection((s) => (s === app.id ? null : app.id));
           else showToast(`Launched: ${app.label}`);
@@ -1383,6 +1409,7 @@ export default function App() {
           onChange={setLibrary}
           onMove={handleMoveItems}
           onClose={closeLibrary}
+          onSwapSections={handleSwapSections}
           onToast={showToast}
         />
       )}

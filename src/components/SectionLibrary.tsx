@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppWindow, Check, Film, File as FileIcon, FolderPlus, Image as ImageIcon, Music2, Sparkles, Trash2, Upload, Wand2, X } from 'lucide-react';
+import { AppWindow, Check, ChevronLeft, ChevronRight, Film, File as FileIcon, FolderPlus, Image as ImageIcon, Music2, Sparkles, Trash2, Upload, Wand2, X } from 'lucide-react';
 import {
   allSections,
   classify,
@@ -11,6 +11,8 @@ import {
 import type { StudioLang } from '../types/vyron';
 
 export const DRAG_TYPE = 'application/x-vyron-items';
+/** A dock circle or section name being dragged to another place. */
+export const DOCK_DRAG_TYPE = 'application/x-vyron-dock';
 
 interface Props {
   library: Library;
@@ -21,6 +23,7 @@ interface Props {
   onChange: (next: Library) => void;
   onMove: (ids: string[], sectionId: string) => void;
   onClose: () => void;
+  onSwapSections: (a: string, b: string) => void;
   onToast: (message: string, onUndo?: () => void) => void;
 }
 
@@ -35,7 +38,7 @@ const ICONS: Record<string, typeof FileIcon> = {
   ai: Sparkles,
 };
 
-export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection, onChange, onMove, onClose, onToast }: Props) {
+export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection, onChange, onMove, onSwapSections, onClose, onToast }: Props) {
   const ar = lang === 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const sections = allSections(library);
@@ -190,19 +193,23 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
             key={s.id}
             type="button"
             onClick={() => onOpenSection(s.id)}
+            draggable
+            onDragStart={(e) => e.dataTransfer.setData(DOCK_DRAG_TYPE, s.id)}
             onDragOver={(e) => {
-              if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+              if (![DRAG_TYPE, DOCK_DRAG_TYPE].some((k) => e.dataTransfer.types.includes(k))) return;
               e.preventDefault();
               setOver(s.id);
             }}
             onDragLeave={() => setOver(null)}
             onDrop={(e) => {
+              const from = e.dataTransfer.getData(DOCK_DRAG_TYPE);
               const data = e.dataTransfer.getData(DRAG_TYPE);
-              if (!data) return;
+              if (!data && !from) return;
               e.preventDefault();
               e.stopPropagation();
               setOver(null);
-              move(data.split(','), s.id);
+              if (from) onSwapSections(from, s.id);
+              else move(data.split(','), s.id);
             }}
             className={`${toolButton} ${s.id === section.id || over === s.id ? 'vyron-accent-ring vyron-accent-soft' : ''}`}
           >
@@ -211,6 +218,33 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
           </button>
         ))}
       </nav>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="vyron-text-muted text-[11px]">{t('Place of this section', 'مكان هذا القسم')}</span>
+        {([-1, 1] as const).map((step) => {
+          const other = sections[sections.indexOf(section) + step];
+          const Arrow = (step < 0) !== ar ? ChevronLeft : ChevronRight;
+          return (
+            <button
+              key={step}
+              type="button"
+              disabled={!other}
+              onClick={() => other && onSwapSections(section.id, other.id)}
+              aria-label={step < 0 ? t('Move earlier', 'تقديم') : t('Move later', 'تأخير')}
+              className={`${toolButton} !px-2 disabled:cursor-default disabled:opacity-35`}
+            >
+              <Arrow className="h-3.5 w-3.5" />
+            </button>
+          );
+        })}
+        <button type="button" onClick={() => onChange({ ...library, order: [] })} className={toolButton}>
+          {t('Original order', 'الترتيب الأصلي')}
+        </button>
+        <label className="vyron-text-primary flex cursor-pointer items-center gap-1.5 text-[11.5px]">
+          <input type="checkbox" checked={library.showNames} onChange={() => onChange({ ...library, showNames: !library.showNames })} />
+          {t('Names under icons', 'الأسماء تحت الأيقونات')}
+        </label>
+      </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" onClick={() => fileInput.current?.click()} className={toolButton}>
@@ -270,6 +304,19 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
               key={item.id}
               draggable
               onDragStart={(e) => e.dataTransfer.setData(DRAG_TYPE, dragIds(item.id).join(','))}
+              onDrop={(e) => {
+                const ids = e.dataTransfer.getData(DRAG_TYPE).split(',');
+                if (!ids[0] || ids.includes(item.id)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                // Take the other's place: before it when coming from later, after it when coming from earlier.
+                const all = library.items;
+                const moving = all.filter((i) => ids.includes(i.id));
+                const rest = all.filter((i) => !ids.includes(i.id));
+                const forward = all.findIndex((i) => i.id === ids[0]) < all.findIndex((i) => i.id === item.id);
+                const at = rest.findIndex((i) => i.id === item.id) + (forward ? 1 : 0);
+                onChange({ ...library, items: [...rest.slice(0, at), ...moving, ...rest.slice(at)] });
+              }}
               className={`vyron-inner-surface vyron-inner-hover relative rounded-2xl ${picked ? 'vyron-accent-ring vyron-accent-soft' : ''}`}
             >
               <button
@@ -335,7 +382,7 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
           </>
         ) : (
           <span className="vyron-text-muted text-[11px]">
-            {t('Drag items onto a section or a dock circle to move them.', 'اسحب العناصر إلى قسم أو إلى دائرة في الشريط لنقلها.')}
+            {t('Drag an item to reorder it or onto a circle to move it. Drag circles or section names to swap them.', 'اسحب العنصر لترتيبه أو إلى دائرة لنقله. اسحب الدوائر أو أسماء الأقسام لتبديل أماكنها.')}
           </span>
         )}
       </footer>

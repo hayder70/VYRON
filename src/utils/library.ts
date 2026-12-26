@@ -27,6 +27,10 @@ export interface Library {
   custom: { id: string; title: string }[];
   /** Names already imported once, so removed entries do not come back. */
   seen: string[];
+  /** Section ids in the order the user arranged them. */
+  order: string[];
+  /** Write each section's name under its dock circle. */
+  showNames: boolean;
 }
 
 const KEY = 'vyron.library.v1';
@@ -42,10 +46,25 @@ export const BUILTIN_SECTIONS: LibrarySection[] = [
 ];
 
 export function allSections(lib: Library): LibrarySection[] {
-  return [
+  const all: LibrarySection[] = [
     ...BUILTIN_SECTIONS,
     ...lib.custom.map((c) => ({ id: c.id, title: c.title, titleAr: c.title, icon: 'sec-files' as const })),
   ];
+  const rank = (id: string) => {
+    const at = lib.order.indexOf(id);
+    return at < 0 ? lib.order.length : at;
+  };
+  return all.sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/** Two entries trade places; every other one stays where it was. */
+export function swap<T extends { id: string }>(list: T[], a: string, b: string): T[] {
+  const i = list.findIndex((x) => x.id === a);
+  const j = list.findIndex((x) => x.id === b);
+  if (i < 0 || j < 0 || i === j) return list;
+  const next = [...list];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
 }
 
 const EXTENSIONS: Record<string, string[]> = {
@@ -101,7 +120,7 @@ export function importKnown(lib: Library, groups: DesktopGroup[], dockApps: Dock
 }
 
 export function loadLibrary(): Library {
-  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [] };
+  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [], order: [], showNames: true };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (!raw || typeof raw !== 'object') return empty;
@@ -124,6 +143,8 @@ export function loadLibrary(): Library {
       dockMode: raw.dockMode === 'apps' ? 'apps' : 'sections',
       items,
       custom,
+      order: (Array.isArray(raw.order) ? raw.order : []).filter((s: unknown) => typeof s === 'string'),
+      showNames: raw.showNames !== false,
       seen: (Array.isArray(raw.seen) ? raw.seen : []).filter((s: unknown) => typeof s === 'string'),
     };
   } catch {

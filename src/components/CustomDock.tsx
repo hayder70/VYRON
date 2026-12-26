@@ -8,7 +8,7 @@ import type {
   IconStyle,
   WindowPosition,
 } from '../types/vyron';
-import { DRAG_TYPE } from './SectionLibrary';
+import { DOCK_DRAG_TYPE, DRAG_TYPE } from './SectionLibrary';
 import { SquircleAppIcon } from './AppIcons';
 
 interface CustomDockProps {
@@ -45,6 +45,8 @@ interface CustomDockProps {
   sectionMode?: boolean;
   onActivate: (app: DockAppItem) => void;
   onDropItems?: (app: DockAppItem, ids: string[]) => void;
+  onReorder: (fromId: string, toId: string) => void;
+  showNames?: boolean;
 }
 
 const CORNER_POSITIONS = new Set<DockPosition>([
@@ -220,6 +222,8 @@ export function CustomDock({
   sectionMode = false,
   onActivate,
   onDropItems,
+  onReorder,
+  showNames = false,
 }: CustomDockProps) {
   const [dragRailS, setDragRailS] = useState<number | null>(null);
   const [isDraggingRail, setIsDraggingRail] = useState(false);
@@ -251,20 +255,30 @@ export function CustomDock({
 
   if (!visible) return null;
 
-  const dropProps = (app: DockAppItem) =>
-    sectionMode
-      ? {
-          onDragOver: (e: React.DragEvent) => {
-            if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault();
-          },
-          onDrop: (e: React.DragEvent) => {
-            const data = e.dataTransfer.getData(DRAG_TYPE);
-            if (!data) return;
-            e.preventDefault();
-            onDropItems?.(app, data.split(','));
-          },
-        }
-      : {};
+  // A circle can be dragged onto another to trade places; library items can be dropped on a section.
+  const dropProps = (app: DockAppItem) => ({
+    'data-dock-item': true,
+    draggable: !layoutLocked,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.setData(DOCK_DRAG_TYPE, app.id);
+      e.dataTransfer.effectAllowed = 'move';
+    },
+    onDragOver: (e: React.DragEvent) => {
+      const types = e.dataTransfer.types;
+      if (types.includes(DOCK_DRAG_TYPE) || (sectionMode && types.includes(DRAG_TYPE))) e.preventDefault();
+    },
+    onDrop: (e: React.DragEvent) => {
+      const from = e.dataTransfer.getData(DOCK_DRAG_TYPE);
+      const items = e.dataTransfer.getData(DRAG_TYPE);
+      if (!from && !items) return;
+      e.preventDefault();
+      if (from) onReorder(from, app.id);
+      else if (sectionMode) onDropItems?.(app, items.split(','));
+    },
+  });
+  const nameStyle: React.CSSProperties = showNames
+    ? { opacity: 1, width: 62, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, fontSize: 10, padding: '2px 4px', borderRadius: 8 }
+    : {};
   const addLabel = sectionMode ? 'Open the library' : 'Pin or remove horizon apps';
 
   const isCorner = CORNER_POSITIONS.has(position);
@@ -307,8 +321,8 @@ export function CustomDock({
 
     const handleRailPointerDown = (e: React.PointerEvent<HTMLElement>) => {
       if (layoutLocked || e.button !== 0) return;
-      // Ignore clicking unpin buttons
-      if ((e.target as HTMLElement).closest('[data-unpin-btn]')) return;
+      // Unpin buttons and circles (which are dragged to trade places) do not move the whole dock
+      if ((e.target as HTMLElement).closest('[data-unpin-btn], [data-dock-item]')) return;
       suppressClickRef.current = false;
       railDragRef.current = {
         pointerId: e.pointerId,
@@ -321,6 +335,14 @@ export function CustomDock({
         halfSpan,
       };
       // Capture only once drag threshold is passed so normal clicks fire cleanly
+      // (the handle is too small for that: a quick drag would leave it before any move is seen).
+      if ((e.target as Element).closest('[data-dock-grip]')) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      }
     };
 
     const handleRailPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -439,7 +461,8 @@ export function CustomDock({
         {/* Subtle center grip handle riding cleanly alongside the dock */}
         {!layoutLocked && (
           <div
-            title="Drag left or right — icons glide smoothly up the edges one by one"
+            data-dock-grip
+            title="Drag this handle to move the whole dock"
             className="pointer-events-auto fixed z-37 flex h-6 w-6 cursor-grab items-center justify-center rounded-full opacity-40 backdrop-blur-md transition-opacity duration-200 hover:!opacity-100 active:cursor-grabbing"
             style={{
               left: `${centerSample.x - centerSample.nx * (orbBoxSize * 0.68)}px`,
@@ -480,7 +503,7 @@ export function CustomDock({
 
           // Position tooltip strictly inward toward the screen center
           const tooltipShiftX = pt.nx * (orbBoxSize * 0.72 + 12);
-          const tooltipShiftY = pt.ny * (orbBoxSize * 0.72 + 10);
+          const tooltipShiftY = pt.ny * (orbBoxSize * 0.72 + (showNames ? 16 : 10));
 
           return (
             <div
@@ -504,9 +527,10 @@ export function CustomDock({
                   color: isLight ? '#0f172a' : '#f7f4ee',
                   boxShadow: '0 8px 22px rgba(0,0,0,0.45)',
                   transform: `translate(-50%, -50%) rotate(${-itemAngle}deg) translate(${tooltipShiftX}px, ${tooltipShiftY}px)`,
+                  ...nameStyle,
                 }}
               >
-                {app.label}
+                {showNames ? (app.short ?? app.label) : app.label}
               </span>
 
               <button
@@ -782,9 +806,10 @@ export function CustomDock({
                   color: isLight ? '#0f172a' : '#f7f4ee',
                   boxShadow: '0 8px 22px rgba(0,0,0,0.45)',
                   transform: `translate(-50%, -50%) rotate(${-itemAngle}deg) translate(${tooltipShiftX}px, ${tooltipShiftY}px)`,
+                  ...nameStyle,
                 }}
               >
-                {app.label}
+                {showNames ? (app.short ?? app.label) : app.label}
               </span>
 
               <button
@@ -966,9 +991,10 @@ export function CustomDock({
                   color: isLight ? '#0f172a' : '#f7f4ee',
                   boxShadow: '0 8px 22px rgba(0,0,0,0.45)',
                   transform: itemAngle !== 0 ? `rotate(${-itemAngle}deg)` : undefined,
+                  ...(isVertical ? { opacity: showNames ? 1 : undefined } : nameStyle),
                 }}
               >
-                {app.label}
+                {showNames ? (app.short ?? app.label) : app.label}
               </span>
 
               <button
