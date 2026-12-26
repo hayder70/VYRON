@@ -53,6 +53,7 @@ import {
 import { playAlarmPhrase } from '../utils/alarmSound';
 import { SceneControl } from './SceneControl';
 import { ClockDeskControl } from './ClockDeskControl';
+import { BrandingControl } from './BrandingControl';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
 import type { WidgetKind } from './DeskWidgets';
@@ -1139,6 +1140,7 @@ export function VisualStudio({
         {/* ================= TAB 4: MOUSE MOVE/PIN, GROUPS, LAYERS & ACTIONS ================= */}
         {activeTab === 'layout' && (
           <>
+            <BrandingControl theme={theme} onUpdate={onUpdateTheme} lang={lang} />
             <ClockDeskControl theme={theme} onUpdate={onUpdateTheme} lang={lang} />
             {/* Prominent Free Mouse Move & Pin Lock Control */}
             <section className="flex flex-col gap-2">

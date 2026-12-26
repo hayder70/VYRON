@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
   Unlock,
 } from 'lucide-react';
-import { VyronMark } from './AppIcons';
+import { BrandLogo, type BrandingMode } from './BrandLogo';
 import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 
 interface FloatingTopBarProps {
@@ -27,6 +27,7 @@ interface FloatingTopBarProps {
   lang?: 'en' | 'ar';
   wallpaperHubOpen?: boolean;
   logoCustomPos?: WindowPosition;
+  brandingMode: BrandingMode;
   onMoveLogoCustom: (pos: WindowPosition) => void;
   onToggleLock: () => void;
   onZoneChange: (zone: WorkspaceZone) => void;
@@ -60,6 +61,7 @@ export function FloatingTopBar({
   lang = 'en',
   wallpaperHubOpen = false,
   logoCustomPos,
+  brandingMode,
   onMoveLogoCustom,
   onToggleLock,
   onOpenWallpaperHub,
@@ -83,8 +85,6 @@ export function FloatingTopBar({
   } | null>(null);
 
   if (!visible) return null;
-
-  const textShadowClass = isLight ? 'vyron-float-text-light' : 'vyron-float-text';
 
   const handleLogoDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (layoutLocked || e.button !== 0) return;
@@ -140,58 +140,7 @@ export function FloatingTopBar({
           layoutLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         }`}
       >
-        <VyronMark accent={accent} violet={violet} size={38} isLight={isLight} />
-        <span
-          aria-hidden="true"
-          className="h-8 w-[1px] shrink-0"
-          style={{
-            background: isLight
-              ? `linear-gradient(180deg, transparent, rgba(15,23,42,0.28), transparent)`
-              : `linear-gradient(180deg, transparent, ${accent}88, transparent)`,
-          }}
-        />
-        <div className="inline-flex flex-col items-stretch leading-none">
-          <span
-            className={`text-center text-[16px] font-semibold tracking-[0.34em] whitespace-nowrap ${textShadowClass}`}
-            style={{
-              paddingLeft: '0.34em',
-              backgroundImage: isLight
-                ? `linear-gradient(180deg, #0f172a 0%, #334155 100%)`
-                : `linear-gradient(180deg, #FFFFFF 0%, ${violet} 65%, ${accent} 100%)`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            VYRON
-          </span>
-          <span
-            className="mt-1.5 flex w-full items-center justify-between gap-2 text-[7px] font-semibold tracking-[0.2em] whitespace-nowrap uppercase"
-            style={{
-              color: isLight ? 'rgba(15,23,42,0.68)' : violet,
-              opacity: isLight ? 0.85 : 0.88,
-            }}
-          >
-            <span
-              aria-hidden="true"
-              className="h-[1px] flex-1"
-              style={{
-                background: isLight
-                  ? 'linear-gradient(90deg, transparent, rgba(15,23,42,0.45))'
-                  : `linear-gradient(90deg, transparent, ${accent}aa)`,
-              }}
-            />
-            <span className="shrink-0 pl-[0.2em]">by URUK ARC-7</span>
-            <span
-              aria-hidden="true"
-              className="h-[1px] flex-1"
-              style={{
-                background: isLight
-                  ? 'linear-gradient(270deg, transparent, rgba(15,23,42,0.45))'
-                  : `linear-gradient(270deg, transparent, ${accent}aa)`,
-              }}
-            />
-          </span>
-        </div>
+        <BrandLogo mode={brandingMode} isLight={isLight} />
       </div>
 
       {/* Right: Quiet translucent corner action orbs */}

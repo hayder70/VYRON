@@ -99,6 +99,7 @@ export default function App() {
           clockSeconds: parsed.clockSeconds ?? DEFAULT_THEME.clockSeconds,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
+          brandingMode: parsed.brandingMode === 'emblem' || parsed.brandingMode === 'hidden' ? parsed.brandingMode : 'full',
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
           dockArrangement: parsed.dockArrangement ?? DEFAULT_THEME.dockArrangement,
           showBackground: parsed.showBackground ?? DEFAULT_THEME.showBackground,
@@ -1401,6 +1402,7 @@ export default function App() {
         lang={studioLang}
         wallpaperHubOpen={wallpaperHubOpen}
         logoCustomPos={activeTheme.logoCustomPos}
+        brandingMode={activeTheme.brandingMode ?? 'full'}
         onMoveLogoCustom={(pos) => handleUpdateTheme({ logoCustomPos: pos })}
         onToggleLock={() => {
           const next = !theme.layoutLocked;
