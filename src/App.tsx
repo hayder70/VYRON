@@ -133,6 +133,7 @@ export default function App() {
   const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
   const [studioOpen, setStudioOpen] = useState(false);
+  const [clockSettingsOpen, setClockSettingsOpen] = useState(false);
   const [studioLang, setStudioLang] = useState<StudioLang>('en');
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>('overview');
@@ -385,6 +386,7 @@ export default function App() {
         e.preventDefault();
         setChrome((prev) => ({ ...prev, launcher: !prev.launcher }));
       } else if (e.key === 'Escape') {
+        setClockSettingsOpen(false);
         setModal({ type: 'closed' });
         setActiveGroupId(null);
         setChrome((prev) =>
@@ -1257,6 +1259,10 @@ export default function App() {
           showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
         }}
         onOpenLauncher={() => handleToggleChrome('launcher')}
+        onOpenSettings={() => {
+          setStudioOpen(false);
+          setClockSettingsOpen((o) => !o);
+        }}
       />
 
       {/* 2. Whisper Corner Chrome (Draggable Logo + Quick Lock/Pin Button) */}
@@ -1439,6 +1445,47 @@ export default function App() {
         onResetStopwatch={handleResetStopwatch}
         onLapStopwatch={handleLapStopwatch}
         onToggleOpen={() => setStudioOpen((o) => !o)}
+        onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onUpdateTheme={handleUpdateTheme}
+        onPreviewTheme={handlePreviewTheme}
+        onClearPreview={handleClearPreview}
+        onApplyPreset={handleApplyPreset}
+        onToggleGroupVisible={handleToggleGroupVisible}
+        onDeleteGroup={handleDeleteGroup}
+        onAddGroup={() => setModal({ type: 'new-group' })}
+        onToggleChrome={handleToggleChrome}
+        onArrangeGrid={() => handleArrangeGrid()}
+        onResetDefaults={handleResetDefaults}
+        onExportTheme={handleExportTheme}
+        onDownloadProject={handleDownloadProject}
+      />
+
+      {/* The same settings, narrowed to the clock and opened from the clock */}
+      <VisualStudio
+        clockOnly
+        open={clockSettingsOpen && !studioOpen}
+        lang={studioLang}
+        theme={theme}
+        activePresetId={activePresetId}
+        groups={groups}
+        chrome={chrome}
+        timerSecondsLeft={timerSecondsLeft}
+        timerRunning={timerRunning}
+        stopwatchMs={stopwatchMs}
+        stopwatchRunning={stopwatchRunning}
+        stopwatchLaps={stopwatchLaps}
+        customWallpapers={customWallpapers}
+        timeZone={effectiveTimeZone}
+        locationLabel={locationLabel}
+        onOpenWallpaperHub={() => setWallpaperHubOpen(true)}
+        onApplyCustomWallpaper={handleApplyCustomWallpaper}
+        onSetTimerDuration={handleSetTimerDuration}
+        onToggleCountdownTimer={handleToggleCountdownTimer}
+        onResetCountdownTimer={handleResetCountdownTimer}
+        onToggleStopwatch={handleToggleStopwatch}
+        onResetStopwatch={handleResetStopwatch}
+        onLapStopwatch={handleLapStopwatch}
+        onToggleOpen={() => setClockSettingsOpen(false)}
         onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
         onUpdateTheme={handleUpdateTheme}
         onPreviewTheme={handlePreviewTheme}

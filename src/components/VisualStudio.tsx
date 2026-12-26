@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   EyeOff,
+  X,
   Globe,
   Hourglass,
   History,
@@ -76,6 +77,8 @@ const TAB_GUIDE = {
 type StudioTab = 'icons' | 'clock' | 'themes' | 'layout';
 
 interface VisualStudioProps {
+  /** Show only the clock settings, opened from the clock itself. */
+  clockOnly?: boolean;
   open: boolean;
   lang: StudioLang;
   theme: VyronTheme;
@@ -151,8 +154,10 @@ export function VisualStudio({
   onResetDefaults,
   onExportTheme,
   onDownloadProject,
+  clockOnly = false,
 }: VisualStudioProps) {
-  const [activeTab, setActiveTab] = useState<StudioTab>('icons');
+  const [chosenTab, setActiveTab] = useState<StudioTab>('icons');
+  const activeTab: StudioTab = clockOnly ? 'clock' : chosenTab;
   const [transparency, setTransparency] = useState(loadTransparency);
   const [failedWalls, setFailedWalls] = useState<Record<string, boolean>>({});
   const t = STUDIO_COPY[lang];
@@ -163,7 +168,6 @@ export function VisualStudio({
 
   const tabs: { id: StudioTab; label: string; Icon: typeof Shapes }[] = [
     { id: 'icons', label: t.tabIcons, Icon: Shapes },
-    { id: 'clock', label: t.tabClock, Icon: Clock },
     { id: 'themes', label: t.tabThemes, Icon: Palette },
     { id: 'layout', label: t.tabLayout, Icon: LayoutGrid },
   ];
@@ -171,7 +175,14 @@ export function VisualStudio({
   return (
     <aside
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="vyron-glass fixed top-[64px] right-6 z-50 flex max-h-[calc(100vh-110px)] w-[min(324px,calc(100vw-24px))] flex-col overflow-hidden"
+      aria-label={clockOnly ? t.tabClock : t.title}
+      className={`vyron-glass fixed z-50 flex w-[min(324px,calc(100vw-24px))] flex-col overflow-hidden ${
+        clockOnly
+          ? `top-1/2 max-h-[min(600px,calc(100vh-110px))] -translate-y-1/2 rounded-3xl ${
+              theme.clockPosition === 'right' ? 'left-6' : 'right-6'
+            }`
+          : 'top-[64px] right-6 max-h-[calc(100vh-110px)]'
+      }`}
     >
       {/* Header */}
       <div className="vyron-hairline flex items-center justify-between gap-2 border-b px-4 py-3">
@@ -181,7 +192,7 @@ export function VisualStudio({
             style={{ color: theme.accent }}
           />
           <h2 className="vyron-text-primary truncate text-[12.5px] font-semibold whitespace-nowrap">
-            {t.title}
+            {clockOnly ? (lang === 'ar' ? 'إعدادات الساعة' : 'Clock settings') : t.title}
           </h2>
         </div>
 
@@ -200,13 +211,13 @@ export function VisualStudio({
             aria-label={t.cleanPreview}
             className="vyron-inner-surface vyron-text-muted hover:vyron-text-primary grid h-6 w-6 cursor-pointer place-items-center hover:bg-white/10"
           >
-            <EyeOff className="h-3 w-3" />
+            {clockOnly ? <X className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
           </button>
         </div>
       </div>
 
       {/* Clear 4-Section Category Tabs */}
-      <div className="vyron-hairline grid grid-cols-4 gap-1 border-b px-2.5 py-2">
+      {!clockOnly && <div className="vyron-hairline grid grid-cols-3 gap-1 border-b px-2.5 py-2">
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -228,10 +239,10 @@ export function VisualStudio({
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {/* Always in sight: how see-through the panels are */}
-      <label className="vyron-hairline vyron-text-primary flex flex-col gap-1.5 border-b px-4 py-2.5 text-[12px] font-medium">
+      {!clockOnly && <label className="vyron-hairline vyron-text-primary flex flex-col gap-1.5 border-b px-4 py-2.5 text-[12px] font-medium">
         <span className="flex justify-between">
           <span>{lang === 'ar' ? 'شفافية اللوحات' : 'Panel transparency'}</span>
           <span className="font-mono">{transparency}%</span>
@@ -249,7 +260,7 @@ export function VisualStudio({
           className="w-full cursor-pointer"
           style={{ accentColor: theme.accent }}
         />
-      </label>
+      </label>}
 
       {/* Organized Tab Body */}
       <div className="vyron-scroll flex flex-col gap-3.5 overflow-y-auto p-3.5">
