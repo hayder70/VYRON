@@ -56,6 +56,7 @@ interface OrbitalCoreProps {
   timeZone?: string;
   locationLabel?: string;
   layoutLocked: boolean;
+  onOpenSettings: () => void;
   onToggleAlarm: () => void;
   onToggleCountdownTimer: () => void;
   onResetCountdownTimer: () => void;
@@ -170,6 +171,7 @@ export function OrbitalCore({
   timeZone,
   locationLabel,
   layoutLocked,
+  onOpenSettings,
   onToggleAlarm,
   onToggleCountdownTimer,
   onResetCountdownTimer,
@@ -365,7 +367,9 @@ export function OrbitalCore({
         className={`relative grid place-items-center transition-all duration-300 ${
           timerRinging && isTimerMode ? 'animate-pulse' : ''
         }`}
-        style={surfaceStyle}
+        style={{ ...surfaceStyle, pointerEvents: 'auto' }}
+        onDoubleClick={onOpenSettings}
+        title={lang === 'ar' ? 'انقر مرتين لإعدادات الساعة' : 'Double-click for clock settings'}
       >
         {/* Subtle Drag Handle (visible on hover when unlocked) */}
         {!layoutLocked && (

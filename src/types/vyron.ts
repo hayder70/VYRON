@@ -163,6 +163,8 @@ export interface VyronTheme {
   alarmTime: string;
   alarmTone: AlarmToneType;
   showClockButton: boolean;
+  /** The main clock takes its colours from the desktop. */
+  clockAuto: boolean;
   timerDurationSec: number;
   timerTone: AlarmToneType;
   layoutLocked: boolean;
@@ -214,6 +216,7 @@ export interface VyronPreset {
     | 'alarmTime'
     | 'alarmTone'
     | 'showClockButton'
+    | 'clockAuto'
     | 'timerDurationSec'
     | 'timerTone'
     | 'layoutLocked'
@@ -230,6 +233,7 @@ export interface VyronPreset {
         | 'alarmTime'
         | 'alarmTone'
         | 'showClockButton'
+        | 'clockAuto'
         | 'timerDurationSec'
         | 'timerTone'
         | 'layoutLocked'
@@ -1120,6 +1124,7 @@ const BASE_EXTRA_THEME = {
   alarmTime: '00:00:00',
   alarmTone: 'crystal' as AlarmToneType,
   showClockButton: true,
+  clockAuto: true,
   timerDurationSec: 0,
   timerTone: 'horizon' as AlarmToneType,
   layoutLocked: false,

@@ -13,7 +13,7 @@ const LIT: Record<string, string> = {
   '5': '02356', '6': '023456', '7': '012', '8': '0123456', '9': '012356',
 };
 
-export function DigitalTime({ value, rgb, height = 40 }: { value: string; rgb: string; height?: number }) {
+export function DigitalTime({ value, color, height = 40 }: { value: string; color: string; height?: number }) {
   let x = 0;
   const glyphs = [...value].map((char, at) => {
     const left = x;
@@ -22,14 +22,14 @@ export function DigitalTime({ value, rgb, height = 40 }: { value: string; rgb: s
       return (
         <g key={at} transform={`translate(${left} 0)`}>
           {SEGMENTS.map((points, s) => (
-            <polygon key={s} points={points} fill={`rgb(${rgb})`} opacity={LIT[char].includes(String(s)) ? 1 : 0.1} />
+            <polygon key={s} points={points} fill={color} opacity={LIT[char].includes(String(s)) ? 1 : 0.1} />
           ))}
         </g>
       );
     }
     x += 11;
     return (
-      <g key={at} fill={`rgb(${rgb})`} transform={`translate(${left} 0)`}>
+      <g key={at} fill={color} transform={`translate(${left} 0)`}>
         {char === ':' && <circle cx="3" cy="11" r="2.6" />}
         <circle cx="3" cy={char === ':' ? 25 : 33} r="2.6" />
       </g>

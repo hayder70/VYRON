@@ -76,6 +76,8 @@ const TAB_GUIDE = {
 type StudioTab = 'icons' | 'clock' | 'themes' | 'layout';
 
 interface VisualStudioProps {
+  /** Only the main clock's settings. */
+  clockOnly?: boolean;
   widgets: Widgets;
   onToggleWidget: (kind: WidgetKind) => void;
   open: boolean;
@@ -155,8 +157,10 @@ export function VisualStudio({
   onDownloadProject,
   widgets,
   onToggleWidget,
+  clockOnly = false,
 }: VisualStudioProps) {
-  const [activeTab, setActiveTab] = useState<StudioTab>('icons');
+  const [chosenTab, setActiveTab] = useState<StudioTab>('icons');
+  const activeTab: StudioTab = clockOnly ? 'clock' : chosenTab;
   const [transparency, setTransparency] = useState(loadTransparency);
   const isOn = (cm: ClockDisplayMode) =>
     cm === 'alarm' || cm === 'timer' || cm === 'stopwatch'
@@ -171,7 +175,6 @@ export function VisualStudio({
 
   const tabs: { id: StudioTab; label: string; Icon: typeof Shapes }[] = [
     { id: 'icons', label: t.tabIcons, Icon: Shapes },
-    { id: 'clock', label: t.tabClock, Icon: Clock },
     { id: 'themes', label: t.tabThemes, Icon: Palette },
     { id: 'layout', label: t.tabLayout, Icon: LayoutGrid },
   ];
@@ -189,7 +192,7 @@ export function VisualStudio({
             style={{ color: theme.accent }}
           />
           <h2 className="vyron-text-primary truncate text-[12.5px] font-semibold whitespace-nowrap">
-            {t.title}
+            {clockOnly ? (lang === 'ar' ? 'إعدادات الساعة' : 'Clock settings') : t.title}
           </h2>
         </div>
 
@@ -214,7 +217,7 @@ export function VisualStudio({
       </div>
 
       {/* Clear 4-Section Category Tabs */}
-      <div className="vyron-hairline grid grid-cols-4 gap-1 border-b px-2.5 py-2">
+      <div className={`vyron-hairline grid-cols-3 gap-1 border-b px-2.5 py-2 ${clockOnly ? 'hidden' : 'grid'}`}>
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -590,197 +593,7 @@ export function VisualStudio({
               </p>
             </section>
 
-            {/* Countdown Timer Section (Independent Duration & Ringtone) */}
             <section className="vyron-hairline flex flex-col gap-2.5 border-t pt-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Timer className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-                  <span className="vyron-text-primary text-[11.5px] font-semibold">
-                    {t.timerSection}
-                  </span>
-                </div>
-                <span className="vyron-text-primary font-mono text-[11px] tabular-nums">
-                  {String(Math.floor(timerSecondsLeft / 3600)).padStart(2, '0')}:
-                  {String(Math.floor((timerSecondsLeft % 3600) / 60)).padStart(2, '0')}:
-                  {String(timerSecondsLeft % 60).padStart(2, '0')}
-                </span>
-              </div>
-
-              {/* Quick Duration Presets */}
-              <div className="grid grid-cols-6 gap-1">
-                {[
-                  { label: '1m', sec: 60 },
-                  { label: '5m', sec: 300 },
-                  { label: '10m', sec: 600 },
-                  { label: '15m', sec: 900 },
-                  { label: '25m', sec: 1500 },
-                  { label: '1h', sec: 3600 },
-                ].map((p) => (
-                  <button
-                    key={p.label}
-                    type="button"
-                    onClick={() => onSetTimerDuration(p.sec)}
-                    className={`vyron-inner-surface cursor-pointer py-1 font-mono text-[9.5px] hover:bg-white/10 ${
-                      theme.timerDurationSec === p.sec
-                        ? 'vyron-accent-soft vyron-accent-ring'
-                        : 'vyron-text-muted'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Start / Pause + Reset */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onUpdateTheme({ clockMode: 'timer' });
-                    onToggleCountdownTimer();
-                  }}
-                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: timerRunning
-                      ? 'rgba(var(--vyron-elev-rgb), 0.14)'
-                      : theme.accent,
-                    color: timerRunning ? 'var(--vyron-text)' : onAccent,
-                  }}
-                >
-                  {timerRunning ? (
-                    <>
-                      <Pause className="h-3 w-3 fill-current" />
-                      <span>{t.timerPause}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3 w-3 fill-current" />
-                      <span>{t.timerStart}</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={onResetCountdownTimer}
-                  className="vyron-inner-surface vyron-text-primary flex cursor-pointer items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium hover:bg-white/10"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>{t.timerReset}</span>
-                </button>
-              </div>
-
-              {/* Independent Timer Ringtone Selector */}
-              <div className="flex flex-col gap-1.5">
-                <span className="vyron-text-muted text-[11px]">{t.timerTone}</span>
-                <div className="grid grid-cols-3 gap-1">
-                  {(
-                    [
-                      ['crystal', t.toneCrystal],
-                      ['horizon', t.toneHorizon],
-                      ['celestial', t.toneCelestial],
-                      ['pulse', t.tonePulse],
-                      ['marimba', t.toneMarimba],
-                      ['zen', t.toneZen],
-                    ] as [AlarmToneType, string][]
-                  ).map(([toneId, label]) => (
-                    <button
-                      key={`timer-${toneId}`}
-                      type="button"
-                      onClick={() => {
-                        onUpdateTheme({ timerTone: toneId });
-                        playAlarmPhrase(toneId);
-                      }}
-                      className={`vyron-inner-surface cursor-pointer py-1.5 text-[9.5px] font-medium hover:bg-white/10 ${
-                        theme.timerTone === toneId
-                          ? 'vyron-accent-soft vyron-accent-ring'
-                          : 'vyron-text-muted'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => playAlarmPhrase(theme.timerTone)}
-                className="vyron-inner-surface vyron-text-primary flex cursor-pointer items-center justify-center gap-1.5 py-1.5 text-[10.5px] font-medium hover:bg-white/10"
-              >
-                <Volume2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-                <span>{t.timerTest}</span>
-              </button>
-            </section>
-
-            {/* Stopwatch Quick Controls */}
-            <section className="vyron-hairline flex flex-col gap-2 border-t pt-3">
-              <div className="flex items-center justify-between">
-                <span className="vyron-text-primary text-[11.5px] font-semibold">
-                  {t.stopwatchSection}
-                </span>
-                <span className="vyron-text-primary font-mono text-[11.5px] tabular-nums">
-                  {String(Math.floor(stopwatchMs / 60000)).padStart(2, '0')}:
-                  {String(Math.floor((stopwatchMs % 60000) / 1000)).padStart(2, '0')}.
-                  {String(Math.floor((stopwatchMs % 1000) / 10)).padStart(2, '0')}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onUpdateTheme({ clockMode: 'stopwatch' });
-                    onToggleStopwatch();
-                  }}
-                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: stopwatchRunning
-                      ? 'rgba(var(--vyron-elev-rgb), 0.14)'
-                      : theme.accent,
-                    color: stopwatchRunning ? 'var(--vyron-text)' : onAccent,
-                  }}
-                >
-                  {stopwatchRunning ? (
-                    <>
-                      <Pause className="h-3 w-3 fill-current" />
-                      <span>{t.swPause}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3 w-3 fill-current" />
-                      <span>{t.swStart}</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={onResetStopwatch}
-                  className="vyron-inner-surface vyron-text-primary flex cursor-pointer items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium hover:bg-white/10"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>{t.swReset}</span>
-                </button>
-              </div>
-            </section>
-
-            {/* Beautiful Melodic Alarm Controls */}
-            <section className="vyron-hairline flex flex-col gap-2.5 border-t pt-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Bell className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-                  <span className="vyron-text-primary text-[11.5px] font-semibold">
-                    {t.alarmSection}
-                  </span>
-                </div>
-                <SwitchButton
-                  label={t.alarmEnable}
-                  checked={theme.alarmEnabled}
-                  accent={theme.accent}
-                  onToggle={() =>
-                    onUpdateTheme({ alarmEnabled: !theme.alarmEnabled })
-                  }
-                />
-              </div>
-
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="vyron-text-muted text-[11px]">
@@ -816,46 +629,6 @@ export function VisualStudio({
               </div>
 
 
-              <div className="flex flex-col gap-1.5">
-                <span className="vyron-text-muted text-[11px]">{t.alarmTone}</span>
-                <div className="grid grid-cols-3 gap-1">
-                  {(
-                    [
-                      ['crystal', t.toneCrystal],
-                      ['horizon', t.toneHorizon],
-                      ['celestial', t.toneCelestial],
-                      ['pulse', t.tonePulse],
-                      ['marimba', t.toneMarimba],
-                      ['zen', t.toneZen],
-                    ] as [AlarmToneType, string][]
-                  ).map(([toneId, label]) => (
-                    <button
-                      key={toneId}
-                      type="button"
-                      onClick={() => {
-                        onUpdateTheme({ alarmTone: toneId });
-                        playAlarmPhrase(toneId);
-                      }}
-                      className={`vyron-inner-surface cursor-pointer py-1.5 text-[9.5px] font-medium hover:bg-white/10 ${
-                        theme.alarmTone === toneId
-                          ? 'vyron-accent-soft vyron-accent-ring'
-                          : 'vyron-text-muted'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => playAlarmPhrase(theme.alarmTone)}
-                className="vyron-inner-surface vyron-text-primary flex cursor-pointer items-center justify-center gap-1.5 py-2 text-[11px] font-medium hover:bg-white/10"
-              >
-                <Volume2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-                <span>{t.alarmTest}</span>
-              </button>
             </section>
 
             {/* Clock Themes Gallery */}
@@ -873,6 +646,7 @@ export function VisualStudio({
                       onClick={() =>
                         onUpdateTheme({
                           clockThemeId: ct.id,
+                          clockAuto: false,
                           clockShape: ct.clockShape,
                           clockColor: ct.clockColor,
                           clockBgColor: ct.clockBgColor,
@@ -990,13 +764,24 @@ export function VisualStudio({
 
             {/* Clock Colors & Opacity */}
             <section className="vyron-hairline flex flex-col gap-2.5 border-t pt-3">
+              <div className="vyron-inner-surface flex items-center justify-between gap-3 rounded-lg p-2.5">
+                <span className="vyron-text-primary text-[11px]">
+                  {lang === 'ar' ? 'ألوان تلقائية من خلفية سطح المكتب' : 'Automatic colours from the desktop'}
+                </span>
+                <SwitchButton
+                  label={lang === 'ar' ? 'ألوان تلقائية' : 'Automatic colours'}
+                  checked={theme.clockAuto}
+                  accent={theme.accent}
+                  onToggle={() => onUpdateTheme({ clockAuto: !theme.clockAuto })}
+                />
+              </div>
               <ColorSwatchRow
                 label={t.clockTextColor}
                 value={theme.clockColor}
                 swatches={FREE_COLOR_SWATCHES.slice(2, 8)}
                 onPreview={(hex) => onPreviewTheme({ clockColor: hex })}
                 onLeave={onClearPreview}
-                onSelect={(hex) => onUpdateTheme({ clockColor: hex })}
+                onSelect={(hex) => onUpdateTheme({ clockColor: hex, clockAuto: false })}
               />
               <ColorSwatchRow
                 label={t.clockFillColor}
@@ -1012,6 +797,7 @@ export function VisualStudio({
                 onLeave={onClearPreview}
                 onSelect={(hex) =>
                   onUpdateTheme({
+                    clockAuto: false,
                     clockBgColor: hex,
                     clockBgOpacity:
                       theme.clockBgOpacity === 0 ? 48 : theme.clockBgOpacity,
@@ -1024,7 +810,7 @@ export function VisualStudio({
                 min={0}
                 max={95}
                 value={theme.clockBgOpacity}
-                onChange={(v) => onUpdateTheme({ clockBgOpacity: v })}
+                onChange={(v) => onUpdateTheme({ clockBgOpacity: v, clockAuto: false })}
               />
             </section>
           </>

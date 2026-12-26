@@ -17,10 +17,10 @@ export function Column({ label, value, min, max, onChange }: TimeField) {
     setDraft(null);
     onChange(((value - min + delta + span) % span) + min);
   };
-  const arrow = 'vyron-text-muted hover:vyron-text-primary grid h-7 w-full cursor-pointer place-items-center rounded-lg hover:bg-white/10';
+  const arrow = 'opacity-70 hover:opacity-100 grid h-7 w-full cursor-pointer place-items-center rounded-lg hover:bg-white/10';
   return (
     <div className="flex flex-col items-center gap-1" onWheel={(e) => step(e.deltaY > 0 ? -1 : 1)}>
-      <span className="vyron-text-muted text-[10px]">{label}</span>
+      <span className="text-[10px] opacity-70">{label}</span>
       <button type="button" className={arrow} aria-label={`${label} +`} onClick={() => step(1)}>
         <ChevronUp className="h-4 w-4" />
       </button>
@@ -42,7 +42,7 @@ export function Column({ label, value, min, max, onChange }: TimeField) {
           const n = Number(text);
           if (text && n >= min && n <= max) onChange(n);
         }}
-        className="vyron-inner-surface vyron-text-primary w-14 rounded-xl py-1.5 text-center font-mono text-[22px] outline-none"
+        className="w-14 rounded-xl bg-[rgba(127,127,127,0.18)] py-1.5 text-inherit text-center font-mono text-[22px] outline-none"
       />
       <button type="button" className={arrow} aria-label={`${label} −`} onClick={() => step(-1)}>
         <ChevronDown className="h-4 w-4" />
