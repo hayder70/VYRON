@@ -45,7 +45,7 @@ import {
 } from './types/vyron';
 import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
-import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadWidgets, saveWidgets, type WidgetKind, type Widgets } from './components/DeskWidgets';
+import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadClockBox, loadWidgets, saveClockBox, saveWidgets, type ClockBoxState, type WidgetKind, type Widgets } from './components/DeskWidgets';
 import { ICON_COLORS, IconColorPicker } from './components/IconColorPicker';
 import { SectionLibrary } from './components/SectionLibrary';
 import { allSections, importKnown, loadLibrary, saveLibrary, swap, type Library } from './utils/library';
@@ -139,6 +139,9 @@ export default function App() {
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
   const [studioOpen, setStudioOpen] = useState(false);
   const [widgets, setWidgets] = useState<Widgets>(loadWidgets);
+  // The clocks start closed every time; the top-bar button opens them.
+  const [clocksOpen, setClocksOpen] = useState(false);
+  const [clockBox, setClockBox] = useState<ClockBoxState>(loadClockBox);
   const [clockSettingsOpen, setClockSettingsOpen] = useState(false);
   const [sampled, setSampled] = useState<[number, number, number] | null>(null);
   const [studioLang, setStudioLang] = useState<StudioLang>('en');
@@ -829,6 +832,13 @@ export default function App() {
 
   // ===== ALARM / TIMER / STOPWATCH CARDS =====
   useEffect(() => saveWidgets(widgets), [widgets]);
+  useEffect(() => saveClockBox(clockBox), [clockBox]);
+  const updateClockBox = useCallback((patch: Partial<ClockBoxState>) => setClockBox((prev) => ({ ...prev, ...patch })), []);
+  const showClock = useCallback((kind: WidgetKind) => {
+    setClockBox((prev) => ({ ...prev, view: 'one', current: kind }));
+    setClocksOpen(true);
+  }, []);
+  const shownClocks: WidgetKind[] = clocksOpen ? (clockBox.view === 'all' ? WIDGET_KINDS : [clockBox.current]) : [];
   const updateWidget = useCallback((kind: WidgetKind, patch: Partial<Widgets[WidgetKind]>) => {
     setWidgets((prev) => ({ ...prev, [kind]: { ...prev[kind], ...patch } }));
   }, []);
@@ -960,6 +970,8 @@ export default function App() {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
     setWidgets(defaultWidgets());
+    setClockBox({ view: 'all', current: 'alarm' });
+    setClocksOpen(false);
     setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showLabels: false }));
     setOpenSection(null);
     setTheme(DEFAULT_THEME);
@@ -1333,7 +1345,10 @@ export default function App() {
         onOpenLauncher={() => handleToggleChrome('launcher')}
       />
 
-      <DeskWidgets
+      {clocksOpen && <DeskWidgets
+        box={clockBox}
+        onBoxChange={updateClockBox}
+        onClose={() => setClocksOpen(false)}
         widgets={widgets}
         onChange={updateWidget}
         locked={activeTheme.layoutLocked}
@@ -1357,7 +1372,7 @@ export default function App() {
         alarmTone={activeTheme.alarmTone}
         timerTone={activeTheme.timerTone}
         onSetTone={(kind, tone) => handleUpdateTheme(kind === 'alarm' ? { alarmTone: tone } : { timerTone: tone })}
-      />
+      />}
 
       {/* 2. Whisper Corner Chrome (Draggable Logo + Quick Lock/Pin Button) */}
       <FloatingTopBar
@@ -1398,6 +1413,9 @@ export default function App() {
         onDownloadProject={handleDownloadProject}
         desktopView={!activeTheme.showBackground}
         onToggleDesktopView={() => handleUpdateTheme({ showBackground: !theme.showBackground })}
+        clocksOpen={clocksOpen}
+        clocksBusy={timerRunning || stopwatchRunning || activeTheme.alarmEnabled}
+        onToggleClocks={() => setClocksOpen((o) => !o)}
         onOpenLibrary={() => setOpenSection((s) => (s ? null : 'windows'))}
       />
 
@@ -1546,8 +1564,8 @@ export default function App() {
         activePresetId={activePresetId}
         groups={groups}
         chrome={chrome}
-        widgets={widgets}
-        onToggleWidget={(kind) => updateWidget(kind, { visible: !widgets[kind].visible })}
+        shownClocks={shownClocks}
+        onToggleWidget={showClock}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
         stopwatchMs={stopwatchMs}
@@ -1589,8 +1607,8 @@ export default function App() {
         activePresetId={activePresetId}
         groups={groups}
         chrome={chrome}
-        widgets={widgets}
-        onToggleWidget={(kind) => updateWidget(kind, { visible: !widgets[kind].visible })}
+        shownClocks={shownClocks}
+        onToggleWidget={showClock}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
         stopwatchMs={stopwatchMs}

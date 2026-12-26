@@ -12,9 +12,6 @@ import { formatRaceMs, parseAlarmTime, toAlarmStorage } from './TimePicker2050';
 export type WidgetKind = 'alarm' | 'timer' | 'stopwatch';
 export type WidgetShape = 'soft' | 'capsule' | 'tile' | 'ring' | 'flip' | 'neon';
 export interface WidgetState {
-  visible: boolean;
-  x: number;
-  y: number;
   scale: number;
   shape: WidgetShape;
   /** Take the colours from the desktop. */
@@ -49,13 +46,39 @@ const LOOK = {
 };
 
 export function defaultWidgets(): Widgets {
-  const right = Math.max(16, window.innerWidth - 256);
-  const base = { visible: true, scale: 90, shape: 'soft' as const, auto: true, color: '#fbbf24', bg: '#0c0e14' };
-  return {
-    alarm: { ...base, x: 16, y: 92 },
-    timer: { ...base, x: right, y: 92 },
-    stopwatch: { ...base, x: 16, y: 400 },
-  };
+  const base = { scale: 90, shape: 'soft' as const, auto: true, color: '#fbbf24', bg: '#0c0e14' };
+  return { alarm: { ...base }, timer: { ...base }, stopwatch: { ...base } };
+}
+
+/** The one box that holds the clocks: all of them side by side, or one at a time. */
+export interface ClockBoxState {
+  view: 'all' | 'one';
+  current: WidgetKind;
+  /** Unset until the user moves it: it then sits under the top bar. */
+  pos?: { x: number; y: number };
+}
+
+const BOX_KEY = 'vyron.clockBox.v1';
+
+export function loadClockBox(): ClockBoxState {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BOX_KEY) ?? 'null');
+    return {
+      view: raw?.view === 'one' ? 'one' : 'all',
+      current: WIDGET_KINDS.includes(raw?.current) ? raw.current : 'alarm',
+      pos: Number.isFinite(raw?.pos?.x) && Number.isFinite(raw?.pos?.y) ? { x: raw.pos.x, y: raw.pos.y } : undefined,
+    };
+  } catch {
+    return { view: 'all', current: 'alarm' };
+  }
+}
+
+export function saveClockBox(box: ClockBoxState): void {
+  try {
+    localStorage.setItem(BOX_KEY, JSON.stringify(box));
+  } catch {
+    // storage unavailable
+  }
 }
 
 const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
@@ -71,9 +94,6 @@ export function loadWidgets(): Widgets {
       if (!saved) continue;
       const w = widgets[kind];
       widgets[kind] = {
-        visible: saved.visible !== false,
-        x: Number.isFinite(saved.x) ? saved.x : w.x,
-        y: Number.isFinite(saved.y) ? saved.y : w.y,
         scale: Number.isFinite(saved.scale) ? Math.max(70, Math.min(150, saved.scale)) : w.scale,
         shape: SHAPES.some((s) => s.id === saved.shape) ? saved.shape : w.shape,
         auto: saved.auto !== false,
@@ -99,6 +119,9 @@ interface Props {
   widgets: Widgets;
   onChange: (kind: WidgetKind, patch: Partial<WidgetState>) => void;
   locked: boolean;
+  box: ClockBoxState;
+  onBoxChange: (patch: Partial<ClockBoxState>) => void;
+  onClose: () => void;
   lang: 'en' | 'ar';
   alarmTime: string;
   alarmEnabled: boolean;
@@ -151,9 +174,11 @@ export function DeskWidgets(props: Props) {
   const clock = (sec: number) =>
     [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':');
 
+  const [hover, setHover] = useState<({ kind: WidgetKind } & Partial<ClockColors>) | null>(null);
   const colorsOf = (kind: WidgetKind): ClockColors => {
     const w = props.widgets[kind];
-    return w.auto ? props.autoColors : { digits: w.color, bg: w.bg };
+    const chosen = w.auto ? props.autoColors : { digits: w.color, bg: w.bg };
+    return hover?.kind === kind ? { digits: hover.digits ?? chosen.digits, bg: hover.bg ?? chosen.bg } : chosen;
   };
   const face = (kind: WidgetKind, value: string, progress: number, note?: ReactNode) => (
     <Face shape={props.widgets[kind].shape} colors={colorsOf(kind)} value={value} progress={progress} note={note} />
@@ -254,16 +279,19 @@ export function DeskWidgets(props: Props) {
     ),
   };
 
+  const shown = props.box.view === 'all' ? WIDGET_KINDS : [props.box.current];
+
   return (
-    <>
-      {WIDGET_KINDS.filter((kind) => props.widgets[kind].visible).map((kind) => (
+    <ClockBox box={props.box} locked={props.locked} lang={lang} onChange={props.onBoxChange} onClose={props.onClose}>
+      {shown.map((kind) => (
         <Card
           key={kind}
           kind={kind}
           state={props.widgets[kind]}
           colors={colorsOf(kind)}
-          locked={props.locked}
           lang={lang}
+          onPreview={(colors) => setHover(colors && { kind, ...colors })}
+          preview={face(kind, kind === 'stopwatch' ? '00:12.34' : '12:34:56', 0.65)}
           onChange={(patch) => props.onChange(kind, patch)}
           extra={
             kind === 'stopwatch' ? null : (
@@ -305,7 +333,7 @@ export function DeskWidgets(props: Props) {
           {body[kind]}
         </Card>
       ))}
-    </>
+    </ClockBox>
   );
 }
 
@@ -403,12 +431,96 @@ function WidgetButton({ children, onClick, label, filled, pressed, tint }: {
   );
 }
 
-function Card({ kind, state, colors, locked, lang, onChange, extra, children }: {
+/** The movable box around the clocks. */
+function ClockBox({ box, locked, lang, onChange, onClose, children }: {
+  box: ClockBoxState;
+  locked: boolean;
+  lang: 'en' | 'ar';
+  onChange: (patch: Partial<ClockBoxState>) => void;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en);
+  const [dragging, setDragging] = useState<{ x: number; y: number } | null>(null);
+  const start = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+  useEffect(() => {
+    const resize = () => setView({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  // Always leave the header reachable, whatever the window size.
+  const inside = (x: number, y: number) => ({
+    x: Math.max(0, Math.min(view.w - 160, x)),
+    y: Math.max(0, Math.min(view.h - 120, y)),
+  });
+  const at = dragging ?? (box.pos && inside(box.pos.x, box.pos.y));
+  const tab = 'flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11.5px]';
+  const chosen = 'vyron-accent-ring vyron-accent-soft';
+
+  return (
+    <div
+      role="dialog"
+      aria-label={tr('Clocks', 'الساعات')}
+      className="vyron-glass fixed z-45 flex w-max max-w-[94vw] flex-col gap-2 rounded-3xl p-3"
+      style={{ ...(at ? { left: at.x, top: at.y } : { right: 16, top: 64 }), maxHeight: view.h - (at?.y ?? 64) - 8 }}
+    >
+      <header
+        className={`vyron-text-primary flex items-center justify-between gap-3 ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        style={{ touchAction: 'none' }}
+        onPointerDown={(e) => {
+          if (locked || e.button !== 0 || (e.target as Element).closest('button')) return;
+          const rect = e.currentTarget.parentElement!.getBoundingClientRect();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          start.current = { px: e.clientX, py: e.clientY, x: rect.left, y: rect.top };
+        }}
+        onPointerMove={(e) => {
+          const s = start.current;
+          if (s) setDragging(inside(s.x + e.clientX - s.px, s.y + e.clientY - s.py));
+        }}
+        onPointerUp={() => {
+          start.current = null;
+          if (dragging) onChange({ pos: dragging });
+          setDragging(null);
+        }}
+      >
+        <span className="px-1 text-[12.5px] font-semibold">{tr('Clocks', 'الساعات')}</span>
+        <span className="flex items-center gap-1">
+          {(['all', 'one'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={box.view === v} onClick={() => onChange({ view: v })} className={`${tab} ${box.view === v ? chosen : ''}`}>
+              {v === 'all' ? tr('All', 'الكل') : tr('One', 'واحدة')}
+            </button>
+          ))}
+          <button type="button" aria-label={tr('Close clocks', 'إغلاق الساعات')} onClick={onClose} className={`${tab} hover:bg-white/15`}>
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      </header>
+      {box.view === 'one' && (
+        <nav className="vyron-text-primary flex justify-center gap-1">
+          {WIDGET_KINDS.map((kind) => {
+            const { Icon } = LOOK[kind];
+            return (
+              <button key={kind} type="button" aria-label={LOOK[kind][lang]} title={LOOK[kind][lang]} aria-pressed={box.current === kind} onClick={() => onChange({ current: kind })} className={`${tab} ${box.current === kind ? chosen : ''}`}>
+                <Icon className="h-4 w-4" />
+              </button>
+            );
+          })}
+        </nav>
+      )}
+      <div className="flex min-h-0 flex-wrap items-start justify-center gap-3 overflow-auto p-1">{children}</div>
+    </div>
+  );
+}
+
+function Card({ kind, state, colors, lang, onPreview, preview, onChange, extra, children }: {
   kind: WidgetKind;
   state: WidgetState;
   colors: ClockColors;
   extra: ReactNode;
-  locked: boolean;
+  onPreview: (colors: Partial<ClockColors> | null) => void;
+  preview: ReactNode;
   lang: 'en' | 'ar';
   onChange: (patch: Partial<WidgetState>) => void;
   children: ReactNode;
@@ -418,36 +530,14 @@ function Card({ kind, state, colors, locked, lang, onChange, extra, children }: 
   const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en);
   const name = LOOK[kind][lang];
   const [styling, setStyling] = useState(false);
-  const [dragging, setDragging] = useState<{ x: number; y: number } | null>(null);
-  const start = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
-  const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
-
-  useEffect(() => {
-    const resize = () => setView({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, []);
-
-  // Always leave the header reachable, whatever the window size.
-  const inside = (x: number, y: number) => ({
-    x: Math.max(0, Math.min(view.w - 120, x)),
-    y: Math.max(0, Math.min(view.h - 60, y)),
-  });
-  const placed = dragging ?? inside(state.x, state.y);
-  const at = styling
-    ? { x: placed.x, y: Math.max(0, Math.min(placed.y, view.h - (430 * state.scale) / 100)) }
-    : placed;
   const tool = 'grid h-6 w-6 cursor-pointer place-items-center rounded-full opacity-70 hover:opacity-100 hover:bg-white/15';
 
   return (
     <section
       aria-label={name}
-      className={`fixed flex w-[232px] flex-col items-center gap-2 px-4 pb-4 ${styling ? 'z-35' : 'z-33'}`}
+      className="flex w-[232px] shrink-0 flex-col items-center gap-2 px-4 pb-4"
       style={{
-        left: at.x,
-        top: at.y,
-        transform: `scale(${state.scale / 100})`,
-        transformOrigin: 'top left',
+        zoom: state.scale / 100,
         borderRadius: SHAPES.find((s) => s.id === state.shape)!.radius,
         color: digits,
         background: `linear-gradient(165deg, ${digits}30, transparent 55%), ${state.shape === 'neon' ? `${bg}cc` : `${bg}f2`}`,
@@ -455,24 +545,7 @@ function Card({ kind, state, colors, locked, lang, onChange, extra, children }: 
         boxShadow: state.shape === 'neon' ? `0 0 22px ${digits}66` : '0 14px 34px -14px rgba(0,0,0,0.7)',
       }}
     >
-      <header
-        className={`flex w-full items-center justify-between pt-3 ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
-        style={{ touchAction: 'none', paddingInline: state.shape === 'capsule' ? 14 : 0 }}
-        onPointerDown={(e) => {
-          if (locked || e.button !== 0 || (e.target as Element).closest('button')) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          start.current = { px: e.clientX, py: e.clientY, x: at.x, y: at.y };
-        }}
-        onPointerMove={(e) => {
-          const s = start.current;
-          if (s) setDragging(inside(s.x + e.clientX - s.px, s.y + e.clientY - s.py));
-        }}
-        onPointerUp={() => {
-          start.current = null;
-          if (dragging) onChange(dragging);
-          setDragging(null);
-        }}
-      >
+      <header className="flex w-full items-center justify-between pt-3" style={{ paddingInline: state.shape === 'capsule' ? 14 : 0 }}>
         <span className="flex items-center gap-1.5 text-[12px] font-semibold">
           <Icon className="h-4 w-4" />
           {name}
@@ -481,15 +554,13 @@ function Card({ kind, state, colors, locked, lang, onChange, extra, children }: 
           <button type="button" className={tool} aria-expanded={styling} aria-label={`${name}: ${tr('settings', 'الإعدادات')}`} onClick={() => setStyling(!styling)}>
             <Settings2 className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className={tool} aria-label={`${name}: ${lang === 'ar' ? 'إخفاء' : 'hide'}`} onClick={() => onChange({ visible: false })}>
-            <X className="h-3.5 w-3.5" />
-          </button>
         </span>
       </header>
 
       {!styling && children}
       {styling && (
         <div className="flex w-full flex-col gap-2">
+          {preview}
           <div className="grid grid-cols-3 gap-1">
             {SHAPES.map((s) => (
               <WidgetButton key={s.id} filled={state.shape === s.id} tint={colors} pressed={state.shape === s.id} onClick={() => onChange({ shape: s.id })}>
@@ -508,7 +579,12 @@ function Card({ kind, state, colors, locked, lang, onChange, extra, children }: 
                   key={hex}
                   type="button"
                   aria-label={`${title} ${hex}`}
-                  onClick={() => onChange({ auto: false, color: digits, bg, [key]: hex })}
+                  onMouseEnter={() => onPreview(key === 'color' ? { digits: hex } : { bg: hex })}
+                  onMouseLeave={() => onPreview(null)}
+                  onClick={() => {
+                    onPreview(null);
+                    onChange({ auto: false, color: state.auto ? digits : state.color, bg: state.auto ? bg : state.bg, [key]: hex });
+                  }}
                   className="h-4 w-4 shrink-0 cursor-pointer rounded-full"
                   style={{ background: hex, boxShadow: current === hex ? `0 0 0 2px ${digits}` : '0 0 0 1px rgba(127,127,127,0.6)' }}
                 />

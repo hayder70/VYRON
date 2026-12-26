@@ -53,7 +53,7 @@ import {
 import { playAlarmPhrase } from '../utils/alarmSound';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
-import type { WidgetKind, Widgets } from './DeskWidgets';
+import type { WidgetKind } from './DeskWidgets';
 
 // A drawing and a sentence for each clock mode.
 const MODE_GUIDE: Record<ClockDisplayMode, { Icon: typeof Clock; en: string; ar: string }> = {
@@ -78,7 +78,7 @@ type StudioTab = 'icons' | 'clock' | 'themes' | 'layout';
 interface VisualStudioProps {
   /** Only the main clock's settings. */
   clockOnly?: boolean;
-  widgets: Widgets;
+  shownClocks: WidgetKind[];
   onToggleWidget: (kind: WidgetKind) => void;
   open: boolean;
   lang: StudioLang;
@@ -155,7 +155,7 @@ export function VisualStudio({
   onResetDefaults,
   onExportTheme,
   onDownloadProject,
-  widgets,
+  shownClocks,
   onToggleWidget,
   clockOnly = false,
 }: VisualStudioProps) {
@@ -164,7 +164,7 @@ export function VisualStudio({
   const [transparency, setTransparency] = useState(loadTransparency);
   const isOn = (cm: ClockDisplayMode) =>
     cm === 'alarm' || cm === 'timer' || cm === 'stopwatch'
-      ? widgets[cm].visible
+      ? shownClocks.includes(cm)
       : theme.clockMode === cm;
   const [failedWalls, setFailedWalls] = useState<Record<string, boolean>>({});
   const t = STUDIO_COPY[lang];
@@ -588,8 +588,8 @@ export function VisualStudio({
               </div>
               <p className="vyron-text-muted text-[11px]">
                 {lang === 'ar'
-                  ? 'المنبه والمؤقت وساعة الإيقاف أدوات منفصلة على سطح المكتب: اضغط لإظهارها أو إخفائها.'
-                  : 'Alarm, Timer and Stopwatch are separate desktop cards: press to show or hide them.'}
+                  ? 'المنبه والمؤقت وساعة الإيقاف في مربع واحد: اضغط أحدها لفتحه.'
+                  : 'Alarm, Timer and Stopwatch live in one box: press one to open it.'}
               </p>
             </section>
 
@@ -779,7 +779,7 @@ export function VisualStudio({
                 label={t.clockTextColor}
                 value={theme.clockColor}
                 swatches={FREE_COLOR_SWATCHES.slice(2, 8)}
-                onPreview={(hex) => onPreviewTheme({ clockColor: hex })}
+                onPreview={(hex) => onPreviewTheme({ clockColor: hex, clockAuto: false })}
                 onLeave={onClearPreview}
                 onSelect={(hex) => onUpdateTheme({ clockColor: hex, clockAuto: false })}
               />
@@ -789,6 +789,7 @@ export function VisualStudio({
                 swatches={FREE_COLOR_SWATCHES.slice(0, 6)}
                 onPreview={(hex) =>
                   onPreviewTheme({
+                    clockAuto: false,
                     clockBgColor: hex,
                     clockBgOpacity:
                       theme.clockBgOpacity === 0 ? 48 : theme.clockBgOpacity,

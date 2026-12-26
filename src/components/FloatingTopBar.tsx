@@ -5,6 +5,7 @@ import {
   ImagePlus,
   Lock,
   LayoutGrid,
+  AlarmClock,
   Monitor,
   Pencil,
   Plus,
@@ -38,6 +39,9 @@ interface FloatingTopBarProps {
   desktopView: boolean;
   onToggleDesktopView: () => void;
   onOpenLibrary: () => void;
+  clocksOpen: boolean;
+  clocksBusy: boolean;
+  onToggleClocks: () => void;
 }
 
 /**
@@ -66,6 +70,9 @@ export function FloatingTopBar({
   desktopView,
   onToggleDesktopView,
   onOpenLibrary,
+  clocksOpen,
+  clocksBusy,
+  onToggleClocks,
 }: FloatingTopBarProps) {
   const [dragPos, setDragPos] = useState<WindowPosition | null>(null);
   const dragRef = useRef<{
@@ -202,6 +209,19 @@ export function FloatingTopBar({
           <span className="whitespace-nowrap">
             {desktopView ? (lang === 'ar' ? 'إظهار الخلفية' : 'Show background') : lang === 'ar' ? 'وضع سطح المكتب' : 'Desktop view'}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleClocks}
+          aria-pressed={clocksOpen}
+          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
+            clocksOpen ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
+          }`}
+        >
+          <AlarmClock className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">{lang === 'ar' ? 'الساعات' : 'Clocks'}</span>
+          {clocksBusy && <span aria-label={lang === 'ar' ? 'تعمل' : 'running'} className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />}
         </button>
 
         <button
