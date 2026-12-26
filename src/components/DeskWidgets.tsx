@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlarmClock, Hourglass, Palette, Pause, Play, RotateCcw, Timer, X } from 'lucide-react';
 import { Column } from './TimeAdjust';
+import { DigitalTime } from './DigitalTime';
+import { getClockPartsInTimeZone } from '../utils/timezone';
 import { formatRaceMs, parseAlarmTime, toAlarmStorage } from './TimePicker2050';
 
 /** The alarm, timer and stopwatch: each a card of its own, apart from the clock. */
@@ -75,6 +77,7 @@ interface Props {
   lang: 'en' | 'ar';
   alarmTime: string;
   alarmEnabled: boolean;
+  timeZone: string;
   onSetAlarm: (time: string, enabled: boolean) => void;
   timerDurationSec: number;
   timerSecondsLeft: number;
@@ -95,6 +98,21 @@ export function DeskWidgets(props: Props) {
   const saveAlarm = (h: number, m: number, s: number, period: 'AM' | 'PM') =>
     props.onSetAlarm(toAlarmStorage(h, m, s, period), props.alarmEnabled);
 
+  // An armed alarm says how long is left until it rings.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!props.alarmEnabled) return;
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, [props.alarmEnabled]);
+  const tz = getClockPartsInTimeZone(now, props.timeZone);
+  const until =
+    (alarm.hour24 * 3600 + alarm.minute * 60 + alarm.second - (tz.hour24 * 3600 + tz.minute * 60 + tz.second) + 86400) %
+    86400;
+  const two = (n: number) => String(n).padStart(2, '0');
+  const period = ar ? (alarm.period === 'AM' ? 'ص' : 'م') : alarm.period;
+
   // Editable while the timer is at rest; a counting timer shows only what is left.
   const resting = !timerRunning && left === duration;
   const parts = [Math.floor(duration / 3600), Math.floor((duration % 3600) / 60), duration % 60];
@@ -103,7 +121,25 @@ export function DeskWidgets(props: Props) {
     [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':');
 
   const body: Record<WidgetKind, ReactNode> = {
-    alarm: (
+    alarm: props.alarmEnabled ? (
+      <>
+        <Screen rgb={LOOK.alarm.rgb}>
+          <DigitalTime value={`${two(alarm.hour12)}:${two(alarm.minute)}:${two(alarm.second)}`} rgb={LOOK.alarm.rgb} />
+          <span className="text-[11px] opacity-80">
+            {period} · {t('rings in', 'يرن بعد')} <span dir="ltr" className="font-mono">{clock(until)}</span>
+          </span>
+        </Screen>
+        <div className="flex gap-1.5">
+          <WidgetButton onClick={() => props.onSetAlarm(props.alarmTime, false)}>
+            <Pause className="h-3.5 w-3.5" />
+            {t('Stop', 'إيقاف')}
+          </WidgetButton>
+          <WidgetButton label={t('Reset alarm', 'إعادة المنبه')} onClick={() => props.onSetAlarm('00:00:00', false)}>
+            <RotateCcw className="h-3.5 w-3.5" />
+          </WidgetButton>
+        </div>
+      </>
+    ) : (
       <>
         <div dir="ltr" className="flex items-center gap-1.5">
           <Column label="H" value={alarm.hour12} min={1} max={12} onChange={(v) => saveAlarm(v, alarm.minute, alarm.second, alarm.period)} />
@@ -112,10 +148,11 @@ export function DeskWidgets(props: Props) {
         </div>
         <div className="flex gap-1.5">
           <WidgetButton onClick={() => saveAlarm(alarm.hour12, alarm.minute, alarm.second, alarm.period === 'AM' ? 'PM' : 'AM')}>
-            {ar ? (alarm.period === 'AM' ? 'ص' : 'م') : alarm.period}
+            {period}
           </WidgetButton>
-          <WidgetButton filled={props.alarmEnabled} rgb={LOOK.alarm.rgb} pressed={props.alarmEnabled} onClick={() => props.onSetAlarm(props.alarmTime, !props.alarmEnabled)}>
-            {props.alarmEnabled ? t('On', 'مفعّل') : t('Off', 'متوقف')}
+          <WidgetButton filled rgb={LOOK.alarm.rgb} onClick={() => props.onSetAlarm(props.alarmTime, true)}>
+            <Play className="h-3.5 w-3.5" />
+            {t('Start', 'ابدأ')}
           </WidgetButton>
           <WidgetButton label={t('Reset alarm', 'إعادة المنبه')} onClick={() => props.onSetAlarm('00:00:00', false)}>
             <RotateCcw className="h-3.5 w-3.5" />
@@ -142,7 +179,9 @@ export function DeskWidgets(props: Props) {
             ))}
           </div>
         ) : (
-          <span dir="ltr" className="py-6 font-mono text-[36px] tabular-nums">{clock(left)}</span>
+          <Screen rgb={LOOK.timer.rgb}>
+            <DigitalTime value={clock(left)} rgb={LOOK.timer.rgb} />
+          </Screen>
         )}
         <div className="flex gap-1.5">
           <WidgetButton filled rgb={LOOK.timer.rgb} onClick={() => duration > 0 && props.onToggleTimer()}>
@@ -157,7 +196,9 @@ export function DeskWidgets(props: Props) {
     ),
     stopwatch: (
       <>
-        <span dir="ltr" className="py-3 font-mono text-[34px] tabular-nums">{formatRaceMs(props.stopwatchMs)}</span>
+        <Screen rgb={LOOK.stopwatch.rgb}>
+          <DigitalTime value={formatRaceMs(props.stopwatchMs)} rgb={LOOK.stopwatch.rgb} />
+        </Screen>
         <div className="flex gap-1.5">
           <WidgetButton filled rgb={LOOK.stopwatch.rgb} onClick={props.onToggleStopwatch}>
             {props.stopwatchRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -179,6 +220,19 @@ export function DeskWidgets(props: Props) {
         </Card>
       ))}
     </>
+  );
+}
+
+/** The face of a running card. */
+function Screen({ rgb, children }: { rgb: string; children: ReactNode }) {
+  return (
+    <div
+      dir="ltr"
+      className="flex w-full flex-col items-center gap-2 rounded-2xl px-3 py-4"
+      style={{ background: 'rgba(2, 4, 8, 0.7)', boxShadow: `inset 0 0 0 1px rgba(${rgb}, 0.25), inset 0 0 22px rgba(${rgb}, 0.12)` }}
+    >
+      {children}
+    </div>
   );
 }
 

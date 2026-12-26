@@ -30,7 +30,7 @@ export interface Library {
   /** Section ids in the order the user arranged them. */
   order: string[];
   /** Write each section's name under its dock circle. */
-  showNames: boolean;
+  showLabels: boolean;
 }
 
 const KEY = 'vyron.library.v1';
@@ -120,7 +120,7 @@ export function importKnown(lib: Library, groups: DesktopGroup[], dockApps: Dock
 }
 
 export function loadLibrary(): Library {
-  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [], order: [], showNames: true };
+  const empty: Library = { dockMode: 'sections', items: [], custom: [], seen: [], order: [], showLabels: false };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (!raw || typeof raw !== 'object') return empty;
@@ -144,7 +144,7 @@ export function loadLibrary(): Library {
       items,
       custom,
       order: (Array.isArray(raw.order) ? raw.order : []).filter((s: unknown) => typeof s === 'string'),
-      showNames: raw.showNames !== false,
+      showLabels: raw.showLabels === true,
       seen: (Array.isArray(raw.seen) ? raw.seen : []).filter((s: unknown) => typeof s === 'string'),
     };
   } catch {

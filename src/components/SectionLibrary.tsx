@@ -241,7 +241,7 @@ export function SectionLibrary({ library, sectionId, lang, accent, onOpenSection
           {t('Original order', 'الترتيب الأصلي')}
         </button>
         <label className="vyron-text-primary flex cursor-pointer items-center gap-1.5 text-[11.5px]">
-          <input type="checkbox" checked={library.showNames} onChange={() => onChange({ ...library, showNames: !library.showNames })} />
+          <input type="checkbox" checked={library.showLabels} onChange={() => onChange({ ...library, showLabels: !library.showLabels })} />
           {t('Names under icons', 'الأسماء تحت الأيقونات')}
         </label>
       </div>

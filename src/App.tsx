@@ -924,7 +924,7 @@ export default function App() {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
     setWidgets(defaultWidgets());
-    setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showNames: true }));
+    setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showLabels: false }));
     setOpenSection(null);
     setTheme(DEFAULT_THEME);
     setActivePresetId('eclipse');
@@ -1277,6 +1277,7 @@ export default function App() {
         lang={studioLang}
         alarmTime={activeTheme.alarmTime}
         alarmEnabled={activeTheme.alarmEnabled}
+        timeZone={effectiveTimeZone}
         onSetAlarm={(alarmTime, alarmEnabled) => handleUpdateTheme({ alarmTime, alarmEnabled })}
         timerDurationSec={activeTheme.timerDurationSec}
         timerSecondsLeft={timerSecondsLeft}
@@ -1389,7 +1390,7 @@ export default function App() {
         dockApps={sectionMode ? sectionDockApps : dockApps}
         sectionMode={sectionMode}
         onReorder={handleReorderDock}
-        showNames={library.showNames}
+        showNames={library.showLabels}
         onActivate={(app) => {
           if (sectionMode) setOpenSection((s) => (s === app.id ? null : app.id));
           else showToast(`Launched: ${app.label}`);
