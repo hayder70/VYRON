@@ -91,7 +91,7 @@ export default function App() {
           alarmTime: parsed.alarmTime ?? DEFAULT_THEME.alarmTime,
           alarmTone: parsed.alarmTone ?? DEFAULT_THEME.alarmTone,
           showClockButton: parsed.showClockButton !== false,
-          clockAuto: parsed.clockAuto ?? DEFAULT_THEME.clockAuto,
+          clockAutoColors: parsed.clockAutoColors ?? DEFAULT_THEME.clockAutoColors,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
@@ -970,7 +970,7 @@ export default function App() {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
     setWidgets(defaultWidgets());
-    setClockBox({ view: 'all', current: 'alarm' });
+    setClockBox({ view: 'one', current: 'alarm' });
     setClocksOpen(false);
     setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showLabels: false }));
     setOpenSection(null);
@@ -1010,7 +1010,7 @@ export default function App() {
         alarmTime: prev.alarmTime,
         alarmTone: prev.alarmTone,
         showClockButton: prev.showClockButton,
-        clockAuto: prev.clockAuto,
+        clockAutoColors: prev.clockAutoColors,
         timerDurationSec: prev.timerDurationSec,
         timerTone: prev.timerTone,
         layoutLocked: prev.layoutLocked,
@@ -1296,9 +1296,9 @@ export default function App() {
           (WIDGET_KINDS as string[]).includes(activeTheme.clockMode) ? 'standard' : activeTheme.clockMode
         }
         clockShape={activeTheme.clockShape}
-        clockColor={activeTheme.clockAuto ? autoColors.digits : activeTheme.clockColor}
-        clockBgColor={activeTheme.clockAuto ? autoColors.bg : activeTheme.clockBgColor}
-        clockBgOpacity={activeTheme.clockAuto ? 28 : activeTheme.clockBgOpacity}
+        clockColor={activeTheme.clockAutoColors ? autoColors.digits : activeTheme.clockColor}
+        clockBgColor={activeTheme.clockAutoColors ? autoColors.bg : activeTheme.clockBgColor}
+        clockBgOpacity={activeTheme.clockAutoColors ? 28 : activeTheme.clockBgOpacity}
         onOpenSettings={() => {
           setStudioOpen(false);
           setClockSettingsOpen(true);

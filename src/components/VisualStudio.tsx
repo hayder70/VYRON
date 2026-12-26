@@ -646,7 +646,7 @@ export function VisualStudio({
                       onClick={() =>
                         onUpdateTheme({
                           clockThemeId: ct.id,
-                          clockAuto: false,
+                          clockAutoColors: false,
                           clockShape: ct.clockShape,
                           clockColor: ct.clockColor,
                           clockBgColor: ct.clockBgColor,
@@ -770,18 +770,18 @@ export function VisualStudio({
                 </span>
                 <SwitchButton
                   label={lang === 'ar' ? 'ألوان تلقائية' : 'Automatic colours'}
-                  checked={theme.clockAuto}
+                  checked={theme.clockAutoColors}
                   accent={theme.accent}
-                  onToggle={() => onUpdateTheme({ clockAuto: !theme.clockAuto })}
+                  onToggle={() => onUpdateTheme({ clockAutoColors: !theme.clockAutoColors })}
                 />
               </div>
               <ColorSwatchRow
                 label={t.clockTextColor}
                 value={theme.clockColor}
                 swatches={FREE_COLOR_SWATCHES.slice(2, 8)}
-                onPreview={(hex) => onPreviewTheme({ clockColor: hex, clockAuto: false })}
+                onPreview={(hex) => onPreviewTheme({ clockColor: hex, clockAutoColors: false })}
                 onLeave={onClearPreview}
-                onSelect={(hex) => onUpdateTheme({ clockColor: hex, clockAuto: false })}
+                onSelect={(hex) => onUpdateTheme({ clockColor: hex, clockAutoColors: false })}
               />
               <ColorSwatchRow
                 label={t.clockFillColor}
@@ -789,7 +789,7 @@ export function VisualStudio({
                 swatches={FREE_COLOR_SWATCHES.slice(0, 6)}
                 onPreview={(hex) =>
                   onPreviewTheme({
-                    clockAuto: false,
+                    clockAutoColors: false,
                     clockBgColor: hex,
                     clockBgOpacity:
                       theme.clockBgOpacity === 0 ? 48 : theme.clockBgOpacity,
@@ -798,7 +798,7 @@ export function VisualStudio({
                 onLeave={onClearPreview}
                 onSelect={(hex) =>
                   onUpdateTheme({
-                    clockAuto: false,
+                    clockAutoColors: false,
                     clockBgColor: hex,
                     clockBgOpacity:
                       theme.clockBgOpacity === 0 ? 48 : theme.clockBgOpacity,
@@ -811,7 +811,7 @@ export function VisualStudio({
                 min={0}
                 max={95}
                 value={theme.clockBgOpacity}
-                onChange={(v) => onUpdateTheme({ clockBgOpacity: v, clockAuto: false })}
+                onChange={(v) => onUpdateTheme({ clockBgOpacity: v, clockAutoColors: false })}
               />
             </section>
           </>

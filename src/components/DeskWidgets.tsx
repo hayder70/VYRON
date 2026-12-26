@@ -18,6 +18,8 @@ export interface WidgetState {
   auto: boolean;
   color: string;
   bg: string;
+  /** How solid the card is, 30 (see-through) to 100. */
+  opacity: number;
 }
 export type Widgets = Record<WidgetKind, WidgetState>;
 
@@ -46,7 +48,7 @@ const LOOK = {
 };
 
 export function defaultWidgets(): Widgets {
-  const base = { scale: 90, shape: 'soft' as const, auto: true, color: '#fbbf24', bg: '#0c0e14' };
+  const base = { scale: 90, shape: 'soft' as const, auto: true, color: '#fbbf24', bg: '#0c0e14', opacity: 95 };
   return { alarm: { ...base }, timer: { ...base }, stopwatch: { ...base } };
 }
 
@@ -58,18 +60,18 @@ export interface ClockBoxState {
   pos?: { x: number; y: number };
 }
 
-const BOX_KEY = 'vyron.clockBox.v1';
+const BOX_KEY = 'vyron.clockBox.v2';
 
 export function loadClockBox(): ClockBoxState {
   try {
     const raw = JSON.parse(localStorage.getItem(BOX_KEY) ?? 'null');
     return {
-      view: raw?.view === 'one' ? 'one' : 'all',
+      view: raw?.view === 'all' ? 'all' : 'one',
       current: WIDGET_KINDS.includes(raw?.current) ? raw.current : 'alarm',
       pos: Number.isFinite(raw?.pos?.x) && Number.isFinite(raw?.pos?.y) ? { x: raw.pos.x, y: raw.pos.y } : undefined,
     };
   } catch {
-    return { view: 'all', current: 'alarm' };
+    return { view: 'one', current: 'alarm' };
   }
 }
 
@@ -99,6 +101,7 @@ export function loadWidgets(): Widgets {
         auto: saved.auto !== false,
         color: isHex(saved.color) ? saved.color : w.color,
         bg: isHex(saved.bg) ? saved.bg : w.bg,
+        opacity: Number.isFinite(saved.opacity) ? Math.max(30, Math.min(100, saved.opacity)) : w.opacity,
       };
     }
   } catch {
@@ -399,6 +402,15 @@ function Face({ shape, colors, value, progress, note }: {
   );
 }
 
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <span className="mt-1 flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] uppercase opacity-60">
+      {children}
+      <span className="h-px flex-1 bg-current opacity-30" />
+    </span>
+  );
+}
+
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-1.5">
@@ -459,15 +471,16 @@ function ClockBox({ box, locked, lang, onChange, onClose, children }: {
   const tab = 'flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11.5px]';
   const chosen = 'vyron-accent-ring vyron-accent-soft';
 
+  const one = box.view === 'one';
   return (
     <div
       role="dialog"
       aria-label={tr('Clocks', 'الساعات')}
-      className="vyron-glass fixed z-45 flex w-max max-w-[94vw] flex-col gap-2 rounded-3xl p-3"
+      className={`fixed z-45 flex w-max max-w-[94vw] flex-col items-center gap-2 ${one ? '' : 'vyron-glass rounded-3xl p-3'}`}
       style={{ ...(at ? { left: at.x, top: at.y } : { right: 16, top: 64 }), maxHeight: view.h - (at?.y ?? 64) - 8 }}
     >
       <header
-        className={`vyron-text-primary flex items-center justify-between gap-3 ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`vyron-text-primary flex items-center justify-between gap-2 ${one ? 'vyron-glass relative rounded-full px-2 py-1.5' : 'w-full'} ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
         style={{ touchAction: 'none' }}
         onPointerDown={(e) => {
           if (locked || e.button !== 0 || (e.target as Element).closest('button')) return;
@@ -485,30 +498,29 @@ function ClockBox({ box, locked, lang, onChange, onClose, children }: {
           setDragging(null);
         }}
       >
-        <span className="px-1 text-[12.5px] font-semibold">{tr('Clocks', 'الساعات')}</span>
+        {one ? (
+          <span className="flex items-center gap-1">
+            {WIDGET_KINDS.map((kind) => {
+              const { Icon } = LOOK[kind];
+              return (
+                <button key={kind} type="button" aria-label={LOOK[kind][lang]} title={LOOK[kind][lang]} aria-pressed={box.current === kind} onClick={() => onChange({ current: kind })} className={`${tab} ${box.current === kind ? chosen : ''}`}>
+                  <Icon className="h-4 w-4" />
+                </button>
+              );
+            })}
+          </span>
+        ) : (
+          <span className="px-1 text-[12.5px] font-semibold">{tr('Clocks', 'الساعات')}</span>
+        )}
         <span className="flex items-center gap-1">
-          {(['all', 'one'] as const).map((v) => (
-            <button key={v} type="button" aria-pressed={box.view === v} onClick={() => onChange({ view: v })} className={`${tab} ${box.view === v ? chosen : ''}`}>
-              {v === 'all' ? tr('All', 'الكل') : tr('One', 'واحدة')}
-            </button>
-          ))}
+          <button type="button" onClick={() => onChange({ view: one ? 'all' : 'one' })} className={`${tab} hover:bg-white/15`}>
+            {one ? tr('All', 'الكل') : tr('One', 'واحدة')}
+          </button>
           <button type="button" aria-label={tr('Close clocks', 'إغلاق الساعات')} onClick={onClose} className={`${tab} hover:bg-white/15`}>
             <X className="h-3.5 w-3.5" />
           </button>
         </span>
       </header>
-      {box.view === 'one' && (
-        <nav className="vyron-text-primary flex justify-center gap-1">
-          {WIDGET_KINDS.map((kind) => {
-            const { Icon } = LOOK[kind];
-            return (
-              <button key={kind} type="button" aria-label={LOOK[kind][lang]} title={LOOK[kind][lang]} aria-pressed={box.current === kind} onClick={() => onChange({ current: kind })} className={`${tab} ${box.current === kind ? chosen : ''}`}>
-                <Icon className="h-4 w-4" />
-              </button>
-            );
-          })}
-        </nav>
-      )}
       <div className="flex min-h-0 flex-wrap items-start justify-center gap-3 overflow-auto p-1">{children}</div>
     </div>
   );
@@ -530,17 +542,19 @@ function Card({ kind, state, colors, lang, onPreview, preview, onChange, extra, 
   const tr = (en: string, ar: string) => (lang === 'ar' ? ar : en);
   const name = LOOK[kind][lang];
   const [styling, setStyling] = useState(false);
+  const alpha = Math.round((state.opacity / 100) * 255).toString(16).padStart(2, '0');
   const tool = 'grid h-6 w-6 cursor-pointer place-items-center rounded-full opacity-70 hover:opacity-100 hover:bg-white/15';
 
   return (
     <section
       aria-label={name}
-      className="flex w-[232px] shrink-0 flex-col items-center gap-2 px-4 pb-4"
+      className="flex w-[248px] shrink-0 flex-col items-center gap-2 px-4 pb-4"
       style={{
         zoom: state.scale / 100,
         borderRadius: SHAPES.find((s) => s.id === state.shape)!.radius,
         color: digits,
-        background: `linear-gradient(165deg, ${digits}30, transparent 55%), ${state.shape === 'neon' ? `${bg}cc` : `${bg}f2`}`,
+        background: `linear-gradient(165deg, ${digits}30, transparent 55%), ${bg}${alpha}`,
+        backdropFilter: 'blur(18px) saturate(1.15)',
         border: `1.5px solid ${digits}a6`,
         boxShadow: state.shape === 'neon' ? `0 0 22px ${digits}66` : '0 14px 34px -14px rgba(0,0,0,0.7)',
       }}
@@ -561,6 +575,7 @@ function Card({ kind, state, colors, lang, onPreview, preview, onChange, extra, 
       {styling && (
         <div className="flex w-full flex-col gap-2">
           {preview}
+          <Heading>{tr('Shape', 'الشكل')}</Heading>
           <div className="grid grid-cols-3 gap-1">
             {SHAPES.map((s) => (
               <WidgetButton key={s.id} filled={state.shape === s.id} tint={colors} pressed={state.shape === s.id} onClick={() => onChange({ shape: s.id })}>
@@ -568,6 +583,7 @@ function Card({ kind, state, colors, lang, onPreview, preview, onChange, extra, 
               </WidgetButton>
             ))}
           </div>
+          <Heading>{tr('Colours', 'الألوان')}</Heading>
           <label className="flex cursor-pointer items-center justify-between text-[11.5px] font-semibold">
             {tr('Automatic colours', 'ألوان تلقائية')}
             <input type="checkbox" checked={state.auto} onChange={() => onChange(state.auto ? { auto: false, color: digits, bg } : { auto: true })} className="h-4 w-4 cursor-pointer" />
@@ -592,9 +608,14 @@ function Card({ kind, state, colors, lang, onPreview, preview, onChange, extra, 
               <input type="color" aria-label={`${title} ${tr('any colour', 'أي لون')}`} value={current} onChange={(e) => onChange({ auto: false, color: digits, bg, [key]: e.target.value })} className="h-5 w-5 shrink-0 cursor-pointer border-0 bg-transparent p-0" />
             </Row>
           ))}
+          <Heading>{tr('Look', 'المظهر')}</Heading>
+          <Row title={tr('Clear', 'الشفافية')}>
+            <input type="range" aria-label={tr('Transparency', 'الشفافية')} min={0} max={70} value={100 - state.opacity} onChange={(e) => onChange({ opacity: 100 - Number(e.target.value) })} className="w-full cursor-pointer" style={{ accentColor: digits }} />
+          </Row>
           <Row title={tr('Size', 'الحجم')}>
             <input type="range" aria-label={tr('Size', 'الحجم')} min={70} max={150} value={state.scale} onChange={(e) => onChange({ scale: Number(e.target.value) })} className="w-full cursor-pointer" style={{ accentColor: digits }} />
           </Row>
+          {extra && <Heading>{tr('Sound', 'الصوت')}</Heading>}
           {extra}
           <WidgetButton filled tint={colors} onClick={() => setStyling(false)}>
             {tr('Done', 'تم')}

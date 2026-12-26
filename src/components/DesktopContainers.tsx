@@ -9,6 +9,7 @@ import {
   Trash2,
   Watch,
   X,
+  Palette,
 } from 'lucide-react';
 import {
   getReadableOnAccent,
@@ -19,6 +20,8 @@ import {
   type WorkspaceZone,
 } from '../types/vyron';
 import { AiToolIcon, FileTypeBadge, SquircleAppIcon } from './AppIcons';
+import { panelStyle, usePanelLook, type PanelLook } from '../utils/panelLook';
+import { PanelLookControl } from './PanelLookControl';
 
 interface DesktopContainersProps {
   groups: DesktopGroup[];
@@ -208,7 +211,7 @@ function SpatialOrbNode({
   isExpanded,
   isRecessed,
   zone,
-  accent,
+  accent: themeAccent,
   violet,
   iconStyle,
   iconShape,
@@ -237,6 +240,12 @@ function SpatialOrbNode({
   onToggleCompanionWidget,
   onNotify,
 }: SpatialOrbNodeProps) {
+  const saved = usePanelLook();
+  const [hovered, setHovered] = useState<PanelLook | null>(null);
+  const [styling, setStyling] = useState(false);
+  const look = { ...saved, ...hovered };
+  // The desktop node keeps the theme's colour; the chosen one belongs to the open window.
+  const accent = (isExpanded && look.accent) || themeAccent;
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(group.title);
   const [activeAppId, setActiveAppId] = useState<string | null>(null);
@@ -431,8 +440,11 @@ function SpatialOrbNode({
             top: `${panelY}px`,
             width: `${panelW}px`,
             zIndex: 47,
+            maxHeight: `calc(100vh - ${Math.max(0, panelY) + 12}px)`,
+            overflowY: 'auto',
+            ...panelStyle(look),
           }}
-          className="vyron-bloom-panel fixed overflow-hidden"
+          className="vyron-bloom-panel fixed overflow-x-hidden"
         >
           {/* Minimal header inside bloomed panel */}
           <div className="vyron-hairline flex items-center justify-between gap-2 border-b px-4 py-3">
@@ -470,6 +482,16 @@ function SpatialOrbNode({
             )}
 
             <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                title="Colours and transparency"
+                aria-label={`Look of ${group.title}`}
+                aria-expanded={styling}
+                onClick={() => setStyling(!styling)}
+                className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid h-6.5 w-6.5 cursor-pointer place-items-center rounded-full"
+              >
+                <Palette className="h-3 w-3" style={{ color: accent }} />
+              </button>
               <button
                 type="button"
                 title="Add or choose items"
@@ -511,6 +533,12 @@ function SpatialOrbNode({
               </button>
             </div>
           </div>
+
+          {styling && (
+            <div className="px-3 pt-3">
+              <PanelLookControl look={saved} onPreview={setHovered} lang="en" />
+            </div>
+          )}
 
           {/* 1. APPLICATIONS: Circular Optical Lenses */}
           {group.kind === 'apps' && (

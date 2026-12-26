@@ -1,6 +1,6 @@
 /**
- * Pure Web Audio API harmonic chime synthesizer for VYRON Alarm.
- * Zero external audio files required — works offline and inside downloaded ZIP.
+ * Calm chimes made with the Web Audio API: soft attacks, long natural tails and
+ * a little room echo. No audio files, so they work offline.
  */
 export type AlarmTone =
   | 'crystal'
@@ -10,8 +10,42 @@ export type AlarmTone =
   | 'marimba'
   | 'zen';
 
+/** [frequency, start in seconds, length in seconds, level] */
+type Note = [number, number, number, number];
+
+interface Voice {
+  /** Harmonics as [multiple of the note, level, share of the length]. */
+  partials: [number, number, number][];
+  attack: number;
+  notes: Note[];
+}
+
+const bell: Voice['partials'] = [[1, 1, 1], [2, 0.18, 0.6], [3, 0.05, 0.35]];
+const warm: Voice['partials'] = [[1, 1, 1], [1.003, 0.5, 1], [2, 0.1, 0.5]];
+const wood: Voice['partials'] = [[1, 1, 1], [4, 0.09, 0.12]];
+const bowl: Voice['partials'] = [[1, 1, 1], [1.004, 0.6, 1], [2.76, 0.12, 0.55]];
+
+const VOICES: Record<AlarmTone, Voice> = {
+  // Slow rising C major ninth.
+  crystal: { partials: bell, attack: 0.04, notes: [[523.25, 0, 2.6, 0.13], [659.25, 0.34, 2.5, 0.11], [783.99, 0.68, 2.5, 0.1], [987.77, 1.05, 2.8, 0.08], [1174.66, 1.5, 3, 0.06]] },
+  // A wide, gentle F chord that swells like sunrise.
+  horizon: { partials: warm, attack: 0.55, notes: [[174.61, 0, 4, 0.07], [261.63, 0.15, 3.9, 0.06], [329.63, 0.4, 3.7, 0.055], [440, 0.8, 3.3, 0.05], [523.25, 1.3, 2.9, 0.04]] },
+  // A little pentatonic music box.
+  celestial: { partials: bell, attack: 0.02, notes: [[659.25, 0, 1.8, 0.1], [783.99, 0.38, 1.8, 0.09], [880, 0.76, 1.8, 0.09], [1046.5, 1.14, 2.2, 0.07], [783.99, 1.72, 2.4, 0.08]] },
+  // Two soft taps, twice.
+  pulse: { partials: warm, attack: 0.03, notes: [[587.33, 0, 0.8, 0.11], [783.99, 0.24, 1.1, 0.1], [587.33, 1.3, 0.8, 0.09], [783.99, 1.54, 1.5, 0.085]] },
+  // Rounded wooden notes, unhurried.
+  marimba: { partials: wood, attack: 0.012, notes: [[392, 0, 1, 0.14], [493.88, 0.3, 1, 0.12], [587.33, 0.6, 1, 0.12], [493.88, 0.9, 1, 0.1], [783.99, 1.35, 1.6, 0.11]] },
+  // Two strokes of a singing bowl.
+  zen: { partials: bowl, attack: 0.09, notes: [[220, 0, 4.6, 0.12], [329.63, 1.8, 3.6, 0.07]] },
+};
+
+/** Time between repeats while an alarm rings. */
+const REPEAT_MS = 5400;
+
 let activeAudioCtx: AudioContext | null = null;
 let loopInterval: number | null = null;
+let ringing: GainNode | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -23,140 +57,85 @@ function getAudioContext(): AudioContext | null {
     activeAudioCtx = new Ctx();
   }
   if (activeAudioCtx.state === 'suspended') {
-    void activeAudioCtx.resume();
+    void activeAudioCtx.resume().catch(() => {});
   }
   return activeAudioCtx;
 }
 
-function playBellNote(
-  ctx: AudioContext,
-  freq: number,
-  startOffset: number,
-  duration: number,
-  volume: number,
-  type: OscillatorType = 'sine',
-  shimmer = true,
-) {
-  const now = ctx.currentTime + startOffset;
+/** A level control feeding the speakers, directly and through a soft echo. */
+function output(ctx: AudioContext, level: number): GainNode {
+  const bus = ctx.createGain();
+  bus.gain.value = level;
+  const mellow = ctx.createBiquadFilter();
+  mellow.type = 'lowpass';
+  mellow.frequency.value = 3800;
+  const delay = ctx.createDelay(1);
+  delay.delayTime.value = 0.23;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.3;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.32;
+  bus.connect(mellow);
+  mellow.connect(ctx.destination);
+  mellow.connect(delay);
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(wet);
+  wet.connect(ctx.destination);
+  return bus;
+}
 
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.05);
-
-  if (shimmer) {
-    const overtone = ctx.createOscillator();
-    const overGain = ctx.createGain();
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    overGain.gain.setValueAtTime(0.0001, now);
-    overGain.gain.exponentialRampToValueAtTime(volume * 0.28, now + 0.015);
-    overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.58);
-
-    overtone.connect(overGain);
-    overGain.connect(ctx.destination);
-    overtone.start(now);
-    overtone.stop(now + duration * 0.65);
+function phrase(ctx: AudioContext, bus: GainNode, tone: AlarmTone) {
+  const voice = VOICES[tone] ?? VOICES.crystal;
+  const from = ctx.currentTime + 0.05;
+  for (const [freq, at, length, level] of voice.notes) {
+    for (const [multiple, share, tail] of voice.partials) {
+      const start = from + at;
+      const end = start + Math.max(voice.attack + 0.1, length * tail);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq * multiple;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(level * share, start + voice.attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      osc.connect(gain);
+      gain.connect(bus);
+      osc.start(start);
+      osc.stop(end + 0.05);
+    }
   }
 }
 
+/** One playing of a tone, as heard from the settings. */
 export function playAlarmPhrase(tone: AlarmTone = 'crystal') {
   const ctx = getAudioContext();
-  if (!ctx) return;
-
-  if (tone === 'crystal') {
-    // Shimmering crystalline glass-bell arpeggio (Cmaj9)
-    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1046.5];
-    notes.forEach((f, i) => {
-      playBellNote(ctx, f, i * 0.22, 1.85, 0.14 - i * 0.01, 'sine', true);
-    });
-    playBellNote(ctx, 261.63, 0, 2.5, 0.08, 'sine', false);
-    return;
-  }
-
-  if (tone === 'horizon') {
-    // Airy futuristic warm chord swell (Fmaj9) + floating chime ping
-    const chord = [174.61, 261.63, 329.63, 392.0, 440.0];
-    chord.forEach((f) => {
-      playBellNote(ctx, f, 0, 2.8, 0.06, 'sine', false);
-    });
-    playBellNote(ctx, 698.46, 0.45, 2.1, 0.11, 'sine', true);
-    playBellNote(ctx, 880.0, 0.85, 2.2, 0.1, 'sine', true);
-    playBellNote(ctx, 1046.5, 1.35, 2.0, 0.085, 'sine', true);
-    return;
-  }
-
-  if (tone === 'pulse') {
-    // Crisp futuristic timer double-triplet chime
-    const pulses = [
-      { f: 880.0, t: 0.0 },
-      { f: 1174.66, t: 0.13 },
-      { f: 1318.51, t: 0.26 },
-      { f: 880.0, t: 0.62 },
-      { f: 1174.66, t: 0.75 },
-      { f: 1318.51, t: 0.88 },
-    ];
-    pulses.forEach((p) => {
-      playBellNote(ctx, p.f, p.t, 0.28, 0.14, 'triangle', true);
-    });
-    return;
-  }
-
-  if (tone === 'marimba') {
-    // Warm wooden acoustic marimba cadence
-    const keys = [392.0, 493.88, 587.33, 783.99, 659.25, 783.99, 987.77];
-    keys.forEach((f, i) => {
-      playBellNote(ctx, f, i * 0.14, 0.55, 0.15, 'sine', false);
-      playBellNote(ctx, f * 3, i * 0.14, 0.1, 0.035, 'triangle', false);
-    });
-    return;
-  }
-
-  if (tone === 'zen') {
-    // Deep meditative singing bowl gong
-    playBellNote(ctx, 220.0, 0, 3.2, 0.18, 'sine', false);
-    playBellNote(ctx, 440.0, 0.02, 2.8, 0.08, 'sine', false);
-    playBellNote(ctx, 659.25, 0.08, 2.2, 0.055, 'sine', false);
-    playBellNote(ctx, 528.0, 0.9, 2.4, 0.09, 'sine', true);
-    return;
-  }
-
-  // Celestial cascading celesta melody
-  const melody = [
-    { f: 440.0, t: 0.0, d: 1.4 },
-    { f: 554.37, t: 0.2, d: 1.4 },
-    { f: 659.25, t: 0.4, d: 1.6 },
-    { f: 880.0, t: 0.65, d: 2.1 },
-    { f: 830.61, t: 1.05, d: 1.4 },
-    { f: 659.25, t: 1.3, d: 1.9 },
-  ];
-  melody.forEach((n) => {
-    playBellNote(ctx, n.f, n.t, n.d, 0.13, 'sine', true);
-  });
-  playBellNote(ctx, 220.0, 0, 2.6, 0.075, 'sine', false);
+  if (ctx) phrase(ctx, output(ctx, 1.8), tone);
 }
 
+/** Repeats until stopped, starting quietly and reaching full level on the fourth time. */
 export function startAlarmLoop(tone: AlarmTone) {
   stopAlarmLoop();
-  playAlarmPhrase(tone);
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const bus = output(ctx, 1.2);
+  ringing = bus;
+  let times = 0;
+  phrase(ctx, bus, tone);
   loopInterval = window.setInterval(() => {
-    playAlarmPhrase(tone);
-  }, 3200);
+    times += 1;
+    bus.gain.value = Math.min(3, 1.2 + times * 0.6);
+    phrase(ctx, bus, tone);
+  }, REPEAT_MS);
 }
 
 export function stopAlarmLoop() {
   if (loopInterval !== null) {
     window.clearInterval(loopInterval);
     loopInterval = null;
+  }
+  if (ringing && activeAudioCtx) {
+    // Fade out what is still sounding instead of letting it finish.
+    ringing.gain.setTargetAtTime(0, activeAudioCtx.currentTime, 0.08);
+    ringing = null;
   }
 }
