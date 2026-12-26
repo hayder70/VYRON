@@ -54,7 +54,8 @@ import {
 import { playAlarmPhrase } from '../utils/alarmSound';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
-import { AlarmTimeTrigger2050 } from './TimePicker2050';
+import { parseAlarmTime, toAlarmStorage } from './TimePicker2050';
+import { TimeAdjust } from './TimeAdjust';
 
 // A drawing and a sentence for each clock mode.
 const MODE_GUIDE: Record<ClockDisplayMode, { Icon: typeof Clock; en: string; ar: string }> = {
@@ -159,6 +160,7 @@ export function VisualStudio({
   const [chosenTab, setActiveTab] = useState<StudioTab>('icons');
   const activeTab: StudioTab = clockOnly ? 'clock' : chosenTab;
   const [transparency, setTransparency] = useState(loadTransparency);
+  const [adjusting, setAdjusting] = useState<'timer' | 'alarm' | null>(null);
   const [failedWalls, setFailedWalls] = useState<Record<string, boolean>>({});
   const t = STUDIO_COPY[lang];
   const isRtl = lang === 'ar';
@@ -168,6 +170,7 @@ export function VisualStudio({
 
   const tabs: { id: StudioTab; label: string; Icon: typeof Shapes }[] = [
     { id: 'icons', label: t.tabIcons, Icon: Shapes },
+    { id: 'clock', label: t.tabClock, Icon: Clock },
     { id: 'themes', label: t.tabThemes, Icon: Palette },
     { id: 'layout', label: t.tabLayout, Icon: LayoutGrid },
   ];
@@ -217,7 +220,7 @@ export function VisualStudio({
       </div>
 
       {/* Clear 4-Section Category Tabs */}
-      {!clockOnly && <div className="vyron-hairline grid grid-cols-3 gap-1 border-b px-2.5 py-2">
+      {!clockOnly && <div className="vyron-hairline grid grid-cols-4 gap-1 border-b px-2.5 py-2">
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -569,7 +572,10 @@ export function VisualStudio({
                   <button
                     key={cm}
                     type="button"
-                    onClick={() => onUpdateTheme({ clockMode: cm })}
+                    onClick={() => {
+                      onUpdateTheme({ clockMode: cm });
+                      setAdjusting((open) => (cm !== 'timer' && cm !== 'alarm') || open === cm ? null : cm);
+                    }}
                     className={`vyron-inner-surface flex cursor-pointer flex-col items-center gap-1 px-1 py-2 text-[10.5px] font-medium whitespace-nowrap hover:bg-white/10 ${
                       theme.clockMode === cm
                         ? 'vyron-accent-soft vyron-accent-ring'
@@ -583,6 +589,47 @@ export function VisualStudio({
                 })}
               </div>
               <p className="vyron-text-muted text-[11px]">{MODE_GUIDE[theme.clockMode][lang]}</p>
+
+              {/* Opened by pressing Timer or Alarm */}
+              {adjusting === 'timer' && (
+                <TimeAdjust
+                  title={lang === 'ar' ? 'مدة المؤقت' : 'Timer length'}
+                  accent={theme.accent}
+                  onClose={() => setAdjusting(null)}
+                  fields={[
+                    { label: t.timerHours, value: Math.floor(theme.timerDurationSec / 3600), min: 0, max: 23 },
+                    { label: t.timerMinutes, value: Math.floor((theme.timerDurationSec % 3600) / 60), min: 0, max: 59 },
+                    { label: t.timerSeconds, value: theme.timerDurationSec % 60, min: 0, max: 59 },
+                  ].map((field, at, all) => ({
+                    ...field,
+                    onChange: (next: number) => {
+                      const [h, m, sec] = all.map((f, i) => (i === at ? next : f.value));
+                      const total = h * 3600 + m * 60 + sec;
+                      // Zero is not a length: wait for the next digit.
+                      if (total > 0) onSetTimerDuration(total);
+                    },
+                  }))}
+                />
+              )}
+              {adjusting === 'alarm' && (() => {
+                const a = parseAlarmTime(theme.alarmTime);
+                const save = (h: number, m: number, sec: number, period: 'AM' | 'PM') =>
+                  onUpdateTheme({ alarmTime: toAlarmStorage(h, m, sec, period), alarmEnabled: true });
+                return (
+                  <TimeAdjust
+                    title={t.alarmTime}
+                    accent={theme.accent}
+                    onClose={() => setAdjusting(null)}
+                    period={lang === 'ar' ? (a.period === 'AM' ? 'ص' : 'م') : a.period}
+                    onTogglePeriod={() => save(a.hour12, a.minute, a.second, a.period === 'AM' ? 'PM' : 'AM')}
+                    fields={[
+                      { label: t.timerHours, value: a.hour12, min: 1, max: 12, onChange: (v) => save(v, a.minute, a.second, a.period) },
+                      { label: t.timerMinutes, value: a.minute, min: 0, max: 59, onChange: (v) => save(a.hour12, v, a.second, a.period) },
+                      { label: t.timerSeconds, value: a.second, min: 0, max: 59, onChange: (v) => save(a.hour12, a.minute, v, a.period) },
+                    ]}
+                  />
+                );
+              })()}
 
               {/* The Start button on the desktop, with a picture of where it sits */}
               <label className="vyron-inner-surface flex cursor-pointer items-center gap-3 rounded-lg p-2.5">
@@ -623,65 +670,6 @@ export function VisualStudio({
                   {String(Math.floor((timerSecondsLeft % 3600) / 60)).padStart(2, '0')}:
                   {String(timerSecondsLeft % 60).padStart(2, '0')}
                 </span>
-              </div>
-
-              {/* H / M / S Inputs */}
-              <div className="grid grid-cols-3 gap-1.5" dir="ltr">
-                {(
-                  [
-                    {
-                      label: t.timerHours,
-                      value: Math.floor(theme.timerDurationSec / 3600),
-                      max: 23,
-                      onVal: (v: number) => {
-                        const m = Math.floor((theme.timerDurationSec % 3600) / 60);
-                        const s = theme.timerDurationSec % 60;
-                        onSetTimerDuration(v * 3600 + m * 60 + s);
-                      },
-                    },
-                    {
-                      label: t.timerMinutes,
-                      value: Math.floor((theme.timerDurationSec % 3600) / 60),
-                      max: 59,
-                      onVal: (v: number) => {
-                        const h = Math.floor(theme.timerDurationSec / 3600);
-                        const s = theme.timerDurationSec % 60;
-                        onSetTimerDuration(h * 3600 + v * 60 + s);
-                      },
-                    },
-                    {
-                      label: t.timerSeconds,
-                      value: theme.timerDurationSec % 60,
-                      max: 59,
-                      onVal: (v: number) => {
-                        const h = Math.floor(theme.timerDurationSec / 3600);
-                        const m = Math.floor((theme.timerDurationSec % 3600) / 60);
-                        onSetTimerDuration(Math.max(1, h * 3600 + m * 60 + v));
-                      },
-                    },
-                  ] as const
-                ).map((field) => (
-                  <label
-                    key={field.label}
-                    className="vyron-inner-surface flex items-center justify-between gap-1 rounded-md px-2 py-1 text-[10px]"
-                  >
-                    <span className="vyron-text-muted">{field.label}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={field.max}
-                      value={field.value}
-                      onChange={(e) => {
-                        const n = Math.max(
-                          0,
-                          Math.min(field.max, Number(e.target.value) || 0),
-                        );
-                        field.onVal(n);
-                      }}
-                      className="vyron-text-primary w-9 bg-transparent text-right font-mono text-[11.5px] outline-none"
-                    />
-                  </label>
-                ))}
               </div>
 
               {/* Quick Duration Presets */}
@@ -893,32 +881,6 @@ export function VisualStudio({
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <span className="vyron-text-muted text-[11px]">{t.alarmTime}</span>
-                <AlarmTimeTrigger2050
-                  lang={lang}
-                  accent={theme.accent}
-                  onAccent={onAccent}
-                  alarmTime={theme.alarmTime}
-                  alarmEnabled={theme.alarmEnabled}
-                  clockMode={theme.clockMode}
-                  stopwatchMs={stopwatchMs}
-                  stopwatchRunning={stopwatchRunning}
-                  stopwatchLaps={stopwatchLaps}
-                  timeZone={timeZone}
-                  locationLabel={locationLabel}
-                  onChangeAlarmTime={(time24WithSec, enable = true) =>
-                    onUpdateTheme({
-                      alarmTime: time24WithSec,
-                      alarmEnabled: enable,
-                    })
-                  }
-                  onChangeClockMode={(mode) => onUpdateTheme({ clockMode: mode })}
-                  onToggleStopwatch={onToggleStopwatch}
-                  onResetStopwatch={onResetStopwatch}
-                  onLapStopwatch={onLapStopwatch}
-                />
-              </div>
 
               <div className="flex flex-col gap-1.5">
                 <span className="vyron-text-muted text-[11px]">{t.alarmTone}</span>
