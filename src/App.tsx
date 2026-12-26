@@ -43,6 +43,7 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
+import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadWidgets, saveWidgets, type WidgetKind, type Widgets } from './components/DeskWidgets';
 import { SectionLibrary } from './components/SectionLibrary';
 import { allSections, importKnown, loadLibrary, saveLibrary, swap, type Library } from './utils/library';
 
@@ -87,7 +88,6 @@ export default function App() {
           alarmTime: parsed.alarmTime ?? DEFAULT_THEME.alarmTime,
           alarmTone: parsed.alarmTone ?? DEFAULT_THEME.alarmTone,
           showClockButton: parsed.showClockButton !== false,
-          showClockGear: parsed.showClockGear ?? DEFAULT_THEME.showClockGear,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
@@ -134,7 +134,7 @@ export default function App() {
   const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [clockSettingsOpen, setClockSettingsOpen] = useState(false);
+  const [widgets, setWidgets] = useState<Widgets>(loadWidgets);
   const [studioLang, setStudioLang] = useState<StudioLang>('en');
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>('overview');
@@ -387,7 +387,6 @@ export default function App() {
         e.preventDefault();
         setChrome((prev) => ({ ...prev, launcher: !prev.launcher }));
       } else if (e.key === 'Escape') {
-        setClockSettingsOpen(false);
         setModal({ type: 'closed' });
         setActiveGroupId(null);
         setChrome((prev) =>
@@ -801,6 +800,12 @@ export default function App() {
     [],
   );
 
+  // ===== ALARM / TIMER / STOPWATCH CARDS =====
+  useEffect(() => saveWidgets(widgets), [widgets]);
+  const updateWidget = useCallback((kind: WidgetKind, patch: Partial<Widgets[WidgetKind]>) => {
+    setWidgets((prev) => ({ ...prev, [kind]: { ...prev[kind], ...patch } }));
+  }, []);
+
   // ===== SECTION LIBRARY =====
   useEffect(() => {
     setLibrary((prev) => importKnown(prev, groups, dockApps));
@@ -918,6 +923,7 @@ export default function App() {
   const handleResetDefaults = useCallback(() => {
     setGroups(createDefaultGroups(studioOpen));
     setDockApps(DEFAULT_DOCK_APPS);
+    setWidgets(defaultWidgets());
     setLibrary((prev) => ({ ...prev, dockMode: 'sections', order: [], showNames: true }));
     setOpenSection(null);
     setTheme(DEFAULT_THEME);
@@ -956,7 +962,6 @@ export default function App() {
         alarmTime: prev.alarmTime,
         alarmTone: prev.alarmTone,
         showClockButton: prev.showClockButton,
-        showClockGear: prev.showClockGear,
         timerDurationSec: prev.timerDurationSec,
         timerTone: prev.timerTone,
         layoutLocked: prev.layoutLocked,
@@ -991,7 +996,7 @@ export default function App() {
   }, [effectiveTimeZone, showToast, studioLang]);
 
   const handleSetTimerDuration = useCallback((sec: number) => {
-    const safe = Math.max(1, Math.min(24 * 3600 - 1, Math.round(sec)));
+    const safe = Math.max(0, Math.min(24 * 3600 - 1, Math.round(sec)));
     setTimerRunning(false);
     setTimerRinging(false);
     stopAlarmLoop();
@@ -1216,7 +1221,9 @@ export default function App() {
         secondsLeft={secondsLeft}
         isRunning={isRunning}
         hasActivePanel={activeGroupId !== null}
-        clockMode={activeTheme.clockMode}
+        clockMode={
+          (WIDGET_KINDS as string[]).includes(activeTheme.clockMode) ? 'standard' : activeTheme.clockMode
+        }
         clockShape={activeTheme.clockShape}
         clockColor={activeTheme.clockColor}
         clockBgColor={activeTheme.clockBgColor}
@@ -1226,13 +1233,12 @@ export default function App() {
         clockCustomPos={activeTheme.clockCustomPos}
         alarmEnabled={activeTheme.alarmEnabled}
         alarmTime={activeTheme.alarmTime}
-        alarmRinging={alarmRinging}
-        showClockButton={activeTheme.showClockButton}
-        showSettingsButton={activeTheme.showClockGear}
+        alarmRinging={false}
+        showClockButton={false}
         timerDurationSec={activeTheme.timerDurationSec}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
-        timerRinging={timerRinging}
+        timerRinging={false}
         stopwatchMs={stopwatchMs}
         stopwatchRunning={stopwatchRunning}
         stopwatchLaps={stopwatchLaps}
@@ -1262,10 +1268,25 @@ export default function App() {
           showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
         }}
         onOpenLauncher={() => handleToggleChrome('launcher')}
-        onOpenSettings={() => {
-          setStudioOpen(false);
-          setClockSettingsOpen((o) => !o);
-        }}
+      />
+
+      <DeskWidgets
+        widgets={widgets}
+        onChange={updateWidget}
+        locked={activeTheme.layoutLocked}
+        lang={studioLang}
+        alarmTime={activeTheme.alarmTime}
+        alarmEnabled={activeTheme.alarmEnabled}
+        onSetAlarm={(alarmTime, alarmEnabled) => handleUpdateTheme({ alarmTime, alarmEnabled })}
+        timerDurationSec={activeTheme.timerDurationSec}
+        timerSecondsLeft={timerSecondsLeft}
+        timerRunning={timerRunning}
+        onSetTimer={handleSetTimerDuration}
+        onToggleTimer={handleToggleCountdownTimer}
+        stopwatchMs={stopwatchMs}
+        stopwatchRunning={stopwatchRunning}
+        onToggleStopwatch={handleToggleStopwatch}
+        onResetStopwatch={handleResetStopwatch}
       />
 
       {/* 2. Whisper Corner Chrome (Draggable Logo + Quick Lock/Pin Button) */}
@@ -1431,6 +1452,8 @@ export default function App() {
         activePresetId={activePresetId}
         groups={groups}
         chrome={chrome}
+        widgets={widgets}
+        onToggleWidget={(kind) => updateWidget(kind, { visible: !widgets[kind].visible })}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
         stopwatchMs={stopwatchMs}
@@ -1448,47 +1471,6 @@ export default function App() {
         onResetStopwatch={handleResetStopwatch}
         onLapStopwatch={handleLapStopwatch}
         onToggleOpen={() => setStudioOpen((o) => !o)}
-        onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
-        onUpdateTheme={handleUpdateTheme}
-        onPreviewTheme={handlePreviewTheme}
-        onClearPreview={handleClearPreview}
-        onApplyPreset={handleApplyPreset}
-        onToggleGroupVisible={handleToggleGroupVisible}
-        onDeleteGroup={handleDeleteGroup}
-        onAddGroup={() => setModal({ type: 'new-group' })}
-        onToggleChrome={handleToggleChrome}
-        onArrangeGrid={() => handleArrangeGrid()}
-        onResetDefaults={handleResetDefaults}
-        onExportTheme={handleExportTheme}
-        onDownloadProject={handleDownloadProject}
-      />
-
-      {/* The same settings, narrowed to the clock and opened from the clock */}
-      <VisualStudio
-        clockOnly
-        open={clockSettingsOpen && !studioOpen}
-        lang={studioLang}
-        theme={theme}
-        activePresetId={activePresetId}
-        groups={groups}
-        chrome={chrome}
-        timerSecondsLeft={timerSecondsLeft}
-        timerRunning={timerRunning}
-        stopwatchMs={stopwatchMs}
-        stopwatchRunning={stopwatchRunning}
-        stopwatchLaps={stopwatchLaps}
-        customWallpapers={customWallpapers}
-        timeZone={effectiveTimeZone}
-        locationLabel={locationLabel}
-        onOpenWallpaperHub={() => setWallpaperHubOpen(true)}
-        onApplyCustomWallpaper={handleApplyCustomWallpaper}
-        onSetTimerDuration={handleSetTimerDuration}
-        onToggleCountdownTimer={handleToggleCountdownTimer}
-        onResetCountdownTimer={handleResetCountdownTimer}
-        onToggleStopwatch={handleToggleStopwatch}
-        onResetStopwatch={handleResetStopwatch}
-        onLapStopwatch={handleLapStopwatch}
-        onToggleOpen={() => setClockSettingsOpen(false)}
         onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
         onUpdateTheme={handleUpdateTheme}
         onPreviewTheme={handlePreviewTheme}

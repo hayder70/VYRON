@@ -4,7 +4,7 @@ import {
   BellOff,
   BellRing,
   Flag,
-  GripHorizontal, Settings,
+  GripHorizontal,
   Pause,
   Play,
   RotateCcw,
@@ -56,8 +56,6 @@ interface OrbitalCoreProps {
   timeZone?: string;
   locationLabel?: string;
   layoutLocked: boolean;
-  onOpenSettings: () => void;
-  showSettingsButton: boolean;
   onToggleAlarm: () => void;
   onToggleCountdownTimer: () => void;
   onResetCountdownTimer: () => void;
@@ -172,8 +170,6 @@ export function OrbitalCore({
   timeZone,
   locationLabel,
   layoutLocked,
-  onOpenSettings,
-  showSettingsButton,
   onToggleAlarm,
   onToggleCountdownTimer,
   onResetCountdownTimer,
@@ -371,20 +367,6 @@ export function OrbitalCore({
         }`}
         style={surfaceStyle}
       >
-        {/* The clock's own settings */}
-        {showSettingsButton && (
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          title={lang === 'ar' ? 'إعدادات الساعة' : 'Clock settings'}
-          aria-label={lang === 'ar' ? 'إعدادات الساعة' : 'Clock settings'}
-          className="pointer-events-auto absolute top-[13%] right-[13%] z-20 grid h-7 w-7 cursor-pointer place-items-center rounded-full opacity-70 transition-opacity hover:opacity-100"
-          style={{ background: 'rgba(8, 9, 12, 0.6)', color: '#f8fafc' }}
-        >
-          <Settings className="h-3.5 w-3.5" />
-        </button>
-        )}
-
         {/* Subtle Drag Handle (visible on hover when unlocked) */}
         {!layoutLocked && (
           <div

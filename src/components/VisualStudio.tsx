@@ -5,7 +5,6 @@ import {
   Copy,
   Download,
   EyeOff,
-  X,
   Globe,
   Hourglass,
   History,
@@ -54,8 +53,7 @@ import {
 import { playAlarmPhrase } from '../utils/alarmSound';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
-import { parseAlarmTime, toAlarmStorage } from './TimePicker2050';
-import { TimeAdjust } from './TimeAdjust';
+import type { WidgetKind, Widgets } from './DeskWidgets';
 
 // A drawing and a sentence for each clock mode.
 const MODE_GUIDE: Record<ClockDisplayMode, { Icon: typeof Clock; en: string; ar: string }> = {
@@ -78,8 +76,8 @@ const TAB_GUIDE = {
 type StudioTab = 'icons' | 'clock' | 'themes' | 'layout';
 
 interface VisualStudioProps {
-  /** Show only the clock settings, opened from the clock itself. */
-  clockOnly?: boolean;
+  widgets: Widgets;
+  onToggleWidget: (kind: WidgetKind) => void;
   open: boolean;
   lang: StudioLang;
   theme: VyronTheme;
@@ -155,12 +153,15 @@ export function VisualStudio({
   onResetDefaults,
   onExportTheme,
   onDownloadProject,
-  clockOnly = false,
+  widgets,
+  onToggleWidget,
 }: VisualStudioProps) {
-  const [chosenTab, setActiveTab] = useState<StudioTab>('icons');
-  const activeTab: StudioTab = clockOnly ? 'clock' : chosenTab;
+  const [activeTab, setActiveTab] = useState<StudioTab>('icons');
   const [transparency, setTransparency] = useState(loadTransparency);
-  const [adjusting, setAdjusting] = useState<'timer' | 'alarm' | null>(null);
+  const isOn = (cm: ClockDisplayMode) =>
+    cm === 'alarm' || cm === 'timer' || cm === 'stopwatch'
+      ? widgets[cm].visible
+      : theme.clockMode === cm;
   const [failedWalls, setFailedWalls] = useState<Record<string, boolean>>({});
   const t = STUDIO_COPY[lang];
   const isRtl = lang === 'ar';
@@ -178,14 +179,7 @@ export function VisualStudio({
   return (
     <aside
       dir={isRtl ? 'rtl' : 'ltr'}
-      aria-label={clockOnly ? t.tabClock : t.title}
-      className={`vyron-glass fixed z-50 flex w-[min(324px,calc(100vw-24px))] flex-col overflow-hidden ${
-        clockOnly
-          ? `top-1/2 max-h-[min(600px,calc(100vh-110px))] -translate-y-1/2 rounded-3xl ${
-              theme.clockPosition === 'right' ? 'left-6' : 'right-6'
-            }`
-          : 'top-[64px] right-6 max-h-[calc(100vh-110px)]'
-      }`}
+      className="vyron-glass fixed top-[64px] right-6 z-50 flex max-h-[calc(100vh-110px)] w-[min(324px,calc(100vw-24px))] flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="vyron-hairline flex items-center justify-between gap-2 border-b px-4 py-3">
@@ -195,7 +189,7 @@ export function VisualStudio({
             style={{ color: theme.accent }}
           />
           <h2 className="vyron-text-primary truncate text-[12.5px] font-semibold whitespace-nowrap">
-            {clockOnly ? (lang === 'ar' ? 'إعدادات الساعة' : 'Clock settings') : t.title}
+            {t.title}
           </h2>
         </div>
 
@@ -214,13 +208,13 @@ export function VisualStudio({
             aria-label={t.cleanPreview}
             className="vyron-inner-surface vyron-text-muted hover:vyron-text-primary grid h-6 w-6 cursor-pointer place-items-center hover:bg-white/10"
           >
-            {clockOnly ? <X className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+            <EyeOff className="h-3 w-3" />
           </button>
         </div>
       </div>
 
       {/* Clear 4-Section Category Tabs */}
-      {!clockOnly && <div className="vyron-hairline grid grid-cols-4 gap-1 border-b px-2.5 py-2">
+      <div className="vyron-hairline grid grid-cols-4 gap-1 border-b px-2.5 py-2">
         {tabs.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -242,10 +236,10 @@ export function VisualStudio({
             </button>
           );
         })}
-      </div>}
+      </div>
 
       {/* Always in sight: how see-through the panels are */}
-      {!clockOnly && <label className="vyron-hairline vyron-text-primary flex flex-col gap-1.5 border-b px-4 py-2.5 text-[12px] font-medium">
+      <label className="vyron-hairline vyron-text-primary flex flex-col gap-1.5 border-b px-4 py-2.5 text-[12px] font-medium">
         <span className="flex justify-between">
           <span>{lang === 'ar' ? 'شفافية اللوحات' : 'Panel transparency'}</span>
           <span className="font-mono">{transparency}%</span>
@@ -263,7 +257,7 @@ export function VisualStudio({
           className="w-full cursor-pointer"
           style={{ accentColor: theme.accent }}
         />
-      </label>}
+      </label>
 
       {/* Organized Tab Body */}
       <div className="vyron-scroll flex flex-col gap-3.5 overflow-y-auto p-3.5">
@@ -573,98 +567,27 @@ export function VisualStudio({
                     key={cm}
                     type="button"
                     onClick={() => {
-                      onUpdateTheme({ clockMode: cm });
-                      setAdjusting((open) => (cm !== 'timer' && cm !== 'alarm') || open === cm ? null : cm);
+                      if (cm === 'alarm' || cm === 'timer' || cm === 'stopwatch') onToggleWidget(cm);
+                      else onUpdateTheme({ clockMode: cm });
                     }}
+                    aria-pressed={isOn(cm)}
                     className={`vyron-inner-surface flex cursor-pointer flex-col items-center gap-1 px-1 py-2 text-[10.5px] font-medium whitespace-nowrap hover:bg-white/10 ${
-                      theme.clockMode === cm
+                      isOn(cm)
                         ? 'vyron-accent-soft vyron-accent-ring'
                         : 'vyron-text-muted'
                     }`}
                   >
-                    <Icon className="h-6 w-6" strokeWidth={1.4} style={{ color: theme.clockMode === cm ? theme.accent : undefined }} />
+                    <Icon className="h-6 w-6" strokeWidth={1.4} style={{ color: isOn(cm) ? theme.accent : undefined }} />
                     {label}
                   </button>
                   );
                 })}
               </div>
-              <p className="vyron-text-muted text-[11px]">{MODE_GUIDE[theme.clockMode][lang]}</p>
-
-              {/* Opened by pressing Timer or Alarm */}
-              {adjusting === 'timer' && (
-                <TimeAdjust
-                  title={lang === 'ar' ? 'مدة المؤقت' : 'Timer length'}
-                  accent={theme.accent}
-                  onClose={() => setAdjusting(null)}
-                  fields={[
-                    { label: t.timerHours, value: Math.floor(theme.timerDurationSec / 3600), min: 0, max: 23 },
-                    { label: t.timerMinutes, value: Math.floor((theme.timerDurationSec % 3600) / 60), min: 0, max: 59 },
-                    { label: t.timerSeconds, value: theme.timerDurationSec % 60, min: 0, max: 59 },
-                  ].map((field, at, all) => ({
-                    ...field,
-                    onChange: (next: number) => {
-                      const [h, m, sec] = all.map((f, i) => (i === at ? next : f.value));
-                      const total = h * 3600 + m * 60 + sec;
-                      // Zero is not a length: wait for the next digit.
-                      if (total > 0) onSetTimerDuration(total);
-                    },
-                  }))}
-                />
-              )}
-              {adjusting === 'alarm' && (() => {
-                const a = parseAlarmTime(theme.alarmTime);
-                const save = (h: number, m: number, sec: number, period: 'AM' | 'PM') =>
-                  onUpdateTheme({ alarmTime: toAlarmStorage(h, m, sec, period), alarmEnabled: true });
-                return (
-                  <TimeAdjust
-                    title={t.alarmTime}
-                    accent={theme.accent}
-                    onClose={() => setAdjusting(null)}
-                    period={lang === 'ar' ? (a.period === 'AM' ? 'ص' : 'م') : a.period}
-                    onTogglePeriod={() => save(a.hour12, a.minute, a.second, a.period === 'AM' ? 'PM' : 'AM')}
-                    fields={[
-                      { label: t.timerHours, value: a.hour12, min: 1, max: 12, onChange: (v) => save(v, a.minute, a.second, a.period) },
-                      { label: t.timerMinutes, value: a.minute, min: 0, max: 59, onChange: (v) => save(a.hour12, v, a.second, a.period) },
-                      { label: t.timerSeconds, value: a.second, min: 0, max: 59, onChange: (v) => save(a.hour12, a.minute, v, a.period) },
-                    ]}
-                  />
-                );
-              })()}
-
-              {/* The Start button on the desktop, with a picture of where it sits */}
-              <label className="vyron-inner-surface flex cursor-pointer items-center gap-3 rounded-lg p-2.5">
-                <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true" className="shrink-0">
-                  <rect x="1" y="1" width="54" height="38" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-                  <text x="28" y="18" textAnchor="middle" fontSize="11" fill="currentColor">05:00</text>
-                  {theme.showClockButton && (
-                    <>
-                      <rect x="16" y="24" width="24" height="9" rx="4.5" fill={theme.accent} />
-                      <path d="M26 26.2 L31 28.5 L26 30.8 Z" fill="#050913" />
-                    </>
-                  )}
-                </svg>
-                <span className="vyron-text-primary flex-1 text-[11px]">
-                  {lang === 'ar' ? 'إظهار زر التشغيل على سطح المكتب (المؤقت وساعة الإيقاف)' : 'Show Start button on the desktop (Timer and Stopwatch)'}
-                </span>
-                <input
-                  type="checkbox"
-                  checked={theme.showClockButton}
-                  onChange={(e) => onUpdateTheme({ showClockButton: e.target.checked })}
-                  className="h-4 w-4 cursor-pointer"
-                  style={{ accentColor: theme.accent }}
-                />
-              </label>
-              <div className="vyron-inner-surface flex items-center justify-between gap-3 rounded-lg p-2.5">
-                <span className="vyron-text-primary text-[11px]">
-                  {lang === 'ar' ? 'زر الإعدادات على سطح المكتب (على الساعة)' : 'Settings button on the desktop (on the clock)'}
-                </span>
-                <SwitchButton
-                  label={lang === 'ar' ? 'زر الإعدادات على سطح المكتب' : 'Settings button on the desktop'}
-                  checked={theme.showClockGear}
-                  accent={theme.accent}
-                  onToggle={() => onUpdateTheme({ showClockGear: !theme.showClockGear })}
-                />
-              </div>
+              <p className="vyron-text-muted text-[11px]">
+                {lang === 'ar'
+                  ? 'المنبه والمؤقت وساعة الإيقاف أدوات منفصلة على سطح المكتب: اضغط لإظهارها أو إخفائها.'
+                  : 'Alarm, Timer and Stopwatch are separate desktop cards: press to show or hide them.'}
+              </p>
             </section>
 
             {/* Countdown Timer Section (Independent Duration & Ringtone) */}

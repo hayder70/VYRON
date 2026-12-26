@@ -163,8 +163,6 @@ export interface VyronTheme {
   alarmTime: string;
   alarmTone: AlarmToneType;
   showClockButton: boolean;
-  /** The settings button that sits on the clock, on the desktop. */
-  showClockGear: boolean;
   timerDurationSec: number;
   timerTone: AlarmToneType;
   layoutLocked: boolean;
@@ -216,7 +214,6 @@ export interface VyronPreset {
     | 'alarmTime'
     | 'alarmTone'
     | 'showClockButton'
-    | 'showClockGear'
     | 'timerDurationSec'
     | 'timerTone'
     | 'layoutLocked'
@@ -233,7 +230,6 @@ export interface VyronPreset {
         | 'alarmTime'
         | 'alarmTone'
         | 'showClockButton'
-        | 'showClockGear'
         | 'timerDurationSec'
         | 'timerTone'
         | 'layoutLocked'
@@ -1121,11 +1117,10 @@ export const PRESETS: VyronPreset[] = [
 const BASE_EXTRA_THEME = {
   clockMode: 'standard' as ClockDisplayMode,
   alarmEnabled: false,
-  alarmTime: '07:00',
+  alarmTime: '00:00:00',
   alarmTone: 'crystal' as AlarmToneType,
   showClockButton: true,
-  showClockGear: true,
-  timerDurationSec: 5 * 60,
+  timerDurationSec: 0,
   timerTone: 'horizon' as AlarmToneType,
   layoutLocked: false,
   dockArrangement: 'smile' as DockArrangement,
