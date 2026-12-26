@@ -51,6 +51,8 @@ import {
   type VyronTheme,
 } from '../types/vyron';
 import { playAlarmPhrase } from '../utils/alarmSound';
+import { SceneControl } from './SceneControl';
+import { ClockDeskControl } from './ClockDeskControl';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
 import type { WidgetKind } from './DeskWidgets';
@@ -202,7 +204,7 @@ export function VisualStudio({
             onClick={onToggleLang}
             className="vyron-inner-surface vyron-text-muted hover:vyron-text-primary cursor-pointer px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap hover:bg-white/10"
           >
-            {lang === 'en' ? 'عربي' : 'EN'}
+            {lang === 'en' ? 'Arabic' : 'English'}
           </button>
           <button
             type="button"
@@ -548,6 +550,7 @@ export function VisualStudio({
         {/* ================= TAB 2: ALL CLOCK & ALARM SETTINGS IN ONE PLACE ================= */}
         {activeTab === 'clock' && (
           <>
+            <ClockDeskControl theme={theme} onUpdate={onUpdateTheme} lang={lang} />
             {/* Clock Display Mode (6 Modes: Standard, Seconds, Analog, Alarm, Timer, Stopwatch) */}
             <section className="flex flex-col gap-1.5">
               <span className="vyron-text-primary text-[11.5px] font-semibold">
@@ -1115,6 +1118,10 @@ export function VisualStudio({
               </div>
             </section>
 
+            <div className="vyron-hairline border-t pt-3">
+              <SceneControl lang={lang} />
+            </div>
+
             {/* Optical Glass Depth Sliders */}
             <section className="vyron-hairline flex flex-col gap-2.5 border-t pt-3">
               <div className="vyron-text-primary text-[11.5px] font-semibold">
@@ -1132,6 +1139,7 @@ export function VisualStudio({
         {/* ================= TAB 4: MOUSE MOVE/PIN, GROUPS, LAYERS & ACTIONS ================= */}
         {activeTab === 'layout' && (
           <>
+            <ClockDeskControl theme={theme} onUpdate={onUpdateTheme} lang={lang} />
             {/* Prominent Free Mouse Move & Pin Lock Control */}
             <section className="flex flex-col gap-2">
               <span className="vyron-text-primary text-[11.5px] font-semibold">
@@ -1377,6 +1385,7 @@ function SwitchButton({
     <button
       type="button"
       role="switch"
+      dir="ltr"
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}

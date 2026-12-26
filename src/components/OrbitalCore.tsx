@@ -40,6 +40,8 @@ interface OrbitalCoreProps {
   clockBgOpacity: number;
   clockScale: number;
   clockPosition: ClockPosition;
+  clockClarity: number;
+  clockSeconds: boolean;
   clockCustomPos?: WindowPosition;
   alarmEnabled: boolean;
   alarmTime: string;
@@ -155,6 +157,8 @@ export function OrbitalCore({
   clockBgOpacity,
   clockScale,
   clockPosition,
+  clockClarity,
+  clockSeconds,
   clockCustomPos,
   alarmEnabled,
   alarmTime,
@@ -243,6 +247,12 @@ export function OrbitalCore({
 
   const textShadowClass = isLight ? 'vyron-float-text-light' : 'vyron-float-text';
   const colorRgb = hexToRgbString(clockColor);
+  // Clarity adds contrast to lines and writing without filling the ring.
+  const k = clockClarity / 100;
+  const line = (base: number) => Math.min(1, base + (1 - base) * k * 0.7);
+  const halo = isLight ? '255,255,255' : '0,0,0';
+  const glow = k > 0 ? `drop-shadow(0 1px 2px rgba(${halo},${k})) drop-shadow(0 0 10px rgba(${halo},${k * 0.75}))` : undefined;
+  const withSeconds = clockSeconds || clockMode === 'seconds' || clockMode === 'alarm';
   const bgRgb = hexToRgbString(clockBgColor);
   const bgAlpha = Math.max(0, Math.min(0.95, clockBgOpacity / 100));
 
@@ -396,7 +406,13 @@ export function OrbitalCore({
             viewBox={`0 0 ${ringSize} ${ringSize}`}
             className="pointer-events-none absolute inset-0 overflow-visible"
             aria-hidden="true"
+            style={{ filter: glow }}
           >
+            {/* A soft shade under the ring only, so it reads on bright pictures. */}
+            {k > 0 && <circle cx={cx} cy={cx} r={(outerR + focusR) / 2} fill="none" stroke={`rgba(${halo}, ${k * 0.3})`} strokeWidth={outerR - focusR + 8} />}
+            {clockSeconds && !isTimerMode && !isStopwatchMode && (
+              <circle cx={cx + outerR * Math.sin((secDeg * Math.PI) / 180)} cy={cx - outerR * Math.cos((secDeg * Math.PI) / 180)} r={4.5} fill={accent} style={{ filter: `drop-shadow(0 0 8px ${accent})` }} />
+            )}
             <g className="vyron-orbit-slow">
               {Array.from({ length: 72 }).map((_, idx) => {
                 const angle = (idx / 72) * 360;
@@ -409,8 +425,8 @@ export function OrbitalCore({
                     y1={major ? 4 : med ? 7 : 9}
                     x2={cx}
                     y2={major ? 14 : med ? 12 : 11}
-                    stroke={`rgba(${colorRgb}, ${major ? 0.5 : med ? 0.28 : 0.15})`}
-                    strokeWidth={major ? 1.25 : 0.75}
+                    stroke={`rgba(${colorRgb}, ${line(major ? 0.5 : med ? 0.28 : 0.15)})`}
+                    strokeWidth={(major ? 1.25 : 0.75) + k * 0.8}
                     transform={`rotate(${angle} ${cx} ${cx})`}
                   />
                 );
@@ -422,16 +438,16 @@ export function OrbitalCore({
               cy={cx}
               r={outerR}
               fill="none"
-              stroke={`rgba(${colorRgb}, 0.16)`}
-              strokeWidth="0.8"
+              stroke={`rgba(${colorRgb}, ${line(0.16)})`}
+              strokeWidth={0.8 + k * 1.4}
             />
             <circle
               cx={cx}
               cy={cx}
               r={focusR}
               fill="none"
-              stroke={`rgba(${colorRgb}, 0.1)`}
-              strokeWidth="1"
+              stroke={`rgba(${colorRgb}, ${line(0.1) * 0.7})`}
+              strokeWidth={1 + k * 0.5}
             />
 
             {showRingProgress && (
@@ -484,9 +500,9 @@ export function OrbitalCore({
         )}
 
         {/* Clock Digits / Analog Dial / Countdown Timer / Stopwatch */}
-        <div className="pointer-events-auto relative z-10 flex flex-col items-center">
+        <div className="pointer-events-auto relative z-10 flex flex-col items-center" style={{ filter: glow }}>
           <span
-            style={{ color: `rgba(${colorRgb}, 0.65)` }}
+            style={{ color: `rgba(${colorRgb}, ${line(0.65)})` }}
             className={`mb-1 flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] ${textShadowClass}`}
           >
             {isTimerMode ? (
@@ -651,15 +667,15 @@ export function OrbitalCore({
               <h1
                 style={{ color: clockColor }}
                 className={`${
-                  clockMode === 'seconds' || clockMode === 'alarm'
+                  withSeconds
                     ? 'text-[clamp(2.45rem,3.9vw,3.3rem)]'
                     : 'text-[clamp(3.2rem,5vw,4.35rem)]'
-                } leading-none font-extralight tracking-[-0.04em] tabular-nums select-none ${textShadowClass}`}
+                } leading-none ${k > 0.45 ? 'font-light' : 'font-extralight'} tracking-[-0.04em] tabular-nums select-none ${textShadowClass}`}
               >
                 {hours}
                 <span className="opacity-45">:</span>
                 {mins}
-                {(clockMode === 'seconds' || clockMode === 'alarm') && (
+                {withSeconds && (
                   <>
                     <span className="opacity-40">:</span>
                     <span className="text-[0.62em] font-light opacity-85" style={{ color: accent }}>

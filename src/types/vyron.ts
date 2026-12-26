@@ -167,6 +167,9 @@ export interface VyronTheme {
   showClockButton: boolean;
   /** The main clock takes its colours from the desktop. */
   clockAutoColors: boolean;
+  /** 0 keeps the clock as light as the wallpaper allows; 100 makes it stand out most. */
+  clockClarity: number;
+  clockSeconds: boolean;
   timerDurationSec: number;
   timerTone: AlarmToneType;
   layoutLocked: boolean;
@@ -219,6 +222,8 @@ export interface VyronPreset {
     | 'alarmTone'
     | 'showClockButton'
     | 'clockAutoColors'
+    | 'clockClarity'
+    | 'clockSeconds'
     | 'timerDurationSec'
     | 'timerTone'
     | 'layoutLocked'
@@ -236,6 +241,8 @@ export interface VyronPreset {
         | 'alarmTone'
         | 'showClockButton'
         | 'clockAutoColors'
+    | 'clockClarity'
+    | 'clockSeconds'
         | 'timerDurationSec'
         | 'timerTone'
         | 'layoutLocked'
@@ -1127,6 +1134,8 @@ const BASE_EXTRA_THEME = {
   alarmTone: 'crystal' as AlarmToneType,
   showClockButton: true,
   clockAutoColors: false,
+  clockClarity: 60,
+  clockSeconds: true,
   timerDurationSec: 0,
   timerTone: 'horizon' as AlarmToneType,
   layoutLocked: false,

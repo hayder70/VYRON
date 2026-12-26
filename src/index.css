@@ -402,3 +402,19 @@ input[type="range"].vyron-slider::-moz-range-thumb {
 .vyron-glass .vyron-text-subtle {
   color: color-mix(in srgb, var(--vyron-text) 84%, transparent);
 }
+
+/* The living sky: a few small shapes, animated with transforms only. */
+.vyron-sky i { position: absolute; display: block; border-radius: 9999px; background: #fff; }
+.vyron-sky-stars i { width: 2.5px; height: 2.5px; box-shadow: 0 0 6px 1px rgba(255,255,255,0.8); animation: vyron-twinkle ease-in-out infinite alternate; }
+.vyron-sky-snow i { width: 5px; height: 5px; opacity: 0.85; animation: vyron-fall linear infinite; }
+.vyron-sky-rain i { width: 1.5px; height: 22px; background: linear-gradient(transparent, rgba(200,225,255,0.75)); animation: vyron-pour linear infinite; }
+.vyron-sky-fireflies i { width: 5px; height: 5px; background: #ffe08a; box-shadow: 0 0 12px 4px rgba(255,200,80,0.65); animation: vyron-wander ease-in-out infinite alternate; }
+@keyframes vyron-twinkle { from { opacity: 0.1; } to { opacity: 1; } }
+@keyframes vyron-fall { from { transform: translate3d(0, -100vh, 0); } to { transform: translate3d(40px, 100vh, 0); } }
+@keyframes vyron-pour { from { transform: translate3d(0, -100vh, 0); } to { transform: translate3d(-30px, 100vh, 0); } }
+@keyframes vyron-wander { from { transform: translate3d(0, 0, 0); opacity: 0.2; } 50% { opacity: 1; } to { transform: translate3d(70px, -60px, 0); opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .vyron-sky i { animation: none; } }
+
+/* Arabic letters join: spacing between them and a monospace face would break the words. */
+:root[lang='ar'] * { letter-spacing: normal !important; }
+:root[lang='ar'] .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }

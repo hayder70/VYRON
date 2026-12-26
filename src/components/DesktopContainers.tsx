@@ -28,6 +28,8 @@ interface DesktopContainersProps {
   activeGroupId: string | null;
   zone: WorkspaceZone;
   accent: string;
+  clockSide: string;
+  clockScale: number;
   violet: string;
   iconStyle: IconStyle;
   iconShape: IconShape;
@@ -70,6 +72,8 @@ const KIND_ICON: Record<GroupKind, typeof LayoutGrid> = {
 };
 
 export function DesktopContainers({
+  clockSide,
+  clockScale,
   groups,
   activeGroupId,
   zone,
@@ -114,6 +118,8 @@ export function DesktopContainers({
         return (
           <SpatialOrbNode
             key={group.id}
+            clockSide={clockSide}
+            clockScale={clockScale}
             group={group}
             isExpanded={isExpanded}
             isRecessed={isRecessed}
@@ -174,6 +180,8 @@ interface SpatialOrbNodeProps {
   isRecessed: boolean;
   zone: WorkspaceZone;
   accent: string;
+  clockSide: string;
+  clockScale: number;
   violet: string;
   iconStyle: IconStyle;
   iconShape: IconShape;
@@ -206,7 +214,24 @@ interface SpatialOrbNodeProps {
   onNotify: (msg: string) => void;
 }
 
+function clearOfClock(at: { x: number; y: number }, side: string, scale: number) {
+  if (side !== 'left' && side !== 'right') return at;
+  const cx = window.innerWidth * (side === 'left' ? 0.21 : 0.79);
+  const cy = window.innerHeight * 0.44;
+  const clear = (188 * scale) / 100 + 62;
+  const dx = at.x + 65 - cx;
+  const dy = at.y + 24 - cy;
+  const far = Math.hypot(dx, dy) || 1;
+  if (far >= clear) return at;
+  return {
+    x: Math.max(16, Math.min(window.innerWidth - 160, cx + (dx / far) * clear - 65)),
+    y: Math.max(62, Math.min(window.innerHeight - 160, cy + (dy / far) * clear - 24)),
+  };
+}
+
 function SpatialOrbNode({
+  clockSide,
+  clockScale,
   group,
   isExpanded,
   isRecessed,
@@ -258,7 +283,8 @@ function SpatialOrbNode({
     moved: boolean;
   } | null>(null);
 
-  const pos = dragPos ?? group.position;
+  // A clock moved to one side pushes the nodes it would cover out of its way (on screen only).
+  const pos = dragPos ?? clearOfClock(group.position, clockSide, clockScale);
   const Icon = KIND_ICON[group.kind];
   const onAccent = getReadableOnAccent(accent);
 

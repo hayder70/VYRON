@@ -4,6 +4,9 @@ import { AppLauncher } from './components/AppLauncher';
 import type { AiToolId, AppIconId } from './components/AppIcons';
 import { CustomDock } from './components/CustomDock';
 import { DesktopContainers } from './components/DesktopContainers';
+import { SceneLayer } from './components/SceneLayer';
+import { sceneFilter, useScene } from './utils/scene';
+import { loadLang, useLanguage } from './utils/i18n';
 import { FloatingTopBar } from './components/FloatingTopBar';
 import {
   ItemPickerModal,
@@ -92,6 +95,8 @@ export default function App() {
           alarmTone: parsed.alarmTone ?? DEFAULT_THEME.alarmTone,
           showClockButton: parsed.showClockButton !== false,
           clockAutoColors: parsed.clockAutoColors ?? DEFAULT_THEME.clockAutoColors,
+          clockClarity: Number.isFinite(parsed.clockClarity) ? Math.max(0, Math.min(100, parsed.clockClarity!)) : DEFAULT_THEME.clockClarity,
+          clockSeconds: parsed.clockSeconds ?? DEFAULT_THEME.clockSeconds,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
@@ -144,7 +149,9 @@ export default function App() {
   const [clockBox, setClockBox] = useState<ClockBoxState>(loadClockBox);
   const [clockSettingsOpen, setClockSettingsOpen] = useState(false);
   const [sampled, setSampled] = useState<[number, number, number] | null>(null);
-  const [studioLang, setStudioLang] = useState<StudioLang>('en');
+  const [studioLang, setStudioLang] = useState<StudioLang>(loadLang);
+  useLanguage(studioLang);
+  const scene = useScene();
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>('overview');
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
@@ -266,8 +273,8 @@ export default function App() {
     root.style.setProperty('--vyron-elev-rgb', surface.elevRgb);
     root.style.setProperty('--vyron-elev-alpha', String(surface.elevAlpha));
     root.style.setProperty('--vyron-text', surface.text);
-    root.style.setProperty('--vyron-muted', surface.muted);
-    root.style.setProperty('--vyron-subtle', surface.subtle);
+    root.style.setProperty('--vyron-muted', `color-mix(in srgb, ${surface.text} 86%, transparent)`);
+    root.style.setProperty('--vyron-subtle', `color-mix(in srgb, ${surface.text} 72%, transparent)`);
     root.style.setProperty('--vyron-border-rgb', surface.borderRgb);
     root.style.setProperty('--vyron-opacity', String(activeTheme.opacity / 100));
     root.style.setProperty('--vyron-blur', `${activeTheme.blur}px`);
@@ -1011,6 +1018,8 @@ export default function App() {
         alarmTone: prev.alarmTone,
         showClockButton: prev.showClockButton,
         clockAutoColors: prev.clockAutoColors,
+        clockClarity: prev.clockClarity,
+        clockSeconds: prev.clockSeconds,
         timerDurationSec: prev.timerDurationSec,
         timerTone: prev.timerTone,
         layoutLocked: prev.layoutLocked,
@@ -1230,6 +1239,7 @@ export default function App() {
         className="fixed inset-0 z-0 transition-all duration-300"
         style={activeTheme.showBackground ? backdropStyle : { background: 'transparent' }}
       >
+        <div className="absolute inset-0 overflow-hidden transition-[filter] duration-500" style={{ filter: sceneFilter(scene) }}>
         {activeTheme.showBackground && activeTheme.bgMode === 'wallpaper' && activeTheme.customWallpaperUrl && (() => {
           const rawUrl = activeTheme.customWallpaperUrl;
           const imgSrc =
@@ -1263,6 +1273,8 @@ export default function App() {
             className="h-full w-full object-cover transition-opacity duration-500"
           />
         )}
+        </div>
+        {activeTheme.showBackground && <SceneLayer scene={scene} />}
         {activeTheme.showBackground && (
           <div
             className="pointer-events-none absolute inset-0"
@@ -1305,6 +1317,8 @@ export default function App() {
         }}
         clockScale={activeTheme.clockScale}
         clockPosition={activeTheme.clockPosition}
+        clockClarity={activeTheme.clockClarity}
+        clockSeconds={activeTheme.clockSeconds}
         clockCustomPos={activeTheme.clockCustomPos}
         alarmEnabled={activeTheme.alarmEnabled}
         alarmTime={activeTheme.alarmTime}
@@ -1421,6 +1435,8 @@ export default function App() {
 
       {/* 3. Orbital Spatial Nodes & On-Demand Bloom Panels */}
       <DesktopContainers
+        clockSide={activeTheme.clockPosition}
+        clockScale={activeTheme.clockScale}
         groups={groups}
         activeGroupId={activeGroupId}
         zone={zone}
