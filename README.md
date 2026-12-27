@@ -1,23 +1,123 @@
 # VYRON — Adaptive Desktop Organizer
 
-by URUK ARC-7. Free, no activation key, no telemetry.
+**by URUK ARC-7** · Free · No activation key · No telemetry · [العربية](README.ar.md)
 
-**Download:** see [Releases](https://github.com/hayder70/VYRON/releases) for Windows 7–11, Debian and Linux installers.
+![VYRON tour](docs/vyron-tour.gif)
 
-The earlier Rust version is kept in the [rust-version](https://github.com/hayder70/VYRON/tree/rust-version) branch.
-It does not open the programs on your computer yet; the icons and files shown are examples.
+Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-## Develop
+> **Current state:** VYRON 1.0.0 is an interface you can arrange and customize. It does **not** open the programs on your computer yet; the icons and files you see are examples.
+
+## Download
+
+| System | File |
+|---|---|
+| Windows 10 / 11 | [VYRON-Setup-1.0.0-Windows10-11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows10-11.exe) |
+| Windows 7 / 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.0.0-Windows7-8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows7-8.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.0.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/vyron_1.0.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.0.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-1.0.0-x86_64.AppImage) |
+
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/SHA256SUMS.txt)
+
+## Install
+
+**Windows:** run the setup file and follow the steps. You can choose the folder. It adds Desktop and Start menu shortcuts.
+The installer is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
+To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) → VYRON → Uninstall.
+
+**Debian / Ubuntu:**
+
+```bash
+sudo apt install ./vyron_1.0.0_amd64.deb
+sudo apt remove vyron-desktop      # to remove
+```
+
+**AppImage:** `chmod +x VYRON-1.0.0-x86_64.AppImage`, then run it.
+
+## How to use it
+
+| To do this | Do this |
+|---|---|
+| Open a group | Click it |
+| Move groups, the dock or the logo | Drag them |
+| Rename a group | Open it, then double-click its name |
+| Add a group | **+** button in the top bar |
+| Delete groups | Pencil button, then the trash icon |
+| Lock everything in place | Lock button in the top bar |
+| Search apps and actions | **Ctrl + K**; arrows to move, Enter to run, Esc to close |
+| Alarm, timer, stopwatch | **Clocks** button; set the time with the arrows or by typing |
+| Add your own files | **Library → Add files**. Only names and small previews are kept; your files are not moved or changed |
+| Sort library items | **Auto-sort**, or drag an item onto a dock circle |
+| Swap dock circles | Drag one onto another |
+| Change a circle's colour | Right-click it |
+| Themes and wallpapers | **Customize → Themes** |
+| Icon shape, finish and dock position | **Customize → Icons** |
+| Logo, clock position, seconds | **Customize → Layout** |
+| Hide the background, keep the tools | **Desktop view** |
+| Full screen | **F11** |
+
+### Language and typing
+
+English is the default. To switch to Arabic, open **Customize** and press **Arabic**; press the same button to return.
+Names you type yourself (groups, sections) are kept exactly as written.
+
+## Screenshots
+
+### Desktop
+
+![Desktop](docs/screenshots/desktop.jpg)
+
+### An open group
+
+![An open group](docs/screenshots/group.jpg)
+
+### Library
+
+![Library](docs/screenshots/library.jpg)
+
+### Clocks
+
+![Clocks](docs/screenshots/clocks.jpg)
+
+### Themes
+
+![Themes](docs/screenshots/themes.jpg)
+
+### Layout settings
+
+![Layout settings](docs/screenshots/layout.jpg)
+
+### Search
+
+![Search](docs/screenshots/search.jpg)
+
+### Desktop view
+
+![Desktop view](docs/screenshots/desktop-view.jpg)
+
+### Arabic
+
+![Arabic](docs/screenshots/arabic.jpg)
+
+## Limits of the installed program
+
+- It does not launch other programs yet.
+- **Images & Web**: uploading your own picture works; Pinterest and extracting pictures from web pages need a server and do not work.
+- **Download Project ZIP** needs a server and does not work.
+- On very light backgrounds the clock and top buttons are hard to read.
+- The Windows 7/8 build uses Electron 22, which no longer receives security updates. It has not been tested on a real Windows 7 or 8 computer.
+
+## Build from source
 
 ```bash
 npm ci
-npm run dev      # web preview on http://localhost:3000
+npm run dev                      # web preview
+cd desktop && npm ci && npm run build   # installers, written to desktop/out
 ```
 
-## Build the installers
+The earlier Rust version is in the [rust-version](https://github.com/hayder70/VYRON/tree/rust-version) branch.
 
-```bash
-npm ci && cd desktop && npm ci && npm run build
-```
+## License
 
-Licence: GPL-3.0.
+VYRON is free software under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
+You may use, study, share and change it; copies you distribute must stay under the same license. It comes with no warranty.
