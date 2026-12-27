@@ -1,5 +1,9 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  "Programs": "البرامج",
+  "Not found. It was moved or removed.": "غير موجود. تم نقله أو حذفه.",
+  "This item is no longer known. Add it again.": "هذا العنصر لم يعد معروفاً. أضفه من جديد.",
+  "Could not start it.": "تعذّر تشغيله.",
   "Space": "المساحة",
   "Studio": "الاستوديو",
   "Focus": "التركيز",
@@ -199,6 +203,7 @@ export const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Added (.+)$/, (m) => `أُضيف ${word(m[1])}`],
   [/^Created (folder|group): (.+)$/, (m) => `${m[1] === 'folder' ? 'أُنشئ المجلد' : 'أُنشئت المجموعة'}: ${word(m[2])}`],
   [/^Launched: (.+)$/, (m) => `تم تشغيل ${word(m[1])}`],
+  [/^(.+) is an example\. Add your own with \+$/, (m) => `${m[1]} مثال فقط. أضف برامجك بزر +`],
   [/^Opened (.+)$/, (m) => `تم فتح ${word(m[1])}`],
   [/^Moved to (.+)$/, (m) => `نُقل إلى ${word(m[1])}`],
   [/^Theme applied: (.+)$/, (m) => `طُبق الثيم: ${word(m[1])}`],

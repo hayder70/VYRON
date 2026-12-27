@@ -1,3 +1,4 @@
+import { desktop, openTarget, type DesktopEntry } from '../utils/desktop';
 import { useEffect, useRef, useState } from 'react';
 import { AppWindow, Check, ChevronLeft, ChevronRight, Film, File as FileIcon, FolderPlus, Image as ImageIcon, Music2, Palette, Sparkles, Trash2, Upload, Wand2, X } from 'lucide-react';
 import {
@@ -150,7 +151,29 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
     onToast(t('Section deleted; its items are in Files', 'حُذف القسم ونُقلت عناصره إلى الملفات'), () => onChange(before));
   };
 
+  /** Installed program: items come from the system dialog or a drop, and can be opened. */
+  const addEntries = (entries: DesktopEntry[]) => {
+    const lib = latest.current;
+    const known = new Set(lib.items.map((i) => i.target));
+    const added: LibraryItem[] = entries
+      .filter((e) => !known.has(e.id))
+      .map((e) => {
+        // A program is listed by its own name, not by the name of its shortcut file.
+        const program = !e.isFolder && ['exe', 'lnk', 'url', 'desktop', 'appimage'].includes(e.ext);
+        const name = program ? e.name : e.fileName;
+        const origin = program ? ('app' as const) : ('file' as const);
+        return { id: newId(), name, origin, section: e.isFolder ? 'files' : classify(name, origin), bytes: e.bytes, thumb: e.image, target: e.id };
+      });
+    if (!added.length) return;
+    onChange({ ...lib, items: [...lib.items, ...added].slice(0, 1000) });
+    onToast(t(`Added ${added.length} and sorted by type`, `تمت إضافة ${added.length} وفرزها حسب النوع`));
+  };
+
   const open = (item: LibraryItem) => {
+    if (desktop && item.target) {
+      void openTarget(item.target, item.name, (message) => onToast(message));
+      return;
+    }
     if (sessionUrls.has(item.id)) setPreview(item);
     else
       onToast(
@@ -171,7 +194,9 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        if (e.dataTransfer.files.length) void addFiles([...e.dataTransfer.files]);
+        if (!e.dataTransfer.files.length) return;
+        if (desktop) void desktop.add([...e.dataTransfer.files]).then(addEntries);
+        else void addFiles([...e.dataTransfer.files]);
       }}
       style={panelStyle(look)}
       className="vyron-glass fixed top-1/2 left-1/2 z-38 flex max-h-[84vh] w-[min(720px,94vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-[28px] p-5"
@@ -238,10 +263,20 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
       </nav>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" onClick={() => fileInput.current?.click()} className={toolButton}>
+        <button
+          type="button"
+          onClick={() => (desktop ? void desktop.pick(section.id === 'windows' || section.id === 'ai' ? 'program' : 'file').then(addEntries) : fileInput.current?.click())}
+          className={toolButton}
+        >
           <Upload className="h-3.5 w-3.5" style={{ color: accent }} />
-          {t('Add files', 'إضافة ملفات')}
+          {desktop && (section.id === 'windows' || section.id === 'ai') ? t('Add programs', 'إضافة برامج') : t('Add files', 'إضافة ملفات')}
         </button>
+        {desktop && (
+          <button type="button" onClick={() => void desktop?.pick('folder').then(addEntries)} className={toolButton}>
+            <Upload className="h-3.5 w-3.5" style={{ color: accent }} />
+            {t('Add folder', 'إضافة مجلد')}
+          </button>
+        )}
         <input
           ref={fileInput}
           type="file"

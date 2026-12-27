@@ -44,6 +44,9 @@ export interface AppItem {
   icon: AppIconId;
   label: string;
   zone: WorkspaceZone[];
+  /** Installed program only: what to open, and its own icon. */
+  target?: string;
+  image?: string;
 }
 
 export interface FileItem {
@@ -53,6 +56,7 @@ export interface FileItem {
   ext: string;
   date: string;
   size: string;
+  target?: string;
 }
 
 export interface FolderItem {
@@ -60,6 +64,7 @@ export interface FolderItem {
   name: string;
   count: number;
   tint: 'accent' | 'violet' | 'silver';
+  target?: string;
 }
 
 export interface ToolItem {
@@ -67,6 +72,8 @@ export interface ToolItem {
   icon: AiToolId;
   name: string;
   desc: string;
+  target?: string;
+  image?: string;
 }
 
 export interface CompanionWidgets {

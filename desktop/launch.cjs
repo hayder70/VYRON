@@ -1,0 +1,163 @@
+/*
+ * Real programs, files and folders.
+ * The page never sees or sends a path: it gets an id for something the person picked
+ * in a system dialog or dropped on the window, and can only ask to open that id.
+ */
+const { app, dialog, ipcMain, shell, BrowserWindow } = require('electron');
+const { execFile, spawn } = require('child_process');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const MAX = 2000;
+let items = null;
+const store = () => path.join(app.getPath('userData'), 'items.json');
+
+function load() {
+  if (items) return items;
+  items = new Map();
+  try {
+    for (const [id, target] of Object.entries(JSON.parse(fs.readFileSync(store(), 'utf8')))) {
+      if (typeof target === 'string' && path.isAbsolute(target)) items.set(id, target);
+    }
+  } catch {
+    // no list yet
+  }
+  return items;
+}
+
+function save() {
+  const file = store();
+  fs.writeFileSync(file + '.new', JSON.stringify(Object.fromEntries(load())), { mode: 0o600 });
+  fs.renameSync(file + '.new', file);
+}
+
+const desktopEntry = (target) => {
+  const text = fs.readFileSync(target, 'utf8').split(/^\[(?!Desktop Entry\])/m)[0];
+  return (key) => (text.match(new RegExp('^' + key + '=(.*)$', 'm')) || [])[1];
+};
+
+async function describe(target) {
+  if (typeof target !== 'string' || !path.isAbsolute(target)) return null;
+  let stat;
+  try {
+    stat = fs.statSync(target);
+  } catch {
+    return null;
+  }
+  const known = [...load()].find(([, value]) => value === target);
+  const id = known ? known[0] : crypto.randomUUID();
+  if (!known) {
+    if (items.size >= MAX) return null;
+    items.set(id, target);
+  }
+  const ext = path.extname(target).slice(1).toLowerCase();
+  let name = stat.isDirectory() ? path.basename(target) : path.basename(target, path.extname(target));
+  if (ext === 'desktop') {
+    try {
+      name = desktopEntry(target)('Name') || name;
+    } catch {
+      // keep the file name
+    }
+  }
+  let image;
+  try {
+    let source = target;
+    if (ext === 'lnk') source = shell.readShortcutLink(target).target || target;
+    // Asking for the icon of a network path would contact that server.
+    if (source.startsWith('\\\\')) source = target;
+    const icon = await app.getFileIcon(source, { size: process.platform === 'linux' ? 'large' : 'normal' });
+    if (!icon.isEmpty()) image = icon.toDataURL();
+  } catch {
+    // the page draws its own icon
+  }
+  return {
+    id,
+    name: (name || target).slice(0, 80),
+    fileName: path.basename(target).slice(0, 200),
+    ext,
+    folder: path.basename(path.dirname(target)).slice(0, 80),
+    isFolder: stat.isDirectory(),
+    bytes: stat.isDirectory() ? 0 : stat.size,
+    image,
+  };
+}
+
+async function addAll(paths) {
+  const list = [];
+  for (const target of paths.slice(0, 200)) {
+    const item = await describe(target);
+    if (item) list.push(item);
+  }
+  save();
+  return list;
+}
+
+/* As Linux desktops do: a launcher runs only if it was installed or marked executable,
+ * so a downloaded "report.desktop" opens as text instead of running its command. */
+function trustedEntry(target) {
+  const installed = ['/usr/share/applications/', '/usr/local/share/applications/', '/var/lib/flatpak/exports/', '/var/lib/snapd/desktop/', path.join(app.getPath('home'), '.local/share/') ];
+  return installed.some((dir) => fs.realpathSync(target).startsWith(dir)) || !!(fs.statSync(target).mode & 0o111);
+}
+
+const run = (file, args) =>
+  new Promise((resolve) => {
+    const child = spawn(file, args, { detached: true, stdio: 'ignore', cwd: app.getPath('home') });
+    child.once('error', (error) => resolve(error.message));
+    child.once('spawn', () => {
+      child.unref();
+      resolve('');
+    });
+  });
+
+async function open(id) {
+  const target = load().get(id);
+  if (!target) return 'This item is no longer known. Add it again.';
+  if (!fs.existsSync(target)) return 'Not found. It was moved or removed.';
+  if (process.platform === 'linux') {
+    if (target.endsWith('.desktop') && trustedEntry(target)) {
+      return new Promise((resolve) => execFile('gio', ['launch', target], (error) => resolve(error ? 'Could not start it.' : '')));
+    }
+    const stat = fs.statSync(target);
+    const head = Buffer.alloc(4);
+    if (stat.isFile() && stat.mode & 0o111) {
+      const fd = fs.openSync(target, 'r');
+      fs.readSync(fd, head, 0, 4, 0);
+      fs.closeSync(fd);
+      // Only real programs and scripts run; a picture with a stray executable bit just opens.
+      if (head.toString('latin1') === '\x7fELF' || head.toString('latin1', 0, 2) === '#!') return run(target, []);
+    }
+  }
+  return shell.openPath(target);
+}
+
+const DIALOGS = {
+  program: () => ({
+    title: 'Add programs',
+    properties: ['openFile', 'multiSelections'],
+    defaultPath:
+      process.platform === 'win32'
+        ? path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft\\Windows\\Start Menu\\Programs')
+        : '/usr/share/applications',
+  }),
+  file: () => ({ title: 'Add files', properties: ['openFile', 'multiSelections'] }),
+  folder: () => ({ title: 'Add folders', properties: ['openDirectory', 'multiSelections'] }),
+};
+
+function register(home) {
+  const handle = (channel, action) =>
+    ipcMain.handle(channel, (event, value) => {
+      // Only our own page, never a frame or another address.
+      if (!event.senderFrame || event.senderFrame.url !== home) return null;
+      return action(value, BrowserWindow.fromWebContents(event.sender));
+    });
+  handle('vyron:pick', async (kind, window) => {
+    if (!Object.prototype.hasOwnProperty.call(DIALOGS, kind)) return [];
+    const result = await dialog.showOpenDialog(window, DIALOGS[kind]());
+    return result.canceled ? [] : addAll(result.filePaths);
+  });
+  handle('vyron:add', (paths) => (Array.isArray(paths) ? addAll(paths) : []));
+  handle('vyron:open', (id) => (typeof id === 'string' ? open(id) : ''));
+}
+
+module.exports = { register };

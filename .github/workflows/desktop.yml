@@ -28,6 +28,9 @@ jobs:
             Start-Process $setup.FullName -ArgumentList '/S' -Wait
             $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter VYRON.exe | Select-Object -First 1
             if (-not $exe) { throw 'VYRON.exe was not installed' }
+            node desktop/smoke.mjs $exe.FullName
+            if ($LASTEXITCODE -ne 0) { throw 'adding and opening a program failed' }
+            Start-Sleep -Seconds 3
             $app = Start-Process $exe.FullName -PassThru
             Start-Sleep -Seconds 15
             if ($app.HasExited) { throw "VYRON closed by itself with code $($app.ExitCode)" }
@@ -87,7 +90,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: desktop-v1.0.0
+          TAG: desktop-v1.1.0
         run: |
           cd files
           sha256sum * > SHA256SUMS.txt
@@ -96,18 +99,18 @@ jobs:
 
           | System | File |
           |---|---|
-          | Windows 10 / 11 | `VYRON-Setup-1.0.0-Windows10-11.exe` |
-          | Windows 7 / 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.0.0-Windows7-8.exe` |
-          | Debian / Ubuntu | `vyron_1.0.0_amd64.deb` |
-          | Other Linux | `VYRON-1.0.0-x86_64.AppImage` |
+          | Windows 10 / 11 | `VYRON-Setup-1.1.0-Windows10-11.exe` |
+          | Windows 7 / 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.1.0-Windows7-8.exe` |
+          | Debian / Ubuntu | `vyron_1.1.0_amd64.deb` |
+          | Other Linux | `VYRON-1.1.0-x86_64.AppImage` |
 
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
-          - This version does not open the programs on your computer yet; the icons and files shown are examples.
+          - New: add your own programs, files and folders (the + of a group, the Library, or drag and drop) and open them with a click. It starts empty; samples from 1.0.0 are removed.
           - The Windows 7/8 build uses Electron 22, which no longer receives security updates.
           NOTES
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.0.0" --notes-file ../notes.md
+            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.1.0" --notes-file ../notes.md
           fi

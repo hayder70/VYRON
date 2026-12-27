@@ -1,3 +1,4 @@
+import { isPicture, openTarget } from '../utils/desktop';
 import { useRef, useState } from 'react';
 import {
   FileText,
@@ -586,13 +587,16 @@ function SpatialOrbNode({
                           type="button"
                           onClick={() => {
                             setActiveAppId(app.id);
-                            onNotify(`Opened ${app.label}`);
+                            void openTarget(app.target, app.label, onNotify);
                           }}
                           className={`flex w-full cursor-pointer flex-col items-center gap-1.5 transition-all ${
                             highlighted ? 'opacity-100' : 'opacity-40 hover:opacity-95'
                           }`}
                         >
                           <div className="transition-transform duration-150 group-hover/item:-translate-y-1 group-hover/item:scale-108">
+                            {isPicture(app.image) ? (
+                              <img src={app.image} alt="" draggable={false} className="h-[46px] w-[46px] object-contain p-1" />
+                            ) : (
                             <SquircleAppIcon
                               id={app.icon}
                               size={46}
@@ -604,6 +608,7 @@ function SpatialOrbNode({
                               opacity={iconOpacity}
                               isLight={isLight}
                             />
+                            )}
                             {isActive && (
                               <span
                                 className="mx-auto mt-1 block h-[2px] w-2.5 rounded-full"
@@ -669,7 +674,7 @@ function SpatialOrbNode({
                     <div key={folder.id} className="group/item relative">
                       <button
                         type="button"
-                        onClick={() => onSelectFolder(folder.name)}
+                        onClick={() => (folder.target ? void openTarget(folder.target, folder.name, onNotify) : onSelectFolder(folder.name))}
                         className={`vyron-fluid-node flex cursor-pointer items-center gap-2 rounded-full py-2 pr-3.5 pl-2.5 ${
                           isSelected ? 'vyron-accent-ring vyron-accent-soft' : ''
                         }`}
@@ -683,7 +688,7 @@ function SpatialOrbNode({
                           {folder.name}
                         </span>
                         <span className="vyron-text-subtle font-mono text-[10px] tabular-nums">
-                          {folder.count}
+                          {folder.target ? '' : folder.count}
                         </span>
                       </button>
                       <button
@@ -723,14 +728,14 @@ function SpatialOrbNode({
                     <div key={tool.id} className="group/item relative">
                       <button
                         type="button"
-                        onClick={() => onNotify(`Launched: ${tool.name}`)}
+                        onClick={() => void openTarget(tool.target, tool.name, onNotify)}
                         className="vyron-fluid-node flex w-full cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left"
                       >
-                        <AiToolIcon
-                          id={tool.icon}
-                          style={iconStyle}
-                          isLight={isLight}
-                        />
+                        {isPicture(tool.image) ? (
+                          <img src={tool.image} alt="" draggable={false} className="h-6 w-6 object-contain" />
+                        ) : (
+                          <AiToolIcon id={tool.icon} style={iconStyle} isLight={isLight} />
+                        )}
                         <span className="vyron-text-primary truncate text-[11.5px] font-medium">
                           {tool.name}
                         </span>
@@ -781,7 +786,7 @@ function SpatialOrbNode({
                     <div className="flex items-center gap-2 rounded-full px-1.5 py-2 transition-colors hover:bg-white/[0.05]">
                       <button
                         type="button"
-                        onClick={() => onNotify(`Opened ${file.name}`)}
+                        onClick={() => void openTarget(file.target, file.name, onNotify)}
                         className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                       >
                         <FileTypeBadge

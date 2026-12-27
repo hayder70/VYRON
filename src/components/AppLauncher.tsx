@@ -1,3 +1,4 @@
+import { openTarget } from '../utils/desktop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FolderOpen,
@@ -20,6 +21,8 @@ interface LauncherItem {
 }
 
 interface AppLauncherProps {
+  /** Installed program: the real things the person added. */
+  programs?: { name: string; target: string }[];
   visible: boolean;
   accent: string;
   groups: DesktopGroup[];
@@ -32,6 +35,7 @@ interface AppLauncherProps {
 }
 
 export function AppLauncher({
+  programs,
   visible,
   accent,
   groups,
@@ -104,6 +108,17 @@ export function AppLauncher({
         icon: Sun,
         action: () => onApplyPreset('frost'),
       },
+      // The web preview shows these two as examples; the installed program lists real items.
+      ...(programs
+        ? programs.map((p) => ({
+            id: `run-${p.target}`,
+            label: p.name,
+            category: 'Programs',
+            hint: 'Open',
+            icon: FolderOpen,
+            action: () => void openTarget(p.target, p.name, onNotify),
+          }))
+        : [
       {
         id: 'explorer',
         label: 'Windows File Explorer',
@@ -120,8 +135,9 @@ export function AppLauncher({
         icon: Terminal,
         action: () => onNotify('Windows Terminal'),
       },
+          ]),
     ],
-    [groups, onAddGroup, onArrangeGrid, onToggleGroupVisible, onApplyPreset, onNotify],
+    [groups, programs, onAddGroup, onArrangeGrid, onToggleGroupVisible, onApplyPreset, onNotify],
   );
 
   const filtered = useMemo(() => {

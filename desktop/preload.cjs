@@ -1,0 +1,11 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+/* A File made by a script has no path, so only real drops from the system register anything. */
+// A plain object with a "path" of its own must never count: only the system's File objects do.
+const pathOf = (file) => (file instanceof File ? (webUtils ? webUtils.getPathForFile(file) : file.path) : '');
+
+contextBridge.exposeInMainWorld('vyronDesktop', {
+  pick: (kind) => ipcRenderer.invoke('vyron:pick', kind),
+  add: (files) => ipcRenderer.invoke('vyron:add', Array.from(files).map(pathOf).filter(Boolean)),
+  open: (id) => ipcRenderer.invoke('vyron:open', id),
+});

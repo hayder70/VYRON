@@ -12,6 +12,8 @@ export interface LibraryItem {
   origin: 'app' | 'tool' | 'file';
   thumb?: string;
   bytes?: number;
+  /** Installed program only: what to open. */
+  target?: string;
 }
 
 export interface LibrarySection {
@@ -138,8 +140,9 @@ export function loadLibrary(): Library {
       .map((i: LibraryItem) => ({
         ...i,
         section: ids.has(i.section) ? i.section : 'files',
-        // Only our own small JPEG thumbnails are accepted back from storage.
-        thumb: typeof i.thumb === 'string' && i.thumb.startsWith('data:image/jpeg;base64,') ? i.thumb : undefined,
+        // Only our own small thumbnails and program icons are accepted back from storage.
+        thumb: typeof i.thumb === 'string' && /^data:image\/(jpeg|png);base64,/.test(i.thumb) ? i.thumb : undefined,
+        target: typeof i.target === 'string' ? i.target : undefined,
       }));
     return {
       dockMode: raw.dockMode === 'apps' ? 'apps' : 'sections',

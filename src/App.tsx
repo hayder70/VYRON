@@ -46,6 +46,7 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
+import { desktop, sizeText, withoutSamples } from './utils/desktop';
 import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
 import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadClockBox, loadWidgets, saveClockBox, saveWidgets, type ClockBoxState, type WidgetKind, type Widgets } from './components/DeskWidgets';
@@ -71,6 +72,17 @@ function keepSound<T>(key: string, raw: string, list: unknown[], sound: (v: any)
   if (kept.length !== list.length) localStorage.setItem(`${key}_backup`, raw);
   return kept;
 }
+
+const STORAGE_REAL_KEY = 'vyron.desktop.real';
+/** First run of the installed program with real items: drop the samples once, keeping a copy. */
+const DROP_SAMPLES = (() => {
+  if (!desktop) return false;
+  try {
+    return localStorage.getItem(STORAGE_REAL_KEY) !== '1';
+  } catch {
+    return false;
+  }
+})();
 
 const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
 const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
@@ -137,12 +149,17 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_GROUPS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return keepSound<DesktopGroup>(STORAGE_GROUPS_KEY, saved, parsed, soundGroup);
+        if (Array.isArray(parsed)) {
+          const sound = keepSound<DesktopGroup>(STORAGE_GROUPS_KEY, saved, parsed, soundGroup);
+          if (!DROP_SAMPLES) return sound;
+          localStorage.setItem(`${STORAGE_GROUPS_KEY}_samples`, saved);
+          return withoutSamples(sound);
+        }
       }
     } catch {
       // ignore storage errors
     }
-    return createDefaultGroups(false);
+    return desktop ? withoutSamples(createDefaultGroups(false)) : createDefaultGroups(false);
   });
 
   const [dockApps, setDockApps] = useState<DockAppItem[]>(() => {
@@ -155,10 +172,18 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return DEFAULT_DOCK_APPS;
+    return desktop ? [] : DEFAULT_DOCK_APPS;
   });
 
-  const [library, setLibrary] = useState<Library>(loadLibrary);
+  const [library, setLibrary] = useState<Library>(() => {
+    const saved = loadLibrary();
+    if (!DROP_SAMPLES) return saved;
+    // Sample programs go; files the person added stay.
+    return { ...saved, items: saved.items.filter((i) => i.target || i.origin === 'file') };
+  });
+  useEffect(() => {
+    if (desktop) localStorage.setItem(STORAGE_REAL_KEY, '1');
+  }, []);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
@@ -615,6 +640,36 @@ export default function App() {
   );
 
   // ===== ITEM CRUD INSIDE GROUPS =====
+  /** Installed program: the + of a group opens the system's own file dialog. */
+  const addRealToGroup = useCallback(
+    async (groupId: string) => {
+      const kind = groups.find((g) => g.id === groupId)?.kind;
+      if (!desktop || !kind || kind === 'companion') return setModal({ type: 'add-item', groupId });
+      const picked = await desktop.pick(kind === 'folders' ? 'folder' : kind === 'files' ? 'file' : 'program');
+      if (!picked.length) return;
+      const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      setGroups((prev) =>
+        prev.map((g) => {
+          if (g.id !== groupId) return g;
+          const fresh = picked.filter(
+            (p) => ![...(g.apps ?? []), ...(g.files ?? []), ...(g.folders ?? []), ...(g.tools ?? [])].some((i) => i.target === p.id),
+          );
+          if (g.kind === 'folders') {
+            return { ...g, folders: [...(g.folders ?? []), ...fresh.map((p) => ({ id: `d-${p.id}`, name: p.name, count: 0, tint: 'silver' as const, target: p.id }))] };
+          }
+          if (g.kind === 'files') {
+            return { ...g, files: [...(g.files ?? []), ...fresh.map((p) => ({ id: `f-${p.id}`, name: p.fileName, folder: p.folder, ext: p.ext, date: today, size: sizeText(p.bytes), target: p.id }))] };
+          }
+          if (g.kind === 'tools') {
+            return { ...g, tools: [...(g.tools ?? []), ...fresh.map((p) => ({ id: `t-${p.id}`, icon: 'code' as const, name: p.name, desc: '', target: p.id, image: p.image }))] };
+          }
+          return { ...g, apps: [...(g.apps ?? []), ...fresh.map((p) => ({ id: `a-${p.id}`, icon: 'files' as const, label: p.name, zone: ['overview' as const, 'creative' as const, 'focus' as const], target: p.id, image: p.image }))] };
+        }),
+      );
+    },
+    [groups],
+  );
+
   const handleToggleGroupApp = useCallback(
     (groupId: string, icon: AppIconId, label: string) => {
       setGroups((prev) =>
@@ -872,7 +927,7 @@ export default function App() {
 
   // ===== SECTION LIBRARY =====
   useEffect(() => {
-    setLibrary((prev) => importKnown(prev, groups, dockApps));
+    if (!desktop) setLibrary((prev) => importKnown(prev, groups, dockApps));
   }, [groups, dockApps]);
 
   useEffect(() => {
@@ -994,8 +1049,8 @@ export default function App() {
   );
 
   const handleResetDefaults = useCallback(() => {
-    setGroups(createDefaultGroups(studioOpen));
-    setDockApps(DEFAULT_DOCK_APPS);
+    setGroups(desktop ? withoutSamples(createDefaultGroups(studioOpen)) : createDefaultGroups(studioOpen));
+    setDockApps(desktop ? [] : DEFAULT_DOCK_APPS);
     setWidgets(defaultWidgets());
     setClockBox({ view: 'one', current: 'alarm' });
     setClocksOpen(false);
@@ -1486,7 +1541,7 @@ export default function App() {
         onMoveGroup={handleMoveGroup}
         onRenameGroup={handleRenameGroup}
         onDeleteGroup={handleDeleteGroup}
-        onOpenAddItem={(groupId) => setModal({ type: 'add-item', groupId })}
+        onOpenAddItem={(groupId) => void addRealToGroup(groupId)}
         onDeleteApp={handleDeleteApp}
         onDeleteFile={handleDeleteFile}
         onDeleteFolder={handleDeleteFolder}
@@ -1506,6 +1561,19 @@ export default function App() {
         onApplyPreset={handleApplyPreset}
         onArrangeGrid={() => handleArrangeGrid()}
         onNotify={(msg) => showToast(msg)}
+        programs={
+          desktop
+            ? [
+                ...groups.flatMap((g) => [
+                  ...(g.apps ?? []).map((a) => ({ name: a.label, target: a.target })),
+                  ...(g.tools ?? []).map((t) => ({ name: t.name, target: t.target })),
+                  ...(g.files ?? []).map((f) => ({ name: f.name, target: f.target })),
+                  ...(g.folders ?? []).map((f) => ({ name: f.name, target: f.target })),
+                ]),
+                ...library.items.map((i) => ({ name: i.name, target: i.target })),
+              ].filter((p, i, all): p is { name: string; target: string } => !!p.target && all.findIndex((q) => q.target === p.target) === i)
+            : undefined
+        }
       />
 
       {/* 4. Dynamic Orbital Dock (All 8 Anchors + Symmetrical Corner Triangles + Continuous Wall Climb) */}

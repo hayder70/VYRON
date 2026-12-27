@@ -6,18 +6,18 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **Current state:** VYRON 1.0.0 is an interface you can arrange and customize. It does **not** open the programs on your computer yet; the icons and files you see are examples.
+> **VYRON 1.1.0:** add your own programs, files and folders, arrange them, and open them with a click. Use the **+** of a group, the Library's **Add programs** button, or drag them onto the Library.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | [VYRON-Setup-1.0.0-Windows10-11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows10-11.exe) |
-| Windows 7 / 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.0.0-Windows7-8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows7-8.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.0.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/vyron_1.0.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.0.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-1.0.0-x86_64.AppImage) |
+| Windows 10 / 11 | [VYRON-Setup-1.1.0-Windows10-11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows10-11.exe) |
+| Windows 7 / 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.1.0-Windows7-8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows7-8.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.1.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/vyron_1.1.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.1.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-1.1.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/SHA256SUMS.txt)
 
 ## Install
 
@@ -28,11 +28,11 @@ To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.0.0_amd64.deb
+sudo apt install ./vyron_1.1.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.0.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.1.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 
@@ -46,7 +46,8 @@ sudo apt remove vyron-desktop      # to remove
 | Lock everything in place | Lock button in the top bar |
 | Search apps and actions | **Ctrl + K**; arrows to move, Enter to run, Esc to close |
 | Alarm, timer, stopwatch | **Clocks** button; set the time with the arrows or by typing |
-| Add your own files | **Library → Add files**. Only names and small previews are kept; your files are not moved or changed |
+| Add programs, files or folders | **+** in a group, **Library → Add programs**, or drag them onto the Library. Your files are not moved or changed |
+| Open something you added | Click it |
 | Sort library items | **Auto-sort**, or drag an item onto a dock circle |
 | Swap dock circles | Drag one onto another |
 | Change a circle's colour | Right-click it |
@@ -97,7 +98,7 @@ Names you type yourself (groups, sections) are kept exactly as written.
 
 ## Limits of the installed program
 
-- It does not launch other programs yet.
+- It does not find installed programs by itself: you choose what to add. Microsoft Store apps have not been tested.
 - **Images & Web**: uploading your own picture works; Pinterest and extracting pictures from web pages need a server and do not work.
 - **Download Project ZIP** needs a server and does not work.
 - On very light backgrounds the clock and top buttons are hard to read.

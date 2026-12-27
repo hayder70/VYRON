@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Menu, protocol, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const launch = require('./launch.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -59,7 +60,7 @@ function createWindow() {
     title: 'VYRON',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
-    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false },
   });
   window.once('ready-to-show', () => {
     window.maximize();
@@ -102,6 +103,7 @@ if (!app.requestSingleInstanceLock()) {
     // Without this, Chromium fetches a spelling dictionary from the internet on first start.
     session.defaultSession.setSpellCheckerLanguages([]);
     serve();
+    launch.register(HOME);
     createWindow();
   });
   app.on('web-contents-created', (_event, contents) => contents.on('will-attach-webview', (event) => event.preventDefault()));
