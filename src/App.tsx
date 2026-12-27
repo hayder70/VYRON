@@ -53,6 +53,25 @@ import { ICON_COLORS, IconColorPicker } from './components/IconColorPicker';
 import { SectionLibrary } from './components/SectionLibrary';
 import { allSections, importKnown, loadLibrary, saveLibrary, swap, type Library } from './utils/library';
 
+/** The Windows 7/8 build runs an older engine without color-mix(). */
+const fade = (color: string, percent: number) =>
+  typeof CSS !== 'undefined' && CSS.supports('color', 'color-mix(in srgb, red 50%, transparent)')
+    ? `color-mix(in srgb, ${color} ${percent}%, transparent)`
+    : color;
+
+/* A damaged entry in saved data must not blank the whole window: keep the good ones,
+ * and keep a copy of the original text when something has to be left out. */
+const isObject = (v: any) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const soundGroup = (g: any) =>
+  isObject(g) && typeof g.id === 'string' && typeof g.title === 'string' && isObject(g.position) &&
+  ['apps', 'files', 'folders', 'tools'].every((k) => g[k] === undefined || (Array.isArray(g[k]) && g[k].every(isObject)));
+const soundDockItem = (d: any) => isObject(d) && typeof d.id === 'string' && typeof d.label === 'string';
+function keepSound<T>(key: string, raw: string, list: unknown[], sound: (v: any) => boolean): T[] {
+  const kept = list.filter(sound) as T[];
+  if (kept.length !== list.length) localStorage.setItem(`${key}_backup`, raw);
+  return kept;
+}
+
 const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
 const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
 const STORAGE_DOCK_KEY = 'vyron_2050_dock_v6';
@@ -118,7 +137,7 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_GROUPS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return keepSound<DesktopGroup>(STORAGE_GROUPS_KEY, saved, parsed, soundGroup);
       }
     } catch {
       // ignore storage errors
@@ -131,7 +150,7 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_DOCK_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return keepSound<DockAppItem>(STORAGE_DOCK_KEY, saved, parsed, soundDockItem);
       }
     } catch {
       // ignore storage errors
@@ -274,8 +293,8 @@ export default function App() {
     root.style.setProperty('--vyron-elev-rgb', surface.elevRgb);
     root.style.setProperty('--vyron-elev-alpha', String(surface.elevAlpha));
     root.style.setProperty('--vyron-text', surface.text);
-    root.style.setProperty('--vyron-muted', `color-mix(in srgb, ${surface.text} 86%, transparent)`);
-    root.style.setProperty('--vyron-subtle', `color-mix(in srgb, ${surface.text} 72%, transparent)`);
+    root.style.setProperty('--vyron-muted', fade(surface.text, 86));
+    root.style.setProperty('--vyron-subtle', fade(surface.text, 72));
     root.style.setProperty('--vyron-border-rgb', surface.borderRgb);
     root.style.setProperty('--vyron-opacity', String(activeTheme.opacity / 100));
     root.style.setProperty('--vyron-blur', `${activeTheme.blur}px`);
