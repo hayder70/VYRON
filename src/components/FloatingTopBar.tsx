@@ -1,4 +1,4 @@
-import { Eye, FolderInput, LayoutList, RotateCcw } from 'lucide-react';
+import { CloudSun, Eye, FolderInput, LayoutList, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
   Check,
@@ -17,6 +17,7 @@ import { BrandLogo, type BrandingMode } from './BrandLogo';
 import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 
 interface FloatingTopBarProps {
+  onToggleWeather: () => void;
   openAll: boolean;
   onToggleOpenAll: () => void;
   onArrange: () => void;
@@ -59,6 +60,7 @@ interface FloatingTopBarProps {
  * and ultra-quiet circular glass utility orbs dissolving into the right corner.
  */
 export function FloatingTopBar({
+  onToggleWeather,
   openAll,
   onToggleOpenAll,
   onArrange,
@@ -207,6 +209,16 @@ export function FloatingTopBar({
         >
           <RotateCcw className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
           <span className="whitespace-nowrap">{lang === 'ar' ? 'ترتيب' : 'Arrange'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleWeather}
+          title={lang === 'ar' ? 'الطقس: مطر وثلج وبرق' : 'Weather: rain, snow and lightning'}
+          className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
+        >
+          <CloudSun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">{lang === 'ar' ? 'الطقس' : 'Weather'}</span>
         </button>
 
         <button

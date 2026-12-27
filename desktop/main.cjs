@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, Menu, protocol, screen, session, shell } = 
 const fs = require('fs');
 const path = require('path');
 const launch = require('./launch.cjs');
+const online = require('./online.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -116,12 +117,16 @@ async function bringBack() {
 
 function register() {
   const handle = (channel, pages, action) =>
-    ipcMain.handle(channel, (event) => {
-      if (event.senderFrame && pages.includes(event.senderFrame.url)) action();
+    ipcMain.handle(channel, (event, ...values) => {
+      if (event.senderFrame && pages.includes(event.senderFrame.url)) return action(...values);
+      return null;
     });
-  handle('vyron:hide', [HOME], hideAway);
-  handle('vyron:show', [EYE], bringBack);
-  handle('vyron:quit', [HOME], () => app.quit());
+  handle('vyron:web', [HOME], online.openWeb);
+  handle('vyron:cities', [HOME], online.cities);
+  handle('vyron:sky', [HOME], online.sky);
+  handle('vyron:hide', [HOME], () => void hideAway());
+  handle('vyron:show', [EYE], () => void bringBack());
+  handle('vyron:quit', [HOME], () => void app.quit());
 }
 
 function createWindow() {

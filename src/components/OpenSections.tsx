@@ -130,7 +130,9 @@ export function OpenSections({ groups, accent, locked, onMove, onClose, onResize
                       onClick={() => void openTarget(item.target, item.name, onNotify)}
                       className="flex cursor-pointer flex-col items-center gap-1 rounded-lg p-1.5 hover:bg-white/10"
                     >
-                      {isPicture(item.image) ? (
+                      {item.target?.startsWith('web:') ? (
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-[14px] font-bold">{item.name.slice(0, 1).toUpperCase()}</span>
+                      ) : isPicture(item.image) ? (
                         <img src={item.image} alt="" draggable={false} className="h-9 w-9 object-contain" />
                       ) : (
                         <Icon className="h-9 w-9 p-1.5 text-white/75" />

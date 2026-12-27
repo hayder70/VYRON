@@ -60,6 +60,11 @@ try {
   if (!(await listed()) || !fs.existsSync(onDesk)) throw new Error('the desktop file was not listed in place');
   console.log('listed the desktop picture');
 
+  if ((await js(`window.vyronDesktop.openWeb('file:///etc/passwd')`)) === '') throw new Error('a file address was opened as a website');
+  // Live weather against the real service; a service that is down must not fail the build.
+  const weather = await js(`window.vyronDesktop.cities('Dubai').then(async (c) => JSON.stringify([c[0], await window.vyronDesktop.sky(c[0].lat, c[0].lon)])).catch((e) => 'failed: ' + e.message)`);
+  console.log(`live weather: ${weather}`);
+
   const pages = () => fetch('http://127.0.0.1:9333/json/list').then((r) => r.json());
   await js(`window.vyronDesktop.hide()`);
   let eye;

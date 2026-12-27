@@ -9,6 +9,11 @@ import { sceneFilter, useScene } from './utils/scene';
 import { loadLang, useLanguage } from './utils/i18n';
 import { FloatingTopBar } from './components/FloatingTopBar';
 import { OpenSections } from './components/OpenSections';
+import { AddSite } from './components/AddSite';
+import { WeatherLayer } from './components/WeatherLayer';
+import { WeatherPanel } from './components/WeatherPanel';
+import { refreshWeather, skyNow, useWeather } from './utils/weather';
+import { site, webGroup } from './utils/web';
 import {
   ItemPickerModal,
   type PickerModalState,
@@ -695,6 +700,31 @@ export default function App() {
     showToast(next ? 'Your desktop is now sorted into sections' : 'Desktop files hidden from VYRON. They stay where they are.');
   };
 
+  // ===== THE WEB SECTION, added once; the person may delete it and it stays deleted =====
+  useEffect(() => {
+    if (localStorage.getItem('vyron.web.added') === '1') return;
+    localStorage.setItem('vyron.web.added', '1');
+    setGroups((prev) => (prev.some((g) => g.id === 'grp-web') ? prev : [...prev, webGroup()]));
+  }, []);
+  const [addingSite, setAddingSite] = useState(false);
+
+  // ===== WEATHER =====
+  const weather = useWeather();
+  const [weatherOpen, setWeatherOpen] = useState(false);
+  useEffect(() => {
+    const read = () => void refreshWeather().catch(() => undefined);
+    read();
+    const timer = window.setInterval(read, 5 * 60_000);
+    window.addEventListener('focus', read);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', read);
+    };
+  }, []);
+  const skyShown = skyNow(weather);
+  // Real weather wins; otherwise the rain or snow of the chosen mood.
+  const falling = skyShown && skyShown.sky !== 'sun' && skyShown.sky !== 'moon' && skyShown.sky !== 'cloud' ? skyShown : activeTheme.showBackground && (scene.effect === 'rain' || scene.effect === 'snow') ? { sky: scene.effect, strength: weather.strength } : null;
+
   // Each section is a circle, or kept open with its items in view.
   const openable = groups.filter((g) => g.visible && g.kind !== 'companion');
   const openAll = openable.length > 0 && openable.every((g) => g.open);
@@ -707,6 +737,7 @@ export default function App() {
   /** Installed program: the + of a group opens the system's own file dialog. */
   const addRealToGroup = useCallback(
     async (groupId: string) => {
+      if (groupId === 'grp-web') return setAddingSite(true);
       const kind = groups.find((g) => g.id === groupId)?.kind;
       if (!desktop || !kind || kind === 'companion') return setModal({ type: 'add-item', groupId });
       const picked = await desktop.pick(kind === 'folders' ? 'folder' : kind === 'files' ? 'file' : 'program');
@@ -1113,7 +1144,7 @@ export default function App() {
   );
 
   const handleResetDefaults = useCallback(() => {
-    setGroups(desktop ? withoutSamples(createDefaultGroups(studioOpen)) : createDefaultGroups(studioOpen));
+    setGroups([...(desktop ? withoutSamples(createDefaultGroups(studioOpen)) : createDefaultGroups(studioOpen)), webGroup()]);
     setDockApps(desktop ? [] : DEFAULT_DOCK_APPS);
     setWidgets(defaultWidgets());
     setClockBox({ view: 'one', current: 'alarm' });
@@ -1577,6 +1608,7 @@ export default function App() {
         onOpenLibrary={() => setOpenSection((s) => (s ? null : 'windows'))}
         openAll={openAll}
         onToggleOpenAll={() => setSectionOpen(null, !openAll)}
+        onToggleWeather={() => setWeatherOpen((open) => !open)}
         onArrange={() => {
           handleArrangeGrid();
           setGroups((prev) => prev.map((g) => ({ ...g, openAt: undefined, openSize: undefined })));
@@ -1586,6 +1618,18 @@ export default function App() {
         onHide={desktop ? () => void desktop?.hide() : undefined}
       />
 
+      {falling && <WeatherLayer sky={falling.sky} strength={falling.strength} lightning={weather.lightning} />}
+      {weatherOpen && <WeatherPanel lang={studioLang} accent={activeTheme.accent} onClose={() => setWeatherOpen(false)} />}
+      {addingSite && (
+        <AddSite
+          accent={activeTheme.accent}
+          onClose={() => setAddingSite(false)}
+          onAdd={(name, url) => {
+            setGroups((prev) => prev.map((g) => (g.id === 'grp-web' ? { ...g, tools: [...(g.tools ?? []).filter((t) => t.id !== site(name, url).id), site(name, url)] } : g)));
+            setAddingSite(false);
+          }}
+        />
+      )}
       <OpenSections
         groups={groups}
         accent={activeTheme.accent}

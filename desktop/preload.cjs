@@ -12,4 +12,7 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   hide: () => ipcRenderer.invoke('vyron:hide'),
   show: () => ipcRenderer.invoke('vyron:show'),
   quit: () => ipcRenderer.invoke('vyron:quit'),
+  openWeb: (url) => ipcRenderer.invoke('vyron:web', url),
+  cities: (name) => ipcRenderer.invoke('vyron:cities', name),
+  sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),
 });

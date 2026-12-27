@@ -1,3 +1,6 @@
+import { Cloud, CloudLightning, CloudRain, CloudSnow, Moon, Sun, Tornado, Wind } from 'lucide-react';
+import { skyNow, useWeather } from '../utils/weather';
+const SKY_ICONS = { sun: Sun, moon: Moon, cloud: Cloud, rain: CloudRain, storm: CloudLightning, snow: CloudSnow, wind: Wind, hurricane: Tornado };
 import { useEffect, useRef, useState } from 'react';
 import {
   Bell,
@@ -220,6 +223,12 @@ export function OrbitalCore({
   const timerFmt = formatTimerReadout(timerSecondsLeft);
   const swFmt = formatStopwatchReadout(stopwatchMs);
 
+  // With weather on, the little circle that goes round the clock takes the shape of the sky.
+  const weather = useWeather();
+  const sky = skyNow(weather)?.sky;
+  const SkyIcon = sky ? SKY_ICONS[sky] : null;
+  const degrees = weather.mode === 'live' && weather.reading ? `${Math.round(weather.reading.temp)}°` : '';
+
   // Unified orbital ring progress calculation for active mode
   let showRingProgress = isRunning || secondsLeft < 25 * 60;
   let fraction = (25 * 60 - secondsLeft) / (25 * 60);
@@ -401,6 +410,7 @@ export function OrbitalCore({
         {/* Circle Shape Precision Degree Ticks & Sweeping Progress Arc */}
         {isCircle && (
           <svg
+            data-vyron-ring
             width={ringSize}
             height={ringSize}
             viewBox={`0 0 ${ringSize} ${ringSize}`}
@@ -410,7 +420,13 @@ export function OrbitalCore({
           >
             {/* A soft shade under the ring only, so it reads on bright pictures. */}
             {k > 0 && <circle cx={cx} cy={cx} r={(outerR + focusR) / 2} fill="none" stroke={`rgba(${halo}, ${k * 0.3})`} strokeWidth={outerR - focusR + 8} />}
-            {clockSeconds && !isTimerMode && !isStopwatchMode && (
+            {SkyIcon && !isTimerMode && !isStopwatchMode && (
+              <g style={{ filter: `drop-shadow(0 0 8px ${accent})` }} data-vyron-orbiter={sky}>
+                <circle cx={cx + outerR * Math.sin((secDeg * Math.PI) / 180)} cy={cx - outerR * Math.cos((secDeg * Math.PI) / 180)} r={14} fill="#0c0e12" stroke={accent} strokeWidth={1} />
+                <SkyIcon x={cx + outerR * Math.sin((secDeg * Math.PI) / 180) - 9} y={cx - outerR * Math.cos((secDeg * Math.PI) / 180) - 9} width={18} height={18} color={accent} />
+              </g>
+            )}
+            {!SkyIcon && clockSeconds && !isTimerMode && !isStopwatchMode && (
               <circle cx={cx + outerR * Math.sin((secDeg * Math.PI) / 180)} cy={cx - outerR * Math.cos((secDeg * Math.PI) / 180)} r={4.5} fill={accent} style={{ filter: `drop-shadow(0 0 8px ${accent})` }} />
             )}
             <g className="vyron-orbit-slow">
@@ -521,6 +537,8 @@ export function OrbitalCore({
                 {locationLabel && (
                   <span className="opacity-70">· {locationLabel}</span>
                 )}
+                {SkyIcon && !isCircle && <SkyIcon className="h-3.5 w-3.5" />}
+                {degrees && <span>{degrees}</span>}
               </span>
             )}
           </span>

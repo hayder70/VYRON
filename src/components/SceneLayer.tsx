@@ -33,7 +33,7 @@ export function SceneLayer({ scene }: { scene: Scene }) {
       {scene.vignette > 0 && (
         <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 50% 46%, transparent 35%, rgba(0,0,0,${scene.vignette / 100}) 100%)` }} />
       )}
-      {scene.effect !== 'none' && <Particles key={scene.effect} effect={scene.effect} />}
+      {scene.effect !== 'none' && scene.effect !== 'rain' && scene.effect !== 'snow' && <Particles key={scene.effect} effect={scene.effect} />}
     </div>
   );
 }

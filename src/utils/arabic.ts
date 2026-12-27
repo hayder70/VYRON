@@ -1,5 +1,11 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  "Add website": "إضافة موقع",
+  "Name (optional)": "الاسم (اختياري)",
+  "Website address": "عنوان الموقع",
+  "Website name": "اسم الموقع",
+  "Not a web address.": "ليس عنوان موقع.",
+  "Could not open it.": "تعذّر فتحه.",
   "Your desktop is now sorted into sections": "سطح مكتبك الآن مرتّب في أقسام",
   "Desktop files hidden from VYRON. They stay where they are.": "أُخفيت ملفات سطح المكتب من VYRON. بقيت في مكانها.",
   "Images": "الصور",

@@ -19,6 +19,9 @@ interface Bridge {
   scan: () => Promise<DesktopEntry[] | null>;
   hide: () => Promise<void>;
   quit: () => Promise<void>;
+  openWeb: (url: string) => Promise<string>;
+  cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
+  sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }
 
 /** Present only in the installed program; the web preview has no bridge. */
@@ -33,6 +36,12 @@ export const sizeText = (bytes: number) =>
 
 /** Opens a real item; reports why when it cannot. */
 export async function openTarget(target: string | undefined, name: string, notify: (message: string) => void) {
+  if (target?.startsWith('web:')) {
+    const url = target.slice(4);
+    if (desktop) return notify((await desktop.openWeb(url)) || `Opened ${name}`);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return notify(`Opened ${name}`);
+  }
   if (!desktop || !target) return notify(desktop ? `${name} is an example. Add your own with +` : `Opened ${name}`);
   const problem = await desktop.open(target);
   notify(problem || `Opened ${name}`);
@@ -103,7 +112,7 @@ export function syncDesktop(groups: DesktopGroup[], entries: DesktopEntry[], see
   for (const e of entries) {
     if (listed.has(e.id) || known.has(e.id)) continue;
     const section = sectionFor(e);
-    let group = next.find((g) => g.id === section.id) ?? next.find((g) => g.kind === section.kind && section.id !== 'grp-images');
+    let group = next.find((g) => g.id === section.id) ?? next.find((g) => g.kind === section.kind && section.id !== 'grp-images' && g.id !== 'grp-web');
     if (!group) {
       group = { ...section, visible: true, position: place(next.length), width: 316 };
       next = [...next, group];

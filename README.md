@@ -6,20 +6,20 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **VYRON 1.2.0:** your desktop appears sorted into sections, without moving any file. The eye button moves VYRON out of the way; sections can stay open, be moved and resized.
+> **VYRON 1.3.0:** your desktop appears sorted into sections, without moving any file. The eye button moves VYRON out of the way; sections can stay open, be moved and resized.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 11 | [VYRON-Setup-1.2.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/VYRON-Setup-1.2.0-Windows11.exe) |
-| Windows 10 (64-bit) | [VYRON-Setup-1.2.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/VYRON-Setup-1.2.0-Windows10.exe) |
-| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.2.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/VYRON-Setup-1.2.0-Windows8.exe) |
-| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.2.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/VYRON-Setup-1.2.0-Windows7.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.2.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/vyron_1.2.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.2.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/VYRON-1.2.0-x86_64.AppImage) |
+| Windows 11 | [VYRON-Setup-1.3.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.3.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.3.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.3.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows7.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.3.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/vyron_1.3.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.3.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-1.3.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.2.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/SHA256SUMS.txt)
 
 ## Install
 
@@ -30,16 +30,18 @@ To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.2.0_amd64.deb
+sudo apt install ./vyron_1.3.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.2.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.3.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 
 | To do this | Do this |
 |---|---|
+| Weather around the clock | **Weather**: pick a sky, or search your city for live weather; set rain/snow strength and lightning |
+| Websites | The **Web** section; its **+** adds a site. It opens in your browser |
 | Show the real desktop | **Eye** button; press the small eye at the bottom to return |
 | Show or hide your desktop files in VYRON | **My files** (nothing is moved) |
 | Keep every section open, or back to circles | **Show all**, or the pin inside one section |
@@ -121,6 +123,10 @@ cd desktop && npm ci && npm run build   # installers, written to desktop/out
 ```
 
 The earlier Rust version is in the [rust-version](https://github.com/hayder70/VYRON/tree/rust-version) branch.
+
+## Internet
+
+VYRON works offline. Only **live weather**, off by default, goes online: the city name you search and that city's position are sent to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use; weather data CC BY 4.0).
 
 ## License
 

@@ -748,7 +748,9 @@ function SpatialOrbNode({
                         onClick={() => void openTarget(tool.target, tool.name, onNotify)}
                         className="vyron-fluid-node flex w-full cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left"
                       >
-                        {isPicture(tool.image) ? (
+                        {tool.target?.startsWith('web:') ? (
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-white/15 text-[11px] font-bold">{tool.name.slice(0, 1).toUpperCase()}</span>
+                        ) : isPicture(tool.image) ? (
                           <img src={tool.image} alt="" draggable={false} className="h-6 w-6 object-contain" />
                         ) : (
                           <AiToolIcon id={tool.icon} style={iconStyle} isLight={isLight} />
