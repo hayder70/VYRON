@@ -1,6 +1,6 @@
 # VYRON — Adaptive Desktop Organizer
 
-**by URUK ARC-7** · Free · No activation key · No telemetry · [الشرح بالعربية ↓](#الشرح-بالعربية)
+**by URUK ARC-7** · Free · No activation key · No telemetry · [License: GPL-3.0](#license)
 
 ![VYRON tour](docs/vyron-tour.gif)
 
@@ -95,10 +95,6 @@ Names you type yourself (groups, sections) are kept exactly as written.
 
 ![Desktop view](docs/screenshots/desktop-view.jpg)
 
-### Arabic
-
-![Arabic](docs/screenshots/arabic.jpg)
-
 ## Limits of the installed program
 
 - It does not launch other programs yet.
@@ -119,76 +115,8 @@ The earlier Rust version is in the [rust-version](https://github.com/hayder70/VY
 
 ## License
 
-Free software, GPL-3.0. Use it, share it and change it; shared copies keep the same license. No warranty. [Short notice](LICENSE).
+**GPL-3.0** — Copyright (C) 2026 URUK ARC-7
 
----
+Free to use, share and change. Shared copies keep the same license. No warranty.
 
-<div dir="rtl">
-
-## الشرح بالعربية
-
-**من URUK ARC-7** · مجاني · بلا مفتاح تفعيل · بلا تتبّع
-
-> **الوضع الحالي:** الإصدار 1.0.0 واجهة ترتّبها وتخصصها. **لا يفتح برامج جهازك بعد**، والأيقونات والملفات الظاهرة أمثلة.
-
-### التنزيل
-
-| النظام | الملف |
-|---|---|
-| ويندوز 10 و11 | [VYRON-Setup-1.0.0-Windows10-11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows10-11.exe) |
-| ويندوز 7 و8 و8.1 (32 و64 بت) | [VYRON-Setup-1.0.0-Windows7-8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-Setup-1.0.0-Windows7-8.exe) |
-| ديبيان وأوبونتو (64 بت) | [vyron_1.0.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/vyron_1.0.0_amd64.deb) |
-| توزيعات لينكس الأخرى (64 بت) | [VYRON-1.0.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/VYRON-1.0.0-x86_64.AppImage) |
-
-ملف التحقق: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.0.0/SHA256SUMS.txt)
-
-### التثبيت
-
-**ويندوز:** شغّل ملف التثبيت واتبع الخطوات. تستطيع اختيار المجلد، ويُضاف اختصار على سطح المكتب وفي قائمة ابدأ.
-المثبّت غير موقّع بشهادة، فإذا ظهر تحذير SmartScreen فاختر **More info** ثم **Run anyway**.
-للحذف: **الإعدادات ← التطبيقات** (في ويندوز 7: **لوحة التحكم ← البرامج**) ← VYRON ← إلغاء التثبيت.
-
-**ديبيان وأوبونتو:** `sudo apt install ./vyron_1.0.0_amd64.deb` وللحذف `sudo apt remove vyron-desktop`
-
-**AppImage:** نفّذ `chmod +x VYRON-1.0.0-x86_64.AppImage` ثم شغّله.
-
-### طريقة الاستخدام
-
-| لكي | افعل |
-|---|---|
-| تفتح مجموعة | انقر عليها |
-| تنقل المجموعات أو الشريط أو الشعار | اسحبها |
-| تغيّر اسم مجموعة | افتحها ثم انقر مرتين على اسمها |
-| تضيف مجموعة | زر **+** في الأعلى |
-| تحذف مجموعات | زر القلم ثم أيقونة سلة المهملات |
-| تثبّت كل شيء في مكانه | زر القفل في الأعلى |
-| تبحث | **Ctrl + K**، الأسهم للتنقل وEnter للتنفيذ وEsc للإغلاق |
-| المنبه والمؤقت وساعة الإيقاف | زر **الساعات**، واضبط الوقت بالأسهم أو بالكتابة |
-| تضيف ملفاتك | **المكتبة ← إضافة ملفات**. تُحفظ الأسماء ومعاينات صغيرة فقط، ولا تُنقل ملفاتك ولا تتغير |
-| ترتّب المكتبة | **فرز تلقائي**، أو اسحب عنصراً إلى إحدى الدوائر |
-| تبدّل أماكن الدوائر | اسحب دائرة فوق أخرى |
-| تغيّر لون دائرة | انقر عليها بالزر الأيمن |
-| الثيمات والخلفيات | **تخصيص ← الثيمات** |
-| شكل الأيقونات وموضع الشريط | **تخصيص ← الأيقونات** |
-| الشعار وموضع الساعة والثواني | **تخصيص ← التخطيط** |
-| تخفي الخلفية وتبقي الأدوات | **وضع سطح المكتب** |
-| ملء الشاشة | **F11** |
-
-#### اللغة والكتابة
-
-الإنكليزية هي اللغة الأساسية. للعربية افتح **Customize** واضغط **Arabic**، واضغط الزر نفسه للعودة.
-الأسماء التي تكتبها بنفسك تبقى كما كتبتها.
-
-### حدود البرنامج المثبّت
-
-- لا يشغّل برامج أخرى بعد.
-- **الصور والويب:** رفع صورتك يعمل، أما Pinterest وجلب الصور من صفحات الويب فيحتاجان خادماً ولا يعملان.
-- زر **تنزيل المشروع** يحتاج خادماً ولا يعمل.
-- على الخلفيات الفاتحة جداً تصعب قراءة الساعة والأزرار العلوية.
-- نسخة ويندوز 7 و8 تستخدم Electron 22 الذي توقفت تحديثاته الأمنية، ولم تُختبر على جهاز ويندوز 7 أو 8 حقيقي.
-
-### الترخيص
-
-برنامج حر بترخيص GPL-3.0: استخدمه وشاركه وعدّله، وتبقى النسخ الموزعة بالترخيص نفسه، دون أي ضمان.
-
-</div>
+See [LICENSE](LICENSE).

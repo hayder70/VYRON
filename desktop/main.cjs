@@ -97,11 +97,13 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
+    session.defaultSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
     session.defaultSession.setSpellCheckerEnabled(false);
     // Without this, Chromium fetches a spelling dictionary from the internet on first start.
     session.defaultSession.setSpellCheckerLanguages([]);
     serve();
     createWindow();
   });
+  app.on('web-contents-created', (_event, contents) => contents.on('will-attach-webview', (event) => event.preventDefault()));
   app.on('window-all-closed', () => app.quit());
 }

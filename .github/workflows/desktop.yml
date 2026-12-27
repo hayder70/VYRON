@@ -10,8 +10,9 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - run: npm ci
       - run: npm ci
@@ -38,20 +39,21 @@ jobs:
             if (Test-Path $exe.FullName) { throw 'VYRON.exe is still there after uninstalling' }
             Write-Host 'installed, ran for 15 seconds, uninstalled'
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: windows, path: desktop/out/*.exe, if-no-files-found: error }
   linux:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - run: npm ci
       - run: npm ci
         working-directory: desktop
       - run: node build.mjs modern linux
         working-directory: desktop
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux
           path: |
@@ -63,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:12
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: linux }
       - name: Install, start and remove the package on Debian
         run: |
@@ -80,7 +82,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { path: files, merge-multiple: true }
       - name: Publish the release
         env:
@@ -102,11 +104,10 @@ jobs:
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
           - This version does not open the programs on your computer yet; the icons and files shown are examples.
           - The Windows 7/8 build uses Electron 22, which no longer receives security updates.
-
-          **العربية:** نزّل ملفاً واحداً حسب نظامك. البرنامج غير موقّع، فإذا ظهر تحذير اختر More info ثم Run anyway.
           NOTES
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.0.0" --notes-file ../notes.md
           fi
