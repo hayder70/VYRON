@@ -49,14 +49,14 @@ jobs:
           cd desktop/out
           for v in 7 8; do cp VYRON-Setup-1.1.0-Windows7-8.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
           for v in 10 11; do cp VYRON-Setup-1.1.0-Windows10-11.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: Windows-7, path: desktop/out/VYRON-Setup-1.1.0-Windows7.exe, if-no-files-found: error, retention-days: 90 }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: Windows-8, path: desktop/out/VYRON-Setup-1.1.0-Windows8.exe, if-no-files-found: error, retention-days: 90 }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: Windows-10, path: desktop/out/VYRON-Setup-1.1.0-Windows10.exe, if-no-files-found: error, retention-days: 90 }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: Windows-11, path: desktop/out/VYRON-Setup-1.1.0-Windows11.exe, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: desktop/out/VYRON-Setup-1.1.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: desktop/out/VYRON-Setup-1.1.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: desktop/out/VYRON-Setup-1.1.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: desktop/out/VYRON-Setup-1.1.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -99,7 +99,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { path: files, merge-multiple: true }
       - name: Publish the release
         env:
