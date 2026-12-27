@@ -93,24 +93,33 @@ jobs:
           TAG: desktop-v1.1.0
         run: |
           cd files
+          # One clearly named download per Windows version. 7 and 8 share a build, as do 10 and 11.
+          for v in 7 8; do cp VYRON-Setup-1.1.0-Windows7-8.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
+          for v in 10 11; do cp VYRON-Setup-1.1.0-Windows10-11.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
+          rm VYRON-Setup-1.1.0-Windows7-8.exe VYRON-Setup-1.1.0-Windows10-11.exe
           sha256sum * > SHA256SUMS.txt
           cat > ../notes.md <<'NOTES'
           Download the one file for your system.
 
           | System | File |
           |---|---|
-          | Windows 10 / 11 | `VYRON-Setup-1.1.0-Windows10-11.exe` |
-          | Windows 7 / 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.1.0-Windows7-8.exe` |
+          | Windows 11 | `VYRON-Setup-1.1.0-Windows11.exe` |
+          | Windows 10 (64-bit) | `VYRON-Setup-1.1.0-Windows10.exe` |
+          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.1.0-Windows8.exe` |
+          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.1.0-Windows7.exe` |
           | Debian / Ubuntu | `vyron_1.1.0_amd64.deb` |
           | Other Linux | `VYRON-1.1.0-x86_64.AppImage` |
 
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
           - New: add your own programs, files and folders (the + of a group, the Library, or drag and drop) and open them with a click. It starts empty; samples from 1.0.0 are removed.
-          - The Windows 7/8 build uses Electron 22, which no longer receives security updates.
+          - The Windows 7 and 8 downloads use Electron 22, which no longer receives security updates.
           NOTES
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
+            for old in Windows7-8 Windows10-11; do
+              gh release delete-asset "$TAG" "VYRON-Setup-1.1.0-$old.exe" -y -R "$GITHUB_REPOSITORY" || true
+            done
           else
             gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.1.0" --notes-file ../notes.md
           fi

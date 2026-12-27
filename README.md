@@ -12,8 +12,10 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | [VYRON-Setup-1.1.0-Windows10-11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows10-11.exe) |
-| Windows 7 / 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.1.0-Windows7-8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows7-8.exe) |
+| Windows 11 | [VYRON-Setup-1.1.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.1.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.1.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.1.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-Setup-1.1.0-Windows7.exe) |
 | Debian / Ubuntu (64-bit) | [vyron_1.1.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/vyron_1.1.0_amd64.deb) |
 | Other Linux (64-bit) | [VYRON-1.1.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.1.0/VYRON-1.1.0-x86_64.AppImage) |
 
