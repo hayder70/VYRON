@@ -1,0 +1,111 @@
+name: desktop installers
+on:
+  push:
+    branches: [desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: node build.mjs all windows
+        working-directory: desktop
+      - name: Install, start and uninstall each installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($setup in Get-ChildItem desktop/out/*.exe) {
+            Write-Host "== $($setup.Name)"
+            Start-Process $setup.FullName -ArgumentList '/S' -Wait
+            $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter VYRON.exe | Select-Object -First 1
+            if (-not $exe) { throw 'VYRON.exe was not installed' }
+            $app = Start-Process $exe.FullName -PassThru
+            Start-Sleep -Seconds 15
+            if ($app.HasExited) { throw "VYRON closed by itself with code $($app.ExitCode)" }
+            Get-Process VYRON | Stop-Process -Force
+            Start-Sleep -Seconds 3
+            $remove = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+            Start-Process $remove.FullName -ArgumentList '/S' -Wait
+            Start-Sleep -Seconds 15
+            if (Test-Path $exe.FullName) { throw 'VYRON.exe is still there after uninstalling' }
+            Write-Host 'installed, ran for 15 seconds, uninstalled'
+          }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: desktop/out/*.exe, if-no-files-found: error }
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: node build.mjs modern linux
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            desktop/out/*.deb
+            desktop/out/*.AppImage
+          if-no-files-found: error
+  debian:
+    needs: linux
+    runs-on: ubuntu-latest
+    container: debian:12
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - name: Install, start and remove the package on Debian
+        run: |
+          apt-get update
+          apt-get install -y ./*.deb xvfb xauth libasound2 libgbm1
+          status=0
+          timeout 20 xvfb-run -a /opt/VYRON/vyron --no-sandbox || status=$?
+          test "$status" = 124   # still running when the time ran out
+          apt-get remove -y vyron-desktop
+          test ! -e /opt/VYRON/vyron
+  release:
+    needs: [windows, linux, debian]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: desktop-v1.0.0
+        run: |
+          cd files
+          sha256sum * > SHA256SUMS.txt
+          cat > ../notes.md <<'NOTES'
+          Download the one file for your system.
+
+          | System | File |
+          |---|---|
+          | Windows 10 / 11 | `VYRON-Setup-1.0.0-Windows10-11.exe` |
+          | Windows 7 / 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.0.0-Windows7-8.exe` |
+          | Debian / Ubuntu | `vyron_1.0.0_amd64.deb` |
+          | Other Linux | `VYRON-1.0.0-x86_64.AppImage` |
+
+          - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
+          - This version does not open the programs on your computer yet; the icons and files shown are examples.
+          - The Windows 7/8 build uses Electron 22, which no longer receives security updates.
+
+          **العربية:** نزّل ملفاً واحداً حسب نظامك. البرنامج غير موقّع، فإذا ظهر تحذير اختر More info ثم Run anyway.
+          NOTES
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.0.0" --notes-file ../notes.md
+          fi

@@ -2,6 +2,7 @@
  * npm run build            all installers
  * npm run build -- modern  Windows 10/11 and Linux (current Electron)
  * npm run build -- legacy  Windows 7/8/8.1 (Electron 22, the last that runs there)
+ * npm run build -- all windows   (or: linux) only that system's installers
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ if (process.platform === 'linux') {
   createRequire(import.meta.url)('app-builder-lib/out/util/macosVersion').isMacOsCatalina = () => true;
 }
 
-execFileSync(path.join(project, 'node_modules/.bin/vite'), ['build'], { cwd: project, stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(project, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: project, stdio: 'inherit' });
 
 /* Chromium 108 has no oklch(), color-mix() or nested rules: rewrite the style sheet for it. */
 function forOldEngine(file) {
@@ -100,12 +101,15 @@ async function pack(name, electronVersion, targets, artifact) {
   });
 }
 
-const which = process.argv[2];
+const which = process.argv[2] || 'all';
+const system = process.argv[3] || 'all';
 const current = createRequire(import.meta.url)('./electron-version.json').modern;
-if (which !== 'legacy') {
+if (which !== 'legacy' && system !== 'linux') {
   await pack('modern', current, Platform.WINDOWS.createTarget('nsis', Arch.x64), 'VYRON-Setup-${version}-Windows10-11.exe');
+}
+if (which !== 'legacy' && system !== 'windows') {
   await pack('modern', current, Platform.LINUX.createTarget(['deb', 'AppImage'], Arch.x64), 'unused');
 }
-if (which !== 'modern') {
+if (which !== 'modern' && system !== 'linux') {
   await pack('legacy', '22.3.27', Platform.WINDOWS.createTarget('nsis', Arch.x64, Arch.ia32), 'VYRON-Setup-${version}-Windows7-8.exe');
 }
