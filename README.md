@@ -1,6 +1,8 @@
 # VYRON — Adaptive Desktop Organizer
 
-**by URUK ARC-7** · Free · No activation key · No telemetry · [License: GPL-3.0](#license)
+**by URUK ARC-7** · Free · No activation key · No telemetry
+
+[![License](docs/license-button.svg)](LICENSE)
 
 ![VYRON tour](docs/vyron-tour.gif)
 
@@ -115,12 +117,4 @@ The earlier Rust version is in the [rust-version](https://github.com/hayder70/VY
 
 ## License
 
-**GPL-3.0** — Copyright (C) 2026 URUK ARC-7
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3, as published by the Free Software Foundation.
-
-- You may use, study, share and change it.
-- Copies you share must stay under the same license.
-- It is distributed without any warranty.
-
-[Short rules](LICENSE) · [Full license text](docs/GPL-3.0.txt)
+**[License](LICENSE)** — the short rules (GPL-3.0).
