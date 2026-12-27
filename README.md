@@ -123,4 +123,4 @@ This program is free software: you can redistribute it and/or modify it under th
 - Copies you share must stay under the same license.
 - It is distributed without any warranty.
 
-[Full license text](docs/GPL-3.0.txt)
+[Full license text](LICENSE)
