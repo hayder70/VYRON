@@ -117,6 +117,10 @@ The earlier Rust version is in the [rust-version](https://github.com/hayder70/VY
 
 **GPL-3.0** — Copyright (C) 2026 URUK ARC-7
 
-Free to use, share and change. Shared copies keep the same license. No warranty.
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3, as published by the Free Software Foundation.
 
-See [LICENSE](LICENSE).
+- You may use, study, share and change it.
+- Copies you share must stay under the same license.
+- It is distributed without any warranty.
+
+[Full license text](docs/GPL-3.0.txt)
