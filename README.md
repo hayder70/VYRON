@@ -2,8 +2,6 @@
 
 **by URUK ARC-7** · Free · No activation key · No telemetry
 
-[![License](docs/license-button.svg)](LICENSE)
-
 ![VYRON tour](docs/vyron-tour.gif)
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
