@@ -1,0 +1,1 @@
+{"name":"vyron-desktop-build","private":true,"description":"Builds the VYRON installers","scripts":{"build":"node build.mjs"},"devDependencies":{"electron-builder":"^26.18.0"}}
