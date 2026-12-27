@@ -16,6 +16,9 @@ interface Bridge {
   pick: (kind: 'program' | 'file' | 'folder') => Promise<DesktopEntry[]>;
   add: (files: File[]) => Promise<DesktopEntry[]>;
   open: (id: string) => Promise<string>;
+  scan: () => Promise<DesktopEntry[] | null>;
+  hide: () => Promise<void>;
+  quit: () => Promise<void>;
 }
 
 /** Present only in the installed program; the web preview has no bridge. */
@@ -46,3 +49,69 @@ export const withoutSamples = (groups: DesktopGroup[]): DesktopGroup[] =>
     ...(g.tools && { tools: g.tools.filter((t) => t.target) }),
     ...(g.widgets && { widgets: { ...g.widgets, footprint: false } }),
   }));
+
+const PICTURES = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'heic', 'tif', 'tiff'];
+const PROGRAMS = ['exe', 'lnk', 'url', 'desktop', 'appimage'];
+const AI = /chatgpt|claude|gemini|copilot|perplexity|midjourney|ollama|lm studio|deepseek/i;
+
+const everything = (g: DesktopGroup) => [...(g.apps ?? []), ...(g.files ?? []), ...(g.folders ?? []), ...(g.tools ?? [])];
+
+/** Where a thing from the desktop belongs: a section of its own kind. */
+function sectionFor(e: DesktopEntry) {
+  if (e.isFolder) return { id: 'grp-folders', kind: 'folders' as const, title: 'Folders' };
+  if (PROGRAMS.includes(e.ext)) {
+    return AI.test(e.name)
+      ? { id: 'grp-tools', kind: 'tools' as const, title: 'AI Tools' }
+      : { id: 'grp-apps', kind: 'apps' as const, title: 'Applications' };
+  }
+  if (PICTURES.includes(e.ext)) return { id: 'grp-images', kind: 'files' as const, title: 'Images' };
+  return { id: 'grp-files', kind: 'files' as const, title: 'Files' };
+}
+
+function withEntry(g: DesktopGroup, e: DesktopEntry): DesktopGroup {
+  const auto = true;
+  const id = `auto-${e.id}`;
+  const target = e.id;
+  if (g.kind === 'folders') return { ...g, folders: [...(g.folders ?? []), { id, name: e.name, count: 0, tint: 'silver', target, auto }] };
+  if (g.kind === 'files') return { ...g, files: [...(g.files ?? []), { id, name: e.fileName, folder: e.folder, ext: e.ext, date: '', size: sizeText(e.bytes), target, auto }] };
+  if (g.kind === 'tools') return { ...g, tools: [...(g.tools ?? []), { id, icon: 'code', name: e.name, desc: '', target, image: e.image, auto }] };
+  return { ...g, apps: [...(g.apps ?? []), { id, icon: 'files', label: e.name, zone: ['overview', 'creative', 'focus'], target, image: e.image, auto }] };
+}
+
+function without(groups: DesktopGroup[], drop: (item: { target?: string; auto?: boolean }) => boolean): DesktopGroup[] {
+  if (!groups.some((g) => everything(g).some(drop))) return groups;
+  const keep = <T extends { target?: string; auto?: boolean }>(list: T[]) => list.filter((i) => !drop(i));
+  return groups.map((g) => ({
+    ...g,
+    ...(g.apps && { apps: keep(g.apps) }),
+    ...(g.files && { files: keep(g.files) }),
+    ...(g.folders && { folders: keep(g.folders) }),
+    ...(g.tools && { tools: keep(g.tools) }),
+  }));
+}
+
+/** Takes what came from the desktop out of VYRON again. The desktop itself was never touched. */
+export const removeAuto = (groups: DesktopGroup[]) => without(groups, (i) => !!i.auto);
+
+/* Brings the sections up to date with the desktop. `seen` remembers what was already
+ * listed, so something the person removed from a section does not come back. */
+export function syncDesktop(groups: DesktopGroup[], entries: DesktopEntry[], seen: string[], place: (n: number) => { x: number; y: number }) {
+  const present = new Set(entries.map((e) => e.id));
+  let next = without(groups, (i) => !!i.auto && !present.has(i.target ?? ''));
+  const listed = new Set(next.flatMap(everything).map((i) => i.target));
+  const known = new Set(seen.filter((id) => present.has(id)));
+  for (const e of entries) {
+    if (listed.has(e.id) || known.has(e.id)) continue;
+    const section = sectionFor(e);
+    let group = next.find((g) => g.id === section.id) ?? next.find((g) => g.kind === section.kind && section.id !== 'grp-images');
+    if (!group) {
+      group = { ...section, visible: true, position: place(next.length), width: 316 };
+      next = [...next, group];
+    }
+    const id = group.id;
+    next = next.map((g) => (g.id === id ? withEntry(g, e) : g));
+    listed.add(e.id);
+    known.add(e.id);
+  }
+  return { groups: next, seen: [...known] };
+}

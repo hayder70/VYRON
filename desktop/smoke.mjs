@@ -18,6 +18,12 @@ if (windows) {
   files.push(link);
 }
 
+// Something on the desktop must show up in a section by itself, and stay where it is.
+const desk = path.join(os.homedir(), 'Desktop');
+fs.mkdirSync(desk, { recursive: true });
+const onDesk = path.join(desk, 'vyron-smoke-picture.png');
+fs.writeFileSync(onDesk, 'x');
+
 const app = spawn(process.argv[2], ['--remote-debugging-port=9333', ...process.argv.slice(3)], { stdio: 'ignore' });
 let failed = '';
 try {
@@ -49,10 +55,32 @@ try {
     if (problem || !(fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').length > before)) throw new Error(`${item.fileName} did not run ${problem}`);
     console.log(`added and opened ${item.fileName}`);
   }
+  const listed = async () => (await js(`localStorage.getItem('vyron_2050_groups_v6')`)).includes('vyron-smoke-picture.png');
+  for (let i = 0; i < 20 && !(await listed()); i++) await sleep(500);
+  if (!(await listed()) || !fs.existsSync(onDesk)) throw new Error('the desktop file was not listed in place');
+  console.log('listed the desktop picture');
+
+  const pages = () => fetch('http://127.0.0.1:9333/json/list').then((r) => r.json());
+  await js(`window.vyronDesktop.hide()`);
+  let eye;
+  for (let i = 0; i < 20 && !eye; i++) {
+    await sleep(500);
+    eye = (await pages()).find((x) => x.url === 'app://vyron/eye.html');
+  }
+  if (!eye) throw new Error('the eye button did not appear');
+  await sleep(1000);
+  const small = new WebSocket(eye.webSocketDebuggerUrl);
+  await new Promise((r) => (small.onopen = r));
+  small.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: "document.querySelector('button').click()" } }));
+  for (let i = 0; i < 20 && (await pages()).some((x) => x.url === 'app://vyron/eye.html'); i++) await sleep(500);
+  await sleep(1000);
+  if ((await pages()).some((x) => x.url === 'app://vyron/eye.html') || (await js(`document.visibilityState`)) !== 'visible') throw new Error('VYRON did not come back');
+  console.log('moved down and came back');
   ws.close();
 } catch (error) {
   failed = error.message;
 }
 app.kill();
+fs.rmSync(onDesk, { force: true });
 if (failed) console.error(failed);
 process.exit(failed ? 1 : 0);

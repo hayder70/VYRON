@@ -1,3 +1,4 @@
+import { Pin } from 'lucide-react';
 import { isPicture, openTarget } from '../utils/desktop';
 import { useRef, useState } from 'react';
 import {
@@ -53,6 +54,7 @@ interface DesktopContainersProps {
   onRenameGroup: (groupId: string, newTitle: string) => void;
   onDeleteGroup: (groupId: string) => void;
   onOpenAddItem: (groupId: string) => void;
+  onKeepOpen: (groupId: string) => void;
   onDeleteApp: (groupId: string, appId: string) => void;
   onDeleteFile: (groupId: string, fileId: string) => void;
   onDeleteFolder: (groupId: string, folderId: string) => void;
@@ -101,6 +103,7 @@ export function DesktopContainers({
   onRenameGroup,
   onDeleteGroup,
   onOpenAddItem,
+  onKeepOpen,
   onDeleteApp,
   onDeleteFile,
   onDeleteFolder,
@@ -162,6 +165,7 @@ export function DesktopContainers({
               onDeleteGroup(group.id);
             }}
             onOpenAddItem={() => onOpenAddItem(group.id)}
+            onKeepOpen={() => onKeepOpen(group.id)}
             onDeleteApp={(appId) => onDeleteApp(group.id, appId)}
             onDeleteFile={(fileId) => onDeleteFile(group.id, fileId)}
             onDeleteFolder={(folderId) => onDeleteFolder(group.id, folderId)}
@@ -207,6 +211,7 @@ interface SpatialOrbNodeProps {
   onRename: (title: string) => void;
   onDeleteGroup: () => void;
   onOpenAddItem: () => void;
+  onKeepOpen: () => void;
   onDeleteApp: (appId: string) => void;
   onDeleteFile: (fileId: string) => void;
   onDeleteFolder: (folderId: string) => void;
@@ -259,6 +264,7 @@ function SpatialOrbNode({
   onRename,
   onDeleteGroup,
   onOpenAddItem,
+  onKeepOpen,
   onDeleteApp,
   onDeleteFile,
   onDeleteFolder,
@@ -549,6 +555,17 @@ function SpatialOrbNode({
               >
                 <Trash2 className="h-2.5 w-2.5" />
               </button>
+              {group.kind !== 'companion' && (
+                <button
+                  type="button"
+                  title="Keep open"
+                  aria-label={`Keep ${group.title} open`}
+                  onClick={onKeepOpen}
+                  className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid h-6.5 w-6.5 cursor-pointer place-items-center rounded-full"
+                >
+                  <Pin className="h-3 w-3" />
+                </button>
+              )}
               <button
                 type="button"
                 title="Collapse"
@@ -569,7 +586,7 @@ function SpatialOrbNode({
 
           {/* 1. APPLICATIONS: Circular Optical Lenses */}
           {group.kind === 'apps' && (
-            <div className="p-4">
+            <div className="p-4 max-h-[46vh] overflow-y-auto">
               {(group.apps?.length ?? 0) === 0 ? (
                 <EmptyState
                   text="No apps yet"
@@ -648,7 +665,7 @@ function SpatialOrbNode({
 
           {/* 2. FOLDERS: Liquid Capsules */}
           {group.kind === 'folders' && (
-            <div className="flex flex-wrap gap-2 p-4">
+            <div className="flex flex-wrap gap-2 p-4 max-h-[46vh] overflow-y-auto">
               {(group.folders?.length ?? 0) === 0 ? (
                 <EmptyState
                   text="No folders yet"
@@ -715,7 +732,7 @@ function SpatialOrbNode({
 
           {/* 3. AI TOOLS: Floating Capsule Grid */}
           {group.kind === 'tools' && (
-            <div className="p-4">
+            <div className="p-4 max-h-[46vh] overflow-y-auto">
               {(group.tools?.length ?? 0) === 0 ? (
                 <EmptyState
                   text="No tools selected"
@@ -764,7 +781,7 @@ function SpatialOrbNode({
 
           {/* 4. FILES: Fading-Hairline Editorial Stream */}
           {group.kind === 'files' && (
-            <div className="flex flex-col px-3 py-2">
+            <div className="flex flex-col px-3 py-2 max-h-[46vh] overflow-y-auto">
               {filteredFiles.length === 0 ? (
                 <EmptyState
                   text={

@@ -1,3 +1,5 @@
+import { Power } from 'lucide-react';
+import { desktop } from '../utils/desktop';
 import { useState } from 'react';
 import {
   Bell,
@@ -216,6 +218,17 @@ export function VisualStudio({
           >
             <EyeOff className="h-3 w-3" />
           </button>
+          {desktop && (
+            <button
+              type="button"
+              onClick={() => void desktop?.quit()}
+              title={lang === 'ar' ? 'إغلاق VYRON' : 'Exit VYRON'}
+              aria-label={lang === 'ar' ? 'إغلاق VYRON' : 'Exit VYRON'}
+              className="vyron-inner-surface vyron-text-muted hover:vyron-text-primary grid h-6 w-6 cursor-pointer place-items-center hover:bg-white/10"
+            >
+              <Power className="h-3 w-3" />
+            </button>
+          )}
         </div>
       </div>
 

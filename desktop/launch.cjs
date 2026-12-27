@@ -53,6 +53,8 @@ async function describe(target) {
   }
   const ext = path.extname(target).slice(1).toLowerCase();
   let name = stat.isDirectory() ? path.basename(target) : path.basename(target, path.extname(target));
+  // A program dressed up as a document ("report.pdf.exe") keeps its whole name in view.
+  if (['exe', 'lnk', 'url'].includes(ext) && /\.(pdf|docx?|xlsx?|pptx?|txt|jpe?g|png|gif|mp[34])$/i.test(name)) name = path.basename(target);
   if (ext === 'desktop') {
     try {
       name = desktopEntry(target)('Name') || name;
@@ -144,6 +146,27 @@ const DIALOGS = {
   folder: () => ({ title: 'Add folders', properties: ['openDirectory', 'multiSelections'] }),
 };
 
+/* What is on the person's desktop: names and icons only. Nothing is moved, renamed or changed. */
+async function scan() {
+  const places = [app.getPath('desktop')];
+  if (process.platform === 'win32') places.push(path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop'));
+  const found = [];
+  for (const place of places) {
+    if (path.resolve(place) === path.resolve(app.getPath('home'))) continue; // no separate desktop folder
+    let names = [];
+    try {
+      names = fs.readdirSync(place).sort((a, b) => a.localeCompare(b));
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      if (name.startsWith('.') || name.startsWith('~$') || /^(desktop\.ini|thumbs\.db|vyron\.lnk|vyron\.desktop)$/i.test(name)) continue;
+      found.push(path.join(place, name));
+    }
+  }
+  return addAll(found);
+}
+
 function register(home) {
   const handle = (channel, action) =>
     ipcMain.handle(channel, (event, value) => {
@@ -157,6 +180,7 @@ function register(home) {
     return result.canceled ? [] : addAll(result.filePaths);
   });
   handle('vyron:add', (paths) => (Array.isArray(paths) ? addAll(paths) : []));
+  handle('vyron:scan', () => scan());
   handle('vyron:open', (id) => (typeof id === 'string' ? open(id) : ''));
 }
 

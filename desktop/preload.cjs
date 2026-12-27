@@ -8,4 +8,8 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   pick: (kind) => ipcRenderer.invoke('vyron:pick', kind),
   add: (files) => ipcRenderer.invoke('vyron:add', Array.from(files).map(pathOf).filter(Boolean)),
   open: (id) => ipcRenderer.invoke('vyron:open', id),
+  scan: () => ipcRenderer.invoke('vyron:scan'),
+  hide: () => ipcRenderer.invoke('vyron:hide'),
+  show: () => ipcRenderer.invoke('vyron:show'),
+  quit: () => ipcRenderer.invoke('vyron:quit'),
 });

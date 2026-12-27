@@ -1,11 +1,12 @@
 /* VYRON desktop shell: one window showing the built interface from the install folder. */
-const { app, BrowserWindow, Menu, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, protocol, screen, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const launch = require('./launch.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
+const EYE = 'app://vyron/eye.html';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 /* Scripts only from the program itself; pictures may also come from an https address the user pastes. */
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
@@ -49,22 +50,98 @@ const openOutside = (url) => {
   if (url.startsWith('https://')) shell.openExternal(url);
 };
 
+let main = null;
+let eye = null; // the small button shown while VYRON is out of the way
+let sliding = false;
+
+/* The screen without the taskbar: VYRON is an ordinary window, it never replaces the desktop. */
+const area = () => screen.getPrimaryDisplay().workArea;
+
+function slide(window, from, to) {
+  const { x, y, width, height } = area();
+  return new Promise((resolve) => {
+    let step = 0;
+    const timer = setInterval(() => {
+      const t = ++step / 14;
+      const at = from + (to - from) * (1 - (1 - t) ** 3);
+      if (!window.isDestroyed()) window.setBounds({ x, y: Math.round(y + height * at), width, height });
+      if (step >= 14 || window.isDestroyed()) {
+        clearInterval(timer);
+        resolve();
+      }
+    }, 16);
+  });
+}
+
+async function hideAway() {
+  if (sliding || eye || !main) return;
+  sliding = true;
+  await slide(main, 0, 1);
+  main.hide();
+  const { x, y, width, height } = area();
+  eye = new BrowserWindow({
+    width: 56,
+    height: 56,
+    x: Math.round(x + width / 2 - 28),
+    y: y + height - 66,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    alwaysOnTop: true,
+    backgroundColor: '#07080b',
+    title: 'VYRON',
+    icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false },
+  });
+  eye.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  eye.webContents.on('will-navigate', (event) => event.preventDefault());
+  eye.on('close', () => app.quit()); // closing the button (Alt+F4) closes VYRON
+  eye.loadURL(EYE);
+  sliding = false;
+}
+
+async function bringBack() {
+  if (sliding || !eye || !main) return;
+  sliding = true;
+  eye.destroy();
+  eye = null;
+  main.setBounds({ ...area(), y: area().y + area().height });
+  main.show();
+  await slide(main, 1, 0);
+  main.setBounds(area());
+  main.focus();
+  sliding = false;
+}
+
+function register() {
+  const handle = (channel, pages, action) =>
+    ipcMain.handle(channel, (event) => {
+      if (event.senderFrame && pages.includes(event.senderFrame.url)) action();
+    });
+  handle('vyron:hide', [HOME], hideAway);
+  handle('vyron:show', [EYE], bringBack);
+  handle('vyron:quit', [HOME], () => app.quit());
+}
+
 function createWindow() {
   const window = new BrowserWindow({
-    width: 1366,
-    height: 768,
-    minWidth: 900,
-    minHeight: 560,
+    ...area(),
+    frame: false, // no title bar: the eye button in the program takes its place
     show: false,
     backgroundColor: '#07080b',
     title: 'VYRON',
     icon: path.join(__dirname, 'icon.png'),
-    autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false },
   });
+  main = window;
   window.once('ready-to-show', () => {
-    window.maximize();
+    window.setBounds(area());
     window.show();
+  });
+  window.on('closed', () => {
+    main = null;
+    app.quit();
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
     openOutside(url);
@@ -89,10 +166,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const [window] = BrowserWindow.getAllWindows();
-    if (window) {
-      if (window.isMinimized()) window.restore();
-      window.focus();
+    if (eye) return void bringBack();
+    if (main) {
+      if (main.isMinimized()) main.restore();
+      main.focus();
     }
   });
   app.whenReady().then(() => {
@@ -104,7 +181,10 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setSpellCheckerLanguages([]);
     serve();
     launch.register(HOME);
+    register();
     createWindow();
+    const fit = () => main && !eye && !sliding && main.setBounds(area());
+    screen.on('display-metrics-changed', fit);
   });
   app.on('web-contents-created', (_event, contents) => contents.on('will-attach-webview', (event) => event.preventDefault()));
   app.on('window-all-closed', () => app.quit());

@@ -6,3 +6,4 @@
 - Never move, delete or modify user files; never run anything as administrator or uninstall without explicit consent.
 - No network access, no telemetry, no activation key. No invented performance numbers or untested claims.
 - After a feature is finished, review it for security vulnerabilities and fix them.
+- When a change is finished and checked, push it to GitHub (`main`) without waiting to be asked; the workflow builds and releases it.

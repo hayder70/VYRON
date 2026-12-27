@@ -1,3 +1,4 @@
+import { Eye, FolderInput, LayoutList, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
   Check,
@@ -16,6 +17,13 @@ import { BrandLogo, type BrandingMode } from './BrandLogo';
 import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 
 interface FloatingTopBarProps {
+  openAll: boolean;
+  onToggleOpenAll: () => void;
+  onArrange: () => void;
+  /** Installed program only: the person's desktop in sections, and the eye that moves VYRON away. */
+  desktopFiles?: boolean;
+  onToggleDesktopFiles?: () => void;
+  onHide?: () => void;
   visible: boolean;
   zone: WorkspaceZone;
   accent: string;
@@ -51,6 +59,12 @@ interface FloatingTopBarProps {
  * and ultra-quiet circular glass utility orbs dissolving into the right corner.
  */
 export function FloatingTopBar({
+  openAll,
+  onToggleOpenAll,
+  onArrange,
+  desktopFiles,
+  onToggleDesktopFiles,
+  onHide,
   visible,
   accent,
   violet,
@@ -144,7 +158,57 @@ export function FloatingTopBar({
       </div>
 
       {/* Right: Quiet translucent corner action orbs */}
-      <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 opacity-92 transition-opacity hover:opacity-100">
+      <div className="pointer-events-auto flex max-w-[calc(100vw-250px)] flex-wrap items-center justify-end gap-1.5 opacity-92 transition-opacity hover:opacity-100">
+        {onHide && (
+          <button
+            type="button"
+            onClick={onHide}
+            title={lang === 'ar' ? 'أنزل VYRON وأظهر سطح المكتب الحقيقي' : 'Move VYRON down and show the real desktop'}
+            aria-label={lang === 'ar' ? 'إظهار سطح المكتب الحقيقي' : 'Show the real desktop'}
+            className="vyron-fluid-node vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full hover:bg-white/10"
+          >
+            <Eye className="h-4 w-4" style={{ color: accent }} />
+          </button>
+        )}
+
+        {desktopFiles !== undefined && (
+          <button
+            type="button"
+            onClick={onToggleDesktopFiles}
+            aria-pressed={desktopFiles}
+            title={lang === 'ar' ? 'عرض ملفات سطح المكتب مرتبة في أقسام' : 'Show your desktop, sorted into sections'}
+            className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
+              desktopFiles ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
+            }`}
+          >
+            <FolderInput className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+            <span className="whitespace-nowrap">{lang === 'ar' ? 'ملفاتي' : 'My files'}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={onToggleOpenAll}
+          aria-pressed={openAll}
+          title={lang === 'ar' ? 'إظهار محتويات كل قسم أو إرجاعها دوائر' : 'Show what is inside every section, or go back to circles'}
+          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
+            openAll ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
+          }`}
+        >
+          <LayoutList className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">{lang === 'ar' ? 'إظهار الكل' : 'Show all'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onArrange}
+          title={lang === 'ar' ? 'إرجاع الأقسام إلى أماكنها الأصلية' : 'Put the sections back in their places'}
+          className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
+        >
+          <RotateCcw className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          <span className="whitespace-nowrap">{lang === 'ar' ? 'ترتيب' : 'Arrange'}</span>
+        </button>
+
         <button
           type="button"
           onClick={onToggleDesktopView}

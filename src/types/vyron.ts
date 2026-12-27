@@ -46,6 +46,7 @@ export interface AppItem {
   zone: WorkspaceZone[];
   /** Installed program only: what to open, and its own icon. */
   target?: string;
+  auto?: boolean;
   image?: string;
 }
 
@@ -57,6 +58,7 @@ export interface FileItem {
   date: string;
   size: string;
   target?: string;
+  auto?: boolean;
 }
 
 export interface FolderItem {
@@ -65,6 +67,7 @@ export interface FolderItem {
   count: number;
   tint: 'accent' | 'violet' | 'silver';
   target?: string;
+  auto?: boolean;
 }
 
 export interface ToolItem {
@@ -73,6 +76,7 @@ export interface ToolItem {
   name: string;
   desc: string;
   target?: string;
+  auto?: boolean;
   image?: string;
 }
 
@@ -88,6 +92,10 @@ export interface DesktopGroup {
   title: string;
   visible: boolean;
   position: WindowPosition;
+  /** Kept open on the desktop with its items in view, and where. */
+  open?: boolean;
+  openAt?: WindowPosition;
+  openSize?: { w: number; h: number };
   width: number;
   apps?: AppItem[];
   files?: FileItem[];

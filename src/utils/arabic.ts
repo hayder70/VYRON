@@ -1,5 +1,8 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  "Your desktop is now sorted into sections": "سطح مكتبك الآن مرتّب في أقسام",
+  "Desktop files hidden from VYRON. They stay where they are.": "أُخفيت ملفات سطح المكتب من VYRON. بقيت في مكانها.",
+  "Images": "الصور",
   "Programs": "البرامج",
   "Not found. It was moved or removed.": "غير موجود. تم نقله أو حذفه.",
   "This item is no longer known. Add it again.": "هذا العنصر لم يعد معروفاً. أضفه من جديد.",

@@ -8,6 +8,7 @@ import { SceneLayer } from './components/SceneLayer';
 import { sceneFilter, useScene } from './utils/scene';
 import { loadLang, useLanguage } from './utils/i18n';
 import { FloatingTopBar } from './components/FloatingTopBar';
+import { OpenSections } from './components/OpenSections';
 import {
   ItemPickerModal,
   type PickerModalState,
@@ -46,7 +47,7 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
-import { desktop, sizeText, withoutSamples } from './utils/desktop';
+import { desktop, removeAuto, sizeText, syncDesktop, withoutSamples } from './utils/desktop';
 import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
 import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadClockBox, loadWidgets, saveClockBox, saveWidgets, type ClockBoxState, type WidgetKind, type Widgets } from './components/DeskWidgets';
@@ -639,6 +640,69 @@ export default function App() {
     [groups, showToast],
   );
 
+  // ===== THE PERSON'S OWN DESKTOP, SORTED INTO SECTIONS (installed program only) =====
+  const [desktopFiles, setDesktopFiles] = useState(() => {
+    try {
+      return localStorage.getItem('vyron.desktop.show') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const desktopFilesOn = useRef(desktopFiles);
+  desktopFilesOn.current = desktopFiles;
+  const latestGroups = useRef(groups);
+  latestGroups.current = groups;
+
+  const refreshDesktop = useCallback(async () => {
+    if (!desktop || !desktopFilesOn.current) return;
+    const entries = await desktop.scan();
+    // Switched off while reading: leave the sections alone.
+    if (!entries || !desktopFilesOn.current) return;
+    let seen: string[] = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem('vyron.desktop.seen') ?? '[]');
+      if (Array.isArray(saved)) seen = saved;
+    } catch {
+      // start again
+    }
+    const result = syncDesktop(latestGroups.current, entries, seen, (n) => ({
+      x: Math.round(window.innerWidth * (0.12 + 0.16 * (n % 5))),
+      y: Math.round(window.innerHeight * 0.68),
+    }));
+    latestGroups.current = result.groups;
+    setGroups(result.groups);
+    localStorage.setItem('vyron.desktop.seen', JSON.stringify(result.seen));
+  }, []);
+
+  useEffect(() => {
+    void refreshDesktop();
+    const onFocus = () => void refreshDesktop();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshDesktop]);
+
+  const toggleDesktopFiles = () => {
+    const next = !desktopFiles;
+    setDesktopFiles(next);
+    desktopFilesOn.current = next;
+    localStorage.setItem('vyron.desktop.show', next ? '1' : '0');
+    if (next) {
+      void refreshDesktop();
+    } else {
+      localStorage.removeItem('vyron.desktop.seen');
+      setGroups(removeAuto);
+    }
+    showToast(next ? 'Your desktop is now sorted into sections' : 'Desktop files hidden from VYRON. They stay where they are.');
+  };
+
+  // Each section is a circle, or kept open with its items in view.
+  const openable = groups.filter((g) => g.visible && g.kind !== 'companion');
+  const openAll = openable.length > 0 && openable.every((g) => g.open);
+  const setSectionOpen = (groupId: string | null, open: boolean) => {
+    setActiveGroupId(null);
+    setGroups((prev) => prev.map((g) => (g.kind !== 'companion' && (!groupId || g.id === groupId) ? { ...g, open } : g)));
+  };
+
   // ===== ITEM CRUD INSIDE GROUPS =====
   /** Installed program: the + of a group opens the system's own file dialog. */
   const addRealToGroup = useCallback(
@@ -1059,6 +1123,10 @@ export default function App() {
     setTheme(DEFAULT_THEME);
     setActivePresetId('eclipse');
     setChrome(DEFAULT_CHROME);
+    if (desktop) {
+      localStorage.removeItem('vyron.desktop.seen');
+      setTimeout(() => window.dispatchEvent(new Event('focus')), 0);
+    }
     setActiveGroupId(null);
     setSecondsLeft(25 * 60);
     setIsRunning(false);
@@ -1507,13 +1575,34 @@ export default function App() {
         clocksBusy={timerRunning || stopwatchRunning || activeTheme.alarmEnabled}
         onToggleClocks={() => setClocksOpen((o) => !o)}
         onOpenLibrary={() => setOpenSection((s) => (s ? null : 'windows'))}
+        openAll={openAll}
+        onToggleOpenAll={() => setSectionOpen(null, !openAll)}
+        onArrange={() => {
+          handleArrangeGrid();
+          setGroups((prev) => prev.map((g) => ({ ...g, openAt: undefined, openSize: undefined })));
+        }}
+        desktopFiles={desktop ? desktopFiles : undefined}
+        onToggleDesktopFiles={toggleDesktopFiles}
+        onHide={desktop ? () => void desktop?.hide() : undefined}
+      />
+
+      <OpenSections
+        groups={groups}
+        accent={activeTheme.accent}
+        locked={activeTheme.layoutLocked}
+        onMove={(id, openAt) => setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, openAt } : g)))}
+        onClose={(id) => setSectionOpen(id, false)}
+        onResize={(id, openSize) => setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, openSize } : g)))}
+        onAdd={(id) => void addRealToGroup(id)}
+        onNotify={showToast}
       />
 
       {/* 3. Orbital Spatial Nodes & On-Demand Bloom Panels */}
       <DesktopContainers
         clockSide={activeTheme.clockPosition}
         clockScale={activeTheme.clockScale}
-        groups={groups}
+        groups={groups.filter((g) => !g.open)}
+        onKeepOpen={(id) => setSectionOpen(id, true)}
         activeGroupId={activeGroupId}
         zone={zone}
         accent={activeTheme.accent}
