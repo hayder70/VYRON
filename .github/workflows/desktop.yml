@@ -1,7 +1,7 @@
 name: desktop installers
 on:
   push:
-    branches: [desktop]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
