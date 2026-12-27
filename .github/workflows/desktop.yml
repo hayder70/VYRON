@@ -42,8 +42,21 @@ jobs:
             if (Test-Path $exe.FullName) { throw 'VYRON.exe is still there after uninstalling' }
             Write-Host 'installed, ran for 15 seconds, uninstalled'
           }
+      - name: One file per Windows version
+        shell: bash
+        run: |
+          # 7 and 8 share a build, as do 10 and 11.
+          cd desktop/out
+          for v in 7 8; do cp VYRON-Setup-1.1.0-Windows7-8.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
+          for v in 10 11; do cp VYRON-Setup-1.1.0-Windows10-11.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: windows, path: desktop/out/*.exe, if-no-files-found: error }
+        with: { name: Windows-7, path: desktop/out/VYRON-Setup-1.1.0-Windows7.exe, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: Windows-8, path: desktop/out/VYRON-Setup-1.1.0-Windows8.exe, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: Windows-10, path: desktop/out/VYRON-Setup-1.1.0-Windows10.exe, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: Windows-11, path: desktop/out/VYRON-Setup-1.1.0-Windows11.exe, if-no-files-found: error, retention-days: 90 }
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -59,6 +72,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux
+          retention-days: 90
           path: |
             desktop/out/*.deb
             desktop/out/*.AppImage
@@ -93,10 +107,6 @@ jobs:
           TAG: desktop-v1.1.0
         run: |
           cd files
-          # One clearly named download per Windows version. 7 and 8 share a build, as do 10 and 11.
-          for v in 7 8; do cp VYRON-Setup-1.1.0-Windows7-8.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
-          for v in 10 11; do cp VYRON-Setup-1.1.0-Windows10-11.exe "VYRON-Setup-1.1.0-Windows$v.exe"; done
-          rm VYRON-Setup-1.1.0-Windows7-8.exe VYRON-Setup-1.1.0-Windows10-11.exe
           sha256sum * > SHA256SUMS.txt
           cat > ../notes.md <<'NOTES'
           Download the one file for your system.
@@ -117,9 +127,6 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
-            for old in Windows7-8 Windows10-11; do
-              gh release delete-asset "$TAG" "VYRON-Setup-1.1.0-$old.exe" -y -R "$GITHUB_REPOSITORY" || true
-            done
           else
             gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.1.0" --notes-file ../notes.md
           fi
