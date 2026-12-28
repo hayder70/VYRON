@@ -1,4 +1,5 @@
 name: desktop installers
+# Commit subjects start with the version ("1.5.0 - ..."), so each run in Actions shows which version it built.
 on:
   push:
     branches: [main]
