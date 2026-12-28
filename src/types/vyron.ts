@@ -58,6 +58,8 @@ export interface FileItem {
   date: string;
   size: string;
   target?: string;
+  /** The file's own picture or icon, in the installed program. */
+  image?: string;
   auto?: boolean;
 }
 
@@ -67,6 +69,8 @@ export interface FolderItem {
   count: number;
   tint: 'accent' | 'violet' | 'silver';
   target?: string;
+  /** The file's own picture or icon, in the installed program. */
+  image?: string;
   auto?: boolean;
 }
 

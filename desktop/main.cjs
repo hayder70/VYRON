@@ -57,7 +57,12 @@ let eye = null; // the small button shown while VYRON is out of the way
 let sliding = false;
 
 /* The screen without the taskbar: VYRON is an ordinary window, it never replaces the desktop. */
-const area = () => screen.getPrimaryDisplay().workArea;
+function area() {
+  const { workArea, bounds } = screen.getPrimaryDisplay();
+  // A hidden (auto-hide) taskbar only comes up if no window covers the very bottom of the screen.
+  if (process.platform === 'win32' && workArea.height >= bounds.height) return { ...workArea, height: bounds.height - 2 };
+  return workArea;
+}
 
 function slide(window, from, to) {
   const { x, y, width, height } = area();
@@ -146,6 +151,10 @@ function createWindow() {
   const window = new BrowserWindow({
     ...area(),
     frame: false, // no title bar: the eye button in the program takes its place
+    resizable: false, // it is the desktop: no resize arrows at its edges, nothing to drag it by
+    movable: false,
+    maximizable: false,
+    thickFrame: false,
     show: false,
     backgroundColor: '#07080b',
     title: 'VYRON',
@@ -174,7 +183,12 @@ function createWindow() {
   window.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') {
       event.preventDefault();
+      window.setResizable(true); // Windows will not change a fixed window to full screen and back
       window.setFullScreen(!window.isFullScreen());
+      if (!window.isFullScreen()) {
+        window.setResizable(false);
+        window.setBounds(area());
+      }
     }
   });
   window.loadURL(HOME);

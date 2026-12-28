@@ -610,7 +610,7 @@ function SpatialOrbNode({
                     const isActive = activeAppId === app.id;
                     return (
                       <div key={app.id} className="group/item relative flex flex-col items-center">
-                        <button
+                        <button data-target={app.target} data-name={app.label}
                           type="button"
                           onClick={() => {
                             setActiveAppId(app.id);
@@ -702,15 +702,17 @@ function SpatialOrbNode({
                       <button
                         type="button"
                         onClick={() => (folder.target ? void openTarget(folder.target, folder.name, onNotify) : onSelectFolder(folder.name))}
+                        data-target={folder.target}
+                        data-name={folder.name}
                         className={`vyron-fluid-node flex cursor-pointer items-center gap-2 rounded-full py-2 pr-3.5 pl-2.5 ${
                           isSelected ? 'vyron-accent-ring vyron-accent-soft' : ''
                         }`}
                       >
-                        <Folder
-                          className="h-3.5 w-3.5 shrink-0"
-                          strokeWidth={1.65}
-                          style={{ color: folderColor }}
-                        />
+                        {isPicture(folder.image) ? (
+                          <img src={folder.image} alt="" draggable={false} className="h-6 w-6 shrink-0 object-contain" />
+                        ) : (
+                          <Folder className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} style={{ color: folderColor }} />
+                        )}
                         <span className="vyron-text-primary text-[11.5px] font-medium whitespace-nowrap">
                           {folder.name}
                         </span>
@@ -753,7 +755,7 @@ function SpatialOrbNode({
                 <div className="grid grid-cols-2 gap-2">
                   {(group.tools ?? []).map((tool) => (
                     <div key={tool.id} className="group/item relative">
-                      <button
+                      <button data-target={tool.target} data-name={tool.name}
                         type="button"
                         onClick={() => void openTarget(tool.target, tool.name, onNotify)}
                         className="vyron-fluid-node flex w-full cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left"
@@ -816,8 +818,13 @@ function SpatialOrbNode({
                       <button
                         type="button"
                         onClick={() => void openTarget(file.target, file.name, onNotify)}
+                        data-target={file.target}
+                        data-name={file.name}
                         className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                       >
+                        {isPicture(file.image) ? (
+                          <img src={file.image} alt="" draggable={false} className="h-8 w-8 shrink-0 object-contain" />
+                        ) : null}
                         <FileTypeBadge
                           ext={file.ext}
                           style={iconStyle}

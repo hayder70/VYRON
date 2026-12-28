@@ -11,6 +11,7 @@ import { FloatingTopBar } from './components/FloatingTopBar';
 import { OpenSections } from './components/OpenSections';
 import { AddSite } from './components/AddSite';
 import { PictureEditor } from './components/PictureEditor';
+import { DesktopMenu } from './components/DesktopMenu';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
 import { refreshWeather, skyNow, useWeather } from './utils/weather';
@@ -752,10 +753,10 @@ export default function App() {
             (p) => ![...(g.apps ?? []), ...(g.files ?? []), ...(g.folders ?? []), ...(g.tools ?? [])].some((i) => i.target === p.id),
           );
           if (g.kind === 'folders') {
-            return { ...g, folders: [...(g.folders ?? []), ...fresh.map((p) => ({ id: `d-${p.id}`, name: p.name, count: 0, tint: 'silver' as const, target: p.id }))] };
+            return { ...g, folders: [...(g.folders ?? []), ...fresh.map((p) => ({ id: `d-${p.id}`, name: p.name, count: 0, tint: 'silver' as const, target: p.id, image: p.image }))] };
           }
           if (g.kind === 'files') {
-            return { ...g, files: [...(g.files ?? []), ...fresh.map((p) => ({ id: `f-${p.id}`, name: p.fileName, folder: p.folder, ext: p.ext, date: today, size: sizeText(p.bytes), target: p.id }))] };
+            return { ...g, files: [...(g.files ?? []), ...fresh.map((p) => ({ id: `f-${p.id}`, name: p.fileName, folder: p.folder, ext: p.ext, date: today, size: sizeText(p.bytes), target: p.id, image: p.image }))] };
           }
           if (g.kind === 'tools') {
             return { ...g, tools: [...(g.tools ?? []), ...fresh.map((p) => ({ id: `t-${p.id}`, icon: 'code' as const, name: p.name, desc: '', target: p.id, image: p.image }))] };
@@ -2033,6 +2034,20 @@ export default function App() {
       )}
 
       {/* Pinterest & Any-Website Wallpaper Hub */}
+      <DesktopMenu
+        lang={studioLang}
+        accent={activeTheme.accent}
+        entries={[
+          ...(desktop ? [{ label: 'Refresh', labelAr: 'تحديث', run: () => void refreshDesktop() }] : []),
+          { label: 'Arrange', labelAr: 'ترتيب', run: () => handleArrangeGrid() },
+          { label: openAll ? 'Close all sections' : 'Show all sections', labelAr: openAll ? 'إغلاق كل الأقسام' : 'إظهار كل الأقسام', run: () => setSectionOpen(null, !openAll) },
+          { label: 'New section', labelAr: 'قسم جديد', run: () => setModal({ type: 'new-group' }) },
+          { label: 'Change wallpaper', labelAr: 'تغيير الخلفية', run: () => setWallpaperHubOpen(true) },
+          { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
+          ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }] : []),
+        ]}
+      />
+
       {picked && <PictureEditor data={picked} lang={studioLang} accent={activeTheme.accent} onUse={handleUsePicture} onClose={handleCancelPicture} />}
 
       <PinterestWallpaperHub

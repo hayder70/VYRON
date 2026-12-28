@@ -10,16 +10,19 @@ interface Entry {
   target?: string;
   image?: string;
   kind: 'app' | 'folder' | 'file' | 'picture';
+  ext?: string;
 }
 
 const entries = (g: DesktopGroup): Entry[] => [
   ...(g.apps ?? []).map((a) => ({ id: a.id, name: a.label, target: a.target, image: a.image, kind: 'app' as const })),
   ...(g.tools ?? []).map((t) => ({ id: t.id, name: t.name, target: t.target, image: t.image, kind: 'app' as const })),
-  ...(g.folders ?? []).map((f) => ({ id: f.id, name: f.name, target: f.target, kind: 'folder' as const })),
+  ...(g.folders ?? []).map((f) => ({ id: f.id, name: f.name, target: f.target, image: f.image, kind: 'folder' as const })),
   ...(g.files ?? []).map((f) => ({
     id: f.id,
     name: f.name,
     target: f.target,
+    image: f.image,
+    ext: f.ext,
     kind: /^(png|jpe?g|gif|webp|bmp|svg|heic|tiff?)$/i.test(f.ext) ? ('picture' as const) : ('file' as const),
   })),
 ];
@@ -131,6 +134,8 @@ export function OpenSections({ groups, accent, locked, onMove, onClose, onResize
                       key={item.id}
                       type="button"
                       title={item.name}
+                      data-target={item.target}
+                      data-name={item.name}
                       onClick={() => void openTarget(item.target, item.name, onNotify)}
                       className="flex cursor-pointer flex-col items-center gap-1 rounded-lg p-1.5 hover:bg-white/10"
                     >
@@ -141,6 +146,7 @@ export function OpenSections({ groups, accent, locked, onMove, onClose, onResize
                       ) : (
                         <Icon className="h-9 w-9 p-1.5 text-white/75" />
                       )}
+                      {item.ext && <span className="rounded bg-white/15 px-1 font-mono text-[8px] uppercase leading-3 text-white/85">{item.ext.slice(0, 5)}</span>}
                       <span className="w-full truncate text-center text-[10px] text-white/85">{item.name}</span>
                     </button>
                   );

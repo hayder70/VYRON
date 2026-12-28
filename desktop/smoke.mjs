@@ -24,6 +24,49 @@ fs.mkdirSync(desk, { recursive: true });
 const onDesk = path.join(desk, 'vyron-smoke-picture.png');
 fs.writeFileSync(onDesk, 'x');
 
+/* Picking a picture on the real websites. They change and can refuse a build machine, so this
+ * only reports what happened; it never fails the build. SHOT lines are small screenshots. */
+async function tryRealSites(js, pages) {
+  for (const address of ['https://www.pinterest.com/search/pins/?q=mountain%20wallpaper', 'https://unsplash.com/wallpapers', 'https://www.pexels.com/search/desktop%20wallpaper/']) {
+    const site = new URL(address).hostname;
+    const refused = await js(`window.vyronDesktop.browse(${JSON.stringify(address)}, 'en')`);
+    if (refused) return console.log(`${site}: ${refused}`);
+    await sleep(12000);
+    const target = (await pages()).find((x) => x.type === 'page' && x.url.startsWith('https://'));
+    if (!target) {
+      console.log(`${site}: the page did not load`);
+      continue;
+    }
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((r) => (ws.onopen = r));
+    let id = 0;
+    const waits = new Map();
+    ws.onmessage = (m) => waits.get(JSON.parse(m.data).id)?.(JSON.parse(m.data));
+    const send = (method, params = {}) => new Promise((r) => { waits.set(++id, r); ws.send(JSON.stringify({ id, method, params })); setTimeout(r, 8000, {}); });
+    const value = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result?.result?.value;
+    const spot = await value(`(() => { const i = [...document.images].map((i) => i.getBoundingClientRect()).find((r) => r.width >= 150 && r.height >= 120 && r.top >= 0 && r.top + 80 < innerHeight); return i && { x: i.left + i.width / 2, y: i.top + Math.min(i.height / 2, 70) }; })()`);
+    let button;
+    if (spot) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...spot });
+      await sleep(1500);
+      button = await value(`(() => { const r = document.querySelector('[data-vyron-button]')?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    }
+    const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 35 });
+    if (shot.result) console.log(`SHOT ${site} ${shot.result.data}`);
+    if (button) {
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...button, button: 'left', clickCount: 1 });
+    }
+    let editor = false;
+    for (let i = 0; button && i < 30 && !editor; i++) {
+      await sleep(1000);
+      editor = await js(`!!document.querySelector('[data-vyron-preview]')`);
+    }
+    console.log(`${site}: picture ${spot ? 'found' : 'none'}, button ${button ? 'shown' : 'missing'}, editor ${editor ? 'OPENED' : 'did not open'}`);
+    if (editor) await js(`[...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim() === 'Cancel')?.click()`);
+    ws.close();
+  }
+}
+
 const app = spawn(process.argv[2], ['--remote-debugging-port=9333', ...process.argv.slice(3)], { stdio: 'ignore' });
 let failed = '';
 try {
@@ -66,6 +109,10 @@ try {
   console.log(`live weather: ${weather}`);
 
   const pages = () => fetch('http://127.0.0.1:9333/json/list').then((r) => r.json());
+  console.log('icons:', await js(`JSON.stringify(JSON.parse(localStorage.getItem('vyron_2050_groups_v6')).flatMap((g) => [...(g.files ?? []), ...(g.apps ?? [])]).filter((i) => i.target).slice(0, 8).map((i) => [i.name, !!i.image]))`));
+  console.log('window:', await js(`JSON.stringify({ y: screenY, h: outerHeight, screen: screen.height, avail: screen.availHeight })`));
+  await tryRealSites(js, pages).catch((e) => console.log('real sites: could not check:', e.message));
+
   await js(`window.vyronDesktop.hide()`);
   let eye;
   for (let i = 0; i < 20 && !eye; i++) {

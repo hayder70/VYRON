@@ -3,7 +3,7 @@
  * The page never sees or sends a path: it gets an id for something the person picked
  * in a system dialog or dropped on the window, and can only ask to open that id.
  */
-const { app, dialog, ipcMain, shell, BrowserWindow } = require('electron');
+const { app, dialog, ipcMain, nativeImage, shell, BrowserWindow } = require('electron');
 const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -37,6 +37,34 @@ const desktopEntry = (target) => {
   return (key) => (text.match(new RegExp('^' + key + '=(.*)$', 'm')) || [])[1];
 };
 
+/* Width and height read from a PNG or JPEG's header, so a tiny file claiming an enormous picture is never decoded. */
+function pixels(target) {
+  const data = fs.readFileSync(target);
+  if (data.length > 24 && data.readUInt32BE(0) === 0x89504e47) return data.readUInt32BE(16) * data.readUInt32BE(20);
+  for (let at = 2; at + 9 < data.length && data[at] === 0xff; at += 2 + data.readUInt16BE(at + 2)) {
+    if (data[at + 1] >= 0xc0 && data[at + 1] <= 0xc3) return data.readUInt16BE(at + 5) * data.readUInt16BE(at + 7);
+  }
+  return Infinity;
+}
+
+/* A small look at the file itself, as the file manager shows it: the photo, the first page, the frame. */
+async function preview(target, ext, stat) {
+  if (!stat.isFile() || target.startsWith('\\\\') || !/^(png|jpe?g|gif|webp|bmp|heic|tiff?|pdf|mp4|mkv|mov|avi|wmv|docx?|xlsx?|pptx?)$/.test(ext)) return null;
+  try {
+    if (process.platform === 'win32') {
+      const image = await nativeImage.createThumbnailFromPath(target, { width: 48, height: 48 });
+      return image.isEmpty() ? null : image.toDataURL();
+    }
+    if (!/^(png|jpe?g)$/.test(ext) || stat.size > 8 * 1024 * 1024 || !(pixels(target) <= 40e6)) return null;
+    const image = nativeImage.createFromPath(target);
+    if (image.isEmpty()) return null;
+    const { width, height } = image.getSize();
+    return image.resize(width > height ? { width: 48 } : { height: 48 }).toDataURL();
+  } catch {
+    return null; // no preview for this one: its type's icon is shown
+  }
+}
+
 async function describe(target) {
   if (typeof target !== 'string' || !path.isAbsolute(target)) return null;
   let stat;
@@ -62,14 +90,14 @@ async function describe(target) {
       // keep the file name
     }
   }
-  let image;
+  let image = (await preview(target, ext, stat)) || undefined;
   try {
     let source = target;
     if (ext === 'lnk') source = shell.readShortcutLink(target).target || target;
     // Asking for the icon of a network path would contact that server.
     if (source.startsWith('\\\\')) source = target;
     const icon = await app.getFileIcon(source, { size: process.platform === 'linux' ? 'large' : 'normal' });
-    if (!icon.isEmpty()) image = icon.toDataURL();
+    if (!image && !icon.isEmpty()) image = icon.toDataURL();
   } catch {
     // the page draws its own icon
   }
@@ -181,6 +209,11 @@ function register(home) {
   });
   handle('vyron:add', (paths) => (Array.isArray(paths) ? addAll(paths) : []));
   handle('vyron:scan', () => scan());
+  // Shows where it is, in the system's file manager. Nothing is touched.
+  handle('vyron:reveal', (id) => {
+    const target = typeof id === 'string' && load().get(id);
+    if (target && fs.existsSync(target)) shell.showItemInFolder(target);
+  });
   handle('vyron:open', (id) => (typeof id === 'string' ? open(id) : ''));
 }
 

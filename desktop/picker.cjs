@@ -109,13 +109,14 @@ async function fetchPicture(web, address) {
 }
 
 /* Asks, fetches, and hands the picture to VYRON, which shows it for turning before it is used. */
-async function offer(address) {
+async function offer(address, chosen) {
   const url = /^data:image\/(jpeg|png|webp|gif|avif);base64,/i.test(address) && address.length < LIMIT * 1.4 ? address : publicUrl(address);
   if (!url || asking || !picker) return;
   asking = true;
   try {
     const ar = lang === 'ar';
-    const { response } = await dialog.showMessageBox(picker, {
+    // "Set as wallpaper" was already the answer; a plain click on a picture is asked about.
+    const { response } = chosen ? { response: 0 } : await dialog.showMessageBox(picker, {
       type: 'question',
       title: 'VYRON',
       message: ar ? 'هل تريد هذه الصورة على سطح المكتب؟' : 'Put this picture on your desktop?',
@@ -151,7 +152,7 @@ function open(text, language, show) {
       height: 760,
       title: 'VYRON Web',
       icon: path.join(__dirname, 'icon.png'),
-      webPreferences: { partition: PARTITION, preload: path.join(__dirname, 'picker-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false },
+      webPreferences: { partition: PARTITION, preload: path.join(__dirname, 'picker-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false, additionalArguments: [`--vyron-lang=${lang}`] },
     });
     const contents = picker.webContents;
     picker.on('closed', () => (picker = null));
@@ -167,9 +168,8 @@ function open(text, language, show) {
     contents.on('will-redirect', onlyWeb);
     // A page may not hold the window, or VYRON's Quit, hostage with "are you sure?".
     contents.on('will-prevent-unload', (event) => event.preventDefault());
-    contents.on('context-menu', (_event, params) => {
-      if (params.mediaType !== 'image') return;
-      Menu.buildFromTemplate([{ label: lang === 'ar' ? 'ضعها على سطح المكتب' : 'Put on my desktop', click: () => void offer(params.srcURL) }]).popup({ window: picker });
+    contents.on('context-menu', () => {
+      Menu.buildFromTemplate([{ label: lang === 'ar' ? 'ضعها على سطح المكتب' : 'Put this picture on my desktop', click: () => contents.send('vyron:take', 'pointed') }]).popup({ window: picker });
     });
     // The site's name is kept in the title, so the person knows whose page this is.
     contents.on('did-navigate', (_event, url) => picker?.setTitle(`VYRON Web — ${new URL(url).hostname}`));
@@ -181,6 +181,7 @@ function open(text, language, show) {
       { label: ar ? 'تقدّم' : 'Forward', accelerator: 'Alt+Right', click: () => picker?.webContents.goForward() },
       { label: ar ? 'تحديث' : 'Reload', accelerator: 'F5', click: () => picker?.webContents.reload() },
       { label: ar ? 'المواقع' : 'Sites', submenu: SITES.map(([label, url]) => ({ label, click: () => go(url) })) },
+      { label: ar ? '⬇ الصورة الكبيرة خلفيةً' : '⬇ Use the big picture', click: () => picker?.webContents.send('vyron:take', 'biggest') },
       { label: ar ? 'إغلاق' : 'Close', accelerator: 'Ctrl+W', click: () => picker?.close() },
     ]),
   );
@@ -197,9 +198,9 @@ app.on('select-client-certificate', (event, _contents, _url, _list, done) => {
   done();
 });
 
-ipcMain.on('vyron:picked', (event, address) => {
+ipcMain.on('vyron:picked', (event, address, chosen) => {
   if (!picker || event.sender !== picker.webContents || event.senderFrame !== picker.webContents.mainFrame || typeof address !== 'string') return;
-  void offer(address);
+  void offer(address, chosen === true);
 });
 
 /* The turned picture is kept in VYRON's own data folder, never among the person's files. */

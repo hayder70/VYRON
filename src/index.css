@@ -431,3 +431,5 @@ body { font-variant-numeric: tabular-nums; }
 /* Low power: no background blur anywhere; panels turn solid so they stay readable. */
 :root[data-perf='low'] *, :root[data-perf='low'] *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root[data-perf='low'] .vyron-glass { background: rgba(var(--vyron-bg-rgb), 0.94); }
+
+.vyron-glass.vyron-context { position: fixed; background: rgba(var(--vyron-bg-rgb), 0.97); }

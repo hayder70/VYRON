@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
     ipcRenderer.on('vyron:picture', listen);
     return () => ipcRenderer.removeListener('vyron:picture', listen);
   },
+  reveal: (id) => ipcRenderer.invoke('vyron:reveal', id),
   cities: (name) => ipcRenderer.invoke('vyron:cities', name),
   sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),
 });

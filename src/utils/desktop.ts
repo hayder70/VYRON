@@ -23,6 +23,7 @@ interface Bridge {
   browse: (text: string, lang: 'en' | 'ar') => Promise<string>;
   keep: (data: string) => Promise<string | null>;
   onPicture: (use: (data: string) => void) => () => void;
+  reveal: (id: string) => Promise<void>;
   cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
   sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }
@@ -84,8 +85,8 @@ function withEntry(g: DesktopGroup, e: DesktopEntry): DesktopGroup {
   const auto = true;
   const id = `auto-${e.id}`;
   const target = e.id;
-  if (g.kind === 'folders') return { ...g, folders: [...(g.folders ?? []), { id, name: e.name, count: 0, tint: 'silver', target, auto }] };
-  if (g.kind === 'files') return { ...g, files: [...(g.files ?? []), { id, name: e.fileName, folder: e.folder, ext: e.ext, date: '', size: sizeText(e.bytes), target, auto }] };
+  if (g.kind === 'folders') return { ...g, folders: [...(g.folders ?? []), { id, name: e.name, count: 0, tint: 'silver', target, image: e.image, auto }] };
+  if (g.kind === 'files') return { ...g, files: [...(g.files ?? []), { id, name: e.fileName, folder: e.folder, ext: e.ext, date: '', size: sizeText(e.bytes), target, image: e.image, auto }] };
   if (g.kind === 'tools') return { ...g, tools: [...(g.tools ?? []), { id, icon: 'code', name: e.name, desc: '', target, image: e.image, auto }] };
   return { ...g, apps: [...(g.apps ?? []), { id, icon: 'files', label: e.name, zone: ['overview', 'creative', 'focus'], target, image: e.image, auto }] };
 }
@@ -125,5 +126,13 @@ export function syncDesktop(groups: DesktopGroup[], entries: DesktopEntry[], see
     listed.add(e.id);
     known.add(e.id);
   }
+  // Things listed before get the file's real picture or icon too.
+  const pictures = new Map(entries.filter((e) => e.image).map((e) => [e.id, e.image]));
+  const stale = (i: { target?: string; image?: string }) => pictures.has(i.target ?? '') && pictures.get(i.target ?? '') !== i.image;
+  if (next.some((g) => [...(g.files ?? []), ...(g.folders ?? [])].some(stale))) {
+    const fresh = <T extends { target?: string; image?: string }>(list: T[]) => list.map((i) => (stale(i) ? { ...i, image: pictures.get(i.target ?? '') } : i));
+    next = next.map((g) => ({ ...g, ...(g.files && { files: fresh(g.files) }), ...(g.folders && { folders: fresh(g.folders) }) }));
+  }
+
   return { groups: next, seen: [...known] };
 }
