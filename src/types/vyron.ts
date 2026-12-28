@@ -192,7 +192,7 @@ export interface VyronTheme {
   dockRailPos?: number;
   logoCustomPos?: WindowPosition;
   /** Top-left brand: everything, the emblem alone, or nothing. Unset means everything. */
-  brandingMode?: 'full' | 'emblem' | 'hidden';
+  brandingMode?: 'auto' | 'full' | 'emblem' | 'hidden';
   dockArrangement: DockArrangement;
   opacity: number;
   blur: number;

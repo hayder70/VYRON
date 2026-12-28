@@ -1,19 +1,24 @@
-import { CloudSun, Eye, FolderInput, LayoutList, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
-  Check,
-  Download,
-  ImagePlus,
-  Lock,
-  LayoutGrid,
   AlarmClock,
+  Check,
+  CloudSun,
+  Download,
+  Eye,
+  FolderInput,
+  ImagePlus,
+  LayoutGrid,
+  LayoutList,
+  Lock,
   Monitor,
   Pencil,
   Plus,
+  RotateCcw,
   SlidersHorizontal,
   Unlock,
 } from 'lucide-react';
 import { BrandLogo, type BrandingMode } from './BrandLogo';
+import { MoreMenu } from './MoreMenu';
 import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 
 interface FloatingTopBarProps {
@@ -101,6 +106,7 @@ export function FloatingTopBar({
   } | null>(null);
 
   if (!visible) return null;
+  const ar = lang === 'ar';
 
   const handleLogoDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (layoutLocked || e.button !== 0) return;
@@ -137,7 +143,7 @@ export function FloatingTopBar({
   const activeLogoPos = dragPos ?? logoCustomPos;
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-end px-7 py-5">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 has-[[role=menu]]:z-[60] flex items-center justify-end px-7 py-5">
       {/* URUK ARC-7 VYRON emblem & wordmark lockup — freely draggable when unlocked */}
       <div
         onPointerDown={handleLogoDown}
@@ -160,7 +166,7 @@ export function FloatingTopBar({
       </div>
 
       {/* Right: Quiet translucent corner action orbs */}
-      <div className="pointer-events-auto flex max-w-[calc(100vw-250px)] flex-wrap items-center justify-end gap-1.5 opacity-92 transition-opacity hover:opacity-100">
+      <div className="pointer-events-auto flex max-w-[calc(100vw-250px)] flex-wrap items-center justify-end gap-1.5 opacity-92 transition-opacity hover:opacity-100 has-[[role=menu]]:opacity-100">
         {onHide && (
           <button
             type="button"
@@ -190,63 +196,12 @@ export function FloatingTopBar({
 
         <button
           type="button"
-          onClick={onToggleOpenAll}
-          aria-pressed={openAll}
-          title={lang === 'ar' ? 'إظهار محتويات كل قسم أو إرجاعها دوائر' : 'Show what is inside every section, or go back to circles'}
-          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
-            openAll ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
-          }`}
-        >
-          <LayoutList className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-          <span className="whitespace-nowrap">{lang === 'ar' ? 'إظهار الكل' : 'Show all'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onArrange}
-          title={lang === 'ar' ? 'إرجاع الأقسام إلى أماكنها الأصلية' : 'Put the sections back in their places'}
-          className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
-        >
-          <RotateCcw className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-          <span className="whitespace-nowrap">{lang === 'ar' ? 'ترتيب' : 'Arrange'}</span>
-        </button>
-
-        <button
-          type="button"
           onClick={onToggleWeather}
           title={lang === 'ar' ? 'الطقس: مطر وثلج وبرق' : 'Weather: rain, snow and lightning'}
           className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
         >
           <CloudSun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
           <span className="whitespace-nowrap">{lang === 'ar' ? 'الطقس' : 'Weather'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleDesktopView}
-          aria-pressed={desktopView}
-          title={lang === 'ar' ? 'إخفاء خلفية البرنامج وإبقاء الأدوات' : 'Hide the program background, keep the tools'}
-          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
-            desktopView ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
-          }`}
-        >
-          <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-          <span className="whitespace-nowrap">
-            {desktopView ? (lang === 'ar' ? 'إظهار الخلفية' : 'Show background') : lang === 'ar' ? 'وضع سطح المكتب' : 'Desktop view'}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleClocks}
-          aria-pressed={clocksOpen}
-          className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
-            clocksOpen ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
-          }`}
-        >
-          <AlarmClock className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-          <span className="whitespace-nowrap">{lang === 'ar' ? 'الساعات' : 'Clocks'}</span>
-          {clocksBusy && <span aria-label={lang === 'ar' ? 'تعمل' : 'running'} className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />}
         </button>
 
         <button
@@ -258,94 +213,23 @@ export function FloatingTopBar({
           <span className="whitespace-nowrap">{lang === 'ar' ? 'المكتبة' : 'Library'}</span>
         </button>
 
-        {onOpenWallpaperHub && (
-          <button
-            type="button"
-            onClick={onOpenWallpaperHub}
-            title={lang === 'ar' ? 'صور وويب' : 'Images & Web'}
-            aria-label={lang === 'ar' ? 'صور وويب' : 'Images & Web'}
-            className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium transition-all ${
-              wallpaperHubOpen
-                ? 'vyron-accent-ring vyron-accent-soft'
-                : 'vyron-text-primary hover:bg-white/10'
-            }`}
-          >
-            <ImagePlus className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-            <span className="whitespace-nowrap">
-              {lang === 'ar' ? 'صور وويب' : 'Images & Web'}
-            </span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={onAddGroup}
-          title="Add Orbital Group"
-          aria-label="Add Orbital Group"
-          className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full"
-        >
-          <Plus className="h-3.5 w-3.5" style={{ color: accent }} />
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleLock}
-          title={layoutLocked ? 'Unlock to move everything' : 'Pin / Lock all positions'}
-          aria-label={layoutLocked ? 'Unlock Layout' : 'Pin Layout'}
-          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
-            layoutLocked
-              ? 'vyron-accent-ring vyron-accent-soft'
-              : 'vyron-text-muted hover:vyron-text-primary'
-          }`}
-        >
-          {layoutLocked ? (
-            <Lock className="h-3 w-3" style={{ color: accent }} />
-          ) : (
-            <Unlock className="h-3 w-3" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleEditMode}
-          title={editMode ? 'Done Editing' : 'Edit Orbits'}
-          aria-label={editMode ? 'Done Editing' : 'Edit Orbits'}
-          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
-            editMode
-              ? 'vyron-accent-ring vyron-accent-soft'
-              : 'vyron-text-muted hover:vyron-text-primary'
-          }`}
-        >
-          {editMode ? (
-            <Check className="h-3.5 w-3.5" />
-          ) : (
-            <Pencil className="h-3 w-3" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onDownloadProject}
-          title="Download Project ZIP"
-          aria-label="Download Project ZIP"
-          className="vyron-fluid-node vyron-text-muted hover:vyron-text-primary hidden h-8 w-8 cursor-pointer place-items-center rounded-full sm:grid"
-        >
-          <Download className="h-3 w-3" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleStudio}
-          title="Customize 2050 Space"
-          aria-label="Customize Appearance"
-          className={`vyron-fluid-node grid h-8 w-8 cursor-pointer place-items-center rounded-full ${
-            studioOpen
-              ? 'vyron-accent-ring vyron-accent-soft'
-              : 'vyron-text-primary'
-          }`}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: accent }} />
-        </button>
+        <MoreMenu
+          lang={lang}
+          accent={accent}
+          dot={editMode || desktopView || clocksBusy}
+          items={[
+            { id: 'all', label: ar ? 'إظهار الكل' : 'Show all', icon: LayoutList, on: openAll, run: onToggleOpenAll },
+            { id: 'arrange', label: ar ? 'ترتيب' : 'Arrange', icon: RotateCcw, run: onArrange },
+            { id: 'desktop', label: ar ? 'وضع سطح المكتب' : 'Desktop view', icon: Monitor, on: desktopView, run: onToggleDesktopView },
+            { id: 'clocks', label: ar ? 'الساعات' : 'Clocks', icon: AlarmClock, on: clocksOpen, busy: clocksBusy, run: onToggleClocks },
+            ...(onOpenWallpaperHub ? [{ id: 'web', label: ar ? 'صور وويب' : 'Images & Web', icon: ImagePlus, on: wallpaperHubOpen, run: onOpenWallpaperHub }] : []),
+            { id: 'add', label: ar ? 'إضافة قسم' : 'Add', icon: Plus, run: onAddGroup },
+            { id: 'lock', label: ar ? 'تثبيت الأماكن' : 'Lock layout', icon: layoutLocked ? Lock : Unlock, on: layoutLocked, run: onToggleLock },
+            { id: 'edit', label: ar ? 'تعديل' : 'Edit', icon: editMode ? Check : Pencil, on: editMode, run: onToggleEditMode },
+            { id: 'download', label: ar ? 'تنزيل' : 'Download', icon: Download, run: onDownloadProject },
+            { id: 'settings', label: ar ? 'الإعدادات' : 'Settings', icon: SlidersHorizontal, on: studioOpen, run: onToggleStudio },
+          ]}
+        />
       </div>
     </header>
   );

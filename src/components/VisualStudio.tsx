@@ -56,6 +56,7 @@ import { playAlarmPhrase } from '../utils/alarmSound';
 import { SceneControl } from './SceneControl';
 import { ClockDeskControl } from './ClockDeskControl';
 import { BrandingControl } from './BrandingControl';
+import { PerformanceControl } from './PerformanceControl';
 import { applyTransparency, loadTransparency, MAX_TRANSPARENCY } from '../utils/panelTransparency';
 import { COMMON_TIMEZONES } from '../utils/timezone';
 import type { WidgetKind } from './DeskWidgets';
@@ -565,6 +566,7 @@ export function VisualStudio({
         {activeTab === 'clock' && (
           <>
             <ClockDeskControl theme={theme} onUpdate={onUpdateTheme} lang={lang} />
+            <PerformanceControl lang={lang} />
             {/* Clock Display Mode (6 Modes: Standard, Seconds, Analog, Alarm, Timer, Stopwatch) */}
             <section className="flex flex-col gap-1.5">
               <span className="vyron-text-primary text-[11.5px] font-semibold">

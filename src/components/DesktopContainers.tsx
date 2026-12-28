@@ -1,6 +1,6 @@
 import { Pin } from 'lucide-react';
 import { isPicture, openTarget } from '../utils/desktop';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   FileText,
   Folder,
@@ -292,6 +292,13 @@ function SpatialOrbNode({
 
   // A clock moved to one side pushes the nodes it would cover out of its way (on screen only).
   const pos = dragPos ?? clearOfClock(group.position, clockSide, clockScale);
+  // A place saved on a bigger screen is pulled back inside this one (on screen only).
+  const node = useRef<HTMLDivElement>(null);
+  const [nodeWidth, setNodeWidth] = useState(170);
+  useLayoutEffect(() => {
+    const width = node.current?.offsetWidth;
+    if (width && width !== nodeWidth) setNodeWidth(width);
+  });
   const Icon = KIND_ICON[group.kind];
   const onAccent = getReadableOnAccent(accent);
 
@@ -397,10 +404,11 @@ function SpatialOrbNode({
     <>
       {/* Resting / Active Floating Orbital Node */}
       <div
+        ref={node}
         onClick={(e) => e.stopPropagation()}
         style={{
-          left: `${pos.x}px`,
-          top: `${pos.y}px`,
+          left: `max(8px, min(${pos.x}px, calc(100vw - ${nodeWidth + 8}px)))`,
+          top: `min(${pos.y}px, calc(100vh - 56px))`,
           zIndex: isExpanded ? 49 : zIndex,
         }}
         className={`group/orb fixed flex items-center gap-1 transition-all duration-300 ${
@@ -442,7 +450,9 @@ function SpatialOrbNode({
             <span className="vyron-text-muted font-mono text-[11px] tabular-nums">
               {group.kind === 'companion'
                 ? `${focusMins}:${focusSecs}`
-                : `${String(itemCount).padStart(2, '0')} items`}
+                : itemCount === 0
+                  ? '+ Add items'
+                  : `${String(itemCount).padStart(2, '0')} items`}
             </span>
           </div>
         </button>

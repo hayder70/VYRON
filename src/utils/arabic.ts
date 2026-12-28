@@ -1,5 +1,12 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  "+ Add items": "+ أضف عناصر",
+  "Add items": "أضف عناصر",
+  "Empty": "فارغ",
+  "Search your apps, files, folders and commands...": "ابحث في برامجك وملفاتك ومجلداتك والأوامر...",
+  "Weather": "الطقس",
+  "Settings": "الإعدادات",
+  "Opened the VYRON download page": "فُتحت صفحة تنزيل VYRON",
   "Add website": "إضافة موقع",
   "Name (optional)": "الاسم (اختياري)",
   "Website address": "عنوان الموقع",

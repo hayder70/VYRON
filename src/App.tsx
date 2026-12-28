@@ -136,7 +136,8 @@ export default function App() {
           clockSeconds: parsed.clockSeconds ?? DEFAULT_THEME.clockSeconds,
           timerDurationSec: parsed.timerDurationSec ?? DEFAULT_THEME.timerDurationSec,
           timerTone: parsed.timerTone ?? DEFAULT_THEME.timerTone,
-          brandingMode: parsed.brandingMode === 'emblem' || parsed.brandingMode === 'hidden' ? parsed.brandingMode : 'full',
+          // A saved choice is kept; only someone who never had one gets the automatic logo.
+          brandingMode: (['full', 'emblem', 'hidden'] as const).find((m) => m === parsed.brandingMode) ?? 'auto',
           layoutLocked: parsed.layoutLocked ?? DEFAULT_THEME.layoutLocked,
           dockArrangement: parsed.dockArrangement ?? DEFAULT_THEME.dockArrangement,
           showBackground: parsed.showBackground ?? DEFAULT_THEME.showBackground,
@@ -324,8 +325,8 @@ export default function App() {
     root.style.setProperty('--vyron-elev-rgb', surface.elevRgb);
     root.style.setProperty('--vyron-elev-alpha', String(surface.elevAlpha));
     root.style.setProperty('--vyron-text', surface.text);
-    root.style.setProperty('--vyron-muted', fade(surface.text, 86));
-    root.style.setProperty('--vyron-subtle', fade(surface.text, 72));
+    root.style.setProperty('--vyron-muted', fade(surface.text, 94));
+    root.style.setProperty('--vyron-subtle', fade(surface.text, 84));
     root.style.setProperty('--vyron-border-rgb', surface.borderRgb);
     root.style.setProperty('--vyron-opacity', String(activeTheme.opacity / 100));
     root.style.setProperty('--vyron-blur', `${activeTheme.blur}px`);
@@ -1384,6 +1385,11 @@ export default function App() {
   }, [activePresetId, currentWallpaper.label, dockApps.length, groups.length, showToast, theme]);
 
   const handleDownloadProject = useCallback(async () => {
+    // The installed program has no server to build a ZIP: open the download page in the browser.
+    if (desktop) {
+      showToast((await desktop.openWeb('https://github.com/hayder70/VYRON/releases')) || 'Opened the VYRON download page');
+      return;
+    }
     showToast('Preparing VYRON-project.zip...');
     try {
       const res = await fetch('/api/download-project');
@@ -1575,7 +1581,7 @@ export default function App() {
         lang={studioLang}
         wallpaperHubOpen={wallpaperHubOpen}
         logoCustomPos={activeTheme.logoCustomPos}
-        brandingMode={activeTheme.brandingMode ?? 'full'}
+        brandingMode={activeTheme.brandingMode ?? 'auto'}
         onMoveLogoCustom={(pos) => handleUpdateTheme({ logoCustomPos: pos })}
         onToggleLock={() => {
           const next = !theme.layoutLocked;
@@ -1686,6 +1692,14 @@ export default function App() {
       {/* 3. Centered Command Launcher */}
       <AppLauncher
         visible={chrome.launcher}
+        lang={studioLang}
+        commands={[
+          { id: 'cmd-library', label: 'Library', run: () => setOpenSection('windows') },
+          { id: 'cmd-clocks', label: 'Clocks', run: () => setClocksOpen(true) },
+          { id: 'cmd-weather', label: 'Weather', run: () => setWeatherOpen(true) },
+          { id: 'cmd-web', label: 'Images & Web', run: () => setWallpaperHubOpen(true) },
+          { id: 'cmd-settings', label: 'Settings', run: () => setStudioOpen(true) },
+        ]}
         accent={activeTheme.accent}
         groups={groups}
         onClose={() => setChrome((prev) => ({ ...prev, launcher: false }))}
@@ -1698,13 +1712,13 @@ export default function App() {
           desktop
             ? [
                 ...groups.flatMap((g) => [
-                  ...(g.apps ?? []).map((a) => ({ name: a.label, target: a.target })),
-                  ...(g.tools ?? []).map((t) => ({ name: t.name, target: t.target })),
-                  ...(g.files ?? []).map((f) => ({ name: f.name, target: f.target })),
-                  ...(g.folders ?? []).map((f) => ({ name: f.name, target: f.target })),
+                  ...(g.apps ?? []).map((a) => ({ name: a.label, target: a.target, category: 'Applications' })),
+                  ...(g.tools ?? []).map((t) => ({ name: t.name, target: t.target, category: 'AI Tools' })),
+                  ...(g.files ?? []).map((f) => ({ name: f.name, target: f.target, category: 'Files' })),
+                  ...(g.folders ?? []).map((f) => ({ name: f.name, target: f.target, category: 'Folders' })),
                 ]),
-                ...library.items.map((i) => ({ name: i.name, target: i.target })),
-              ].filter((p, i, all): p is { name: string; target: string } => !!p.target && all.findIndex((q) => q.target === p.target) === i)
+                ...library.items.map((i) => ({ name: i.name, target: i.target, category: 'Library' })),
+              ].filter((p, i, all): p is { name: string; target: string; category: string } => !!p.target && all.findIndex((q) => q.target === p.target) === i)
             : undefined
         }
       />

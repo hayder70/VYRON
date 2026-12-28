@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { PROFILES, useProfile } from '../utils/performance';
 import type { Sky } from '../utils/weather';
 
 interface Drop {
@@ -13,7 +14,10 @@ interface Drop {
 export function WeatherLayer({ sky, strength, lightning }: { sky: Sky; strength: number; lightning: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
+  const profile = useProfile();
+
   useEffect(() => {
+    const { frameMs, particles } = PROFILES[profile];
     const el = canvas.current;
     const ctx = el?.getContext('2d');
     if (!el || !ctx) return;
@@ -26,7 +30,7 @@ export function WeatherLayer({ sky, strength, lightning }: { sky: Sky; strength:
     fit();
     window.addEventListener('resize', fit);
 
-    const make = (n: number): Drop[] => Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, z: 0.35 + Math.random() * 0.65, p: Math.random() * 6.28 }));
+    const make = (n: number): Drop[] => Array.from({ length: Math.round(n * particles) }, () => ({ x: Math.random() * w, y: Math.random() * h, z: 0.35 + Math.random() * 0.65, p: Math.random() * 6.28 }));
     const rainy = sky === 'rain' || sky === 'storm' || sky === 'hurricane';
     const level = strength / 100;
     const rain = make(rainy ? Math.round(80 + 620 * level) : 0);
@@ -47,7 +51,7 @@ export function WeatherLayer({ sky, strength, lightning }: { sky: Sky; strength:
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       const ms = now - last;
-      if (ms < 28) return; // about 35 pictures a second is enough, and lighter
+      if (ms < frameMs) return; // the performance profile sets how often it draws
       last = now;
       const t = Math.min(ms, 60) / 1000;
       ctx.clearRect(0, 0, w, h);
@@ -180,7 +184,7 @@ export function WeatherLayer({ sky, strength, lightning }: { sky: Sky; strength:
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', fit);
     };
-  }, [sky, strength, lightning]);
+  }, [sky, strength, lightning, profile]);
 
   return <canvas ref={canvas} aria-hidden="true" data-vyron-weather={sky} className="pointer-events-none fixed inset-0 z-20" />;
 }

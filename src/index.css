@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
   --font-mono: "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -57,8 +57,8 @@ body,
         rgba(var(--vyron-bg-rgb), 0.22) 100%
       ),
       rgba(var(--vyron-bg-rgb), var(--vyron-opacity));
-    backdrop-filter: blur(var(--vyron-blur)) saturate(1.3);
     -webkit-backdrop-filter: blur(var(--vyron-blur)) saturate(1.3);
+    backdrop-filter: blur(var(--vyron-blur)) saturate(1.3);
     border: 1px solid rgba(var(--vyron-border-rgb), calc(var(--vyron-border-alpha) * 0.55));
     border-radius: var(--vyron-radius);
     box-shadow:
@@ -81,8 +81,8 @@ body,
       rgba(var(--vyron-elev-rgb), calc(var(--vyron-elev-alpha) + 0.08)) 0%,
       rgba(var(--vyron-bg-rgb), calc(var(--vyron-opacity) * 0.92)) 78%
     );
-    backdrop-filter: blur(26px) saturate(1.28);
     -webkit-backdrop-filter: blur(26px) saturate(1.28);
+    backdrop-filter: blur(26px) saturate(1.28);
     box-shadow:
       0 20px 44px -16px rgba(0, 0, 0, 0.68),
       inset 0 1px 1px rgba(255, 252, 245, calc(var(--vyron-border-alpha) * 1.5)),
@@ -113,8 +113,8 @@ body,
         rgba(var(--vyron-bg-rgb), 0.26) 100%
       ),
       rgba(var(--vyron-bg-rgb), calc(var(--vyron-opacity) + 0.16));
-    backdrop-filter: blur(calc(var(--vyron-blur) * 1.1)) saturate(1.36);
     -webkit-backdrop-filter: blur(calc(var(--vyron-blur) * 1.1)) saturate(1.36);
+    backdrop-filter: blur(calc(var(--vyron-blur) * 1.1)) saturate(1.36);
     border: 1px solid rgba(var(--vyron-border-rgb), calc(var(--vyron-border-alpha) * 0.72));
     border-radius: 28px;
     box-shadow:
@@ -131,8 +131,8 @@ body,
       rgba(var(--vyron-elev-rgb), calc(var(--vyron-border-alpha) * 0.65)) 0%,
       rgba(var(--vyron-bg-rgb), calc(var(--vyron-opacity) * 0.85)) 100%
     );
-    backdrop-filter: blur(var(--vyron-blur)) saturate(1.35);
     -webkit-backdrop-filter: blur(var(--vyron-blur)) saturate(1.35);
+    backdrop-filter: blur(var(--vyron-blur)) saturate(1.35);
     box-shadow:
       0 26px 64px -18px rgba(0, 0, 0, calc(var(--vyron-shadow-alpha) * 0.95)),
       inset 0 1px 0 0 rgba(255, 252, 245, calc(var(--vyron-border-alpha) * 1.5)),
@@ -142,8 +142,8 @@ body,
   /* Floating capsule pill for nodes, buttons, and utility actions */
   .vyron-fluid-node {
     background: rgba(var(--vyron-elev-rgb), calc(var(--vyron-elev-alpha) * 1.15));
-    backdrop-filter: blur(18px) saturate(1.25);
     -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
     box-shadow:
       0 10px 26px -14px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 0 rgba(var(--vyron-border-rgb), calc(var(--vyron-border-alpha) * 0.92));
@@ -247,11 +247,11 @@ body,
 }
 
 .vyron-float-text {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 16px rgba(0, 0, 0, 0.65);
 }
 
 .vyron-float-text-light {
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 12px rgba(255, 255, 255, 0.8);
 }
 
 /* Slow compositor-only 2050 orbital animations */
@@ -418,3 +418,16 @@ input[type="range"].vyron-slider::-moz-range-thumb {
 /* Arabic letters join: spacing between them and a monospace face would break the words. */
 :root[lang='ar'] * { letter-spacing: normal !important; }
 :root[lang='ar'] .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
+
+/* Numbers keep their width, so clocks and counters do not jiggle. */
+body { font-variant-numeric: tabular-nums; }
+
+/* Small labels stay readable over bright or busy wallpapers. */
+.vyron-text-muted, .vyron-text-subtle { text-shadow: 0 1px 2px rgba(var(--vyron-bg-rgb), 0.85); }
+
+/* The menu is read over anything, so it is nearly solid. */
+.vyron-glass.vyron-menu { position: absolute; background: rgba(var(--vyron-bg-rgb), 0.96); }
+
+/* Low power: no background blur anywhere; panels turn solid so they stay readable. */
+:root[data-perf='low'] *, :root[data-perf='low'] *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-perf='low'] .vyron-glass { background: rgba(var(--vyron-bg-rgb), 0.94); }

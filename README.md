@@ -6,20 +6,20 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **VYRON 1.3.0:** your desktop appears sorted into sections, without moving any file. The eye button moves VYRON out of the way; sections can stay open, be moved and resized.
+> **VYRON 1.4.0:** a calmer top bar (Eye, My files, Weather, Library and a **More** menu), a logo that shrinks to its emblem, search that finds your programs and files, and performance profiles.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 11 | [VYRON-Setup-1.3.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows11.exe) |
-| Windows 10 (64-bit) | [VYRON-Setup-1.3.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows10.exe) |
-| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.3.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows8.exe) |
-| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.3.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-Setup-1.3.0-Windows7.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.3.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/vyron_1.3.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.3.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/VYRON-1.3.0-x86_64.AppImage) |
+| Windows 11 | [VYRON-Setup-1.4.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/VYRON-Setup-1.4.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.4.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/VYRON-Setup-1.4.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.4.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/VYRON-Setup-1.4.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.4.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/VYRON-Setup-1.4.0-Windows7.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.4.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/vyron_1.4.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.4.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/VYRON-1.4.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.3.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.4.0/SHA256SUMS.txt)
 
 ## Install
 
@@ -30,11 +30,11 @@ To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.3.0_amd64.deb
+sudo apt install ./vyron_1.4.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.3.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.4.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 
@@ -44,18 +44,18 @@ sudo apt remove vyron-desktop      # to remove
 | Websites | The **Web** section; its **+** adds a site. It opens in your browser |
 | Show the real desktop | **Eye** button; press the small eye at the bottom to return |
 | Show or hide your desktop files in VYRON | **My files** (nothing is moved) |
-| Keep every section open, or back to circles | **Show all**, or the pin inside one section |
+| Keep every section open, or back to circles | **More → Show all**, or the pin inside one section |
 | Move or resize an open section | Drag its title, or its bottom-right corner |
-| Put the sections back | **Arrange** |
+| Put the sections back | **More → Arrange** |
 | Close VYRON | **Exit** in the settings panel, or Alt + F4 |
 | Open a group | Click it |
 | Move groups, the dock or the logo | Drag them |
 | Rename a group | Open it, then double-click its name |
-| Add a group | **+** button in the top bar |
-| Delete groups | Pencil button, then the trash icon |
-| Lock everything in place | Lock button in the top bar |
-| Search apps and actions | **Ctrl + K**; arrows to move, Enter to run, Esc to close |
-| Alarm, timer, stopwatch | **Clocks** button; set the time with the arrows or by typing |
+| Add a group | **More → Add** |
+| Delete groups | **More → Edit**, then the trash icon |
+| Lock everything in place | **More → Lock layout** |
+| Search programs, files, folders and actions | **Ctrl + K**; arrows to move, Enter to run, Esc to close |
+| Alarm, timer, stopwatch | **More → Clocks**; set the time with the arrows or by typing |
 | Add programs, files or folders | **+** in a group, **Library → Add programs**, or drag them onto the Library. Your files are not moved or changed |
 | Open something you added | Click it |
 | Sort library items | **Auto-sort**, or drag an item onto a dock circle |
@@ -63,8 +63,9 @@ sudo apt remove vyron-desktop      # to remove
 | Change a circle's colour | Right-click it |
 | Themes and wallpapers | **Customize → Themes** |
 | Icon shape, finish and dock position | **Customize → Icons** |
-| Logo, clock position, seconds | **Customize → Layout** |
-| Hide the background, keep the tools | **Desktop view** |
+| Logo (Auto, full, emblem, hidden), clock position, seconds | **More → Settings → Layout** |
+| Save power on a modest computer | **More → Settings → Layout → Performance → Low power** |
+| Hide the background, keep the tools | **More → Desktop view** |
 | Full screen | **F11** |
 
 ### Language and typing

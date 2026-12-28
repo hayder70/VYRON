@@ -1,6 +1,9 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 
-export type BrandingMode = 'full' | 'emblem' | 'hidden';
+export type BrandingMode = 'auto' | 'full' | 'emblem' | 'hidden';
+
+/** How long the automatic logo stays whole after it appears. */
+const INTRO_MS = 5000;
 
 /**
  * The VYRON emblem, same geometry as VyronMark, drawn for clarity: its own
@@ -70,16 +73,37 @@ export function BrandEmblem({ size = 43 }: { size?: number }) {
   );
 }
 
-/** Emblem, wordmark and attribution; or the emblem alone in the minimal mode. */
+/** Emblem, wordmark and attribution; the emblem alone; or automatic: whole at first, then the
+ * emblem until the mouse is over it or the keyboard reaches it. */
 export function BrandLogo({ mode, isLight }: { mode: BrandingMode; isLight: boolean }) {
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    if (mode !== 'auto') return;
+    setIntro(true);
+    const timer = window.setTimeout(() => setIntro(false), INTRO_MS);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+
   if (mode === 'hidden') return null;
+  const auto = mode === 'auto';
   const rule = isLight ? 'rgba(15,23,42,0.4)' : 'rgba(203,210,221,0.55)';
   return (
-    <div dir="ltr" className="flex items-center gap-3">
+    <div
+      dir="ltr"
+      tabIndex={auto ? 0 : undefined}
+      className="group/brand flex items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--vyron-accent)]"
+    >
       <BrandEmblem />
-      {mode === 'full' && (
-        <>
-          <span aria-hidden="true" className="h-8 w-px shrink-0" style={{ background: `linear-gradient(180deg, transparent, ${rule}, transparent)` }} />
+      {mode !== 'emblem' && (
+        <div
+          data-vyron-wordmark
+          className={`flex items-center gap-3 overflow-hidden transition-[max-width,opacity] duration-500 ${
+            !auto || intro
+              ? 'max-w-[220px] opacity-100'
+              : 'max-w-0 opacity-0 group-hover/brand:max-w-[220px] group-hover/brand:opacity-100 group-focus-visible/brand:max-w-[220px] group-focus-visible/brand:opacity-100'
+          }`}
+        >
+          <span aria-hidden="true" className="ml-3 h-8 w-px shrink-0" style={{ background: `linear-gradient(180deg, transparent, ${rule}, transparent)` }} />
           <div className="flex flex-col items-center gap-[6px] leading-none" data-no-translate>
             <span
               className="pl-[0.32em] text-[18px] font-semibold tracking-[0.32em] whitespace-nowrap"
@@ -102,7 +126,7 @@ export function BrandLogo({ mode, isLight }: { mode: BrandingMode; isLight: bool
               by URUK ARC-7
             </span>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

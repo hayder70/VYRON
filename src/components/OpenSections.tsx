@@ -115,9 +115,13 @@ export function OpenSections({ groups, accent, locked, onMove, onClose, onResize
               </button>
             </div>
             {list.length === 0 ? (
-              <p className="px-1 py-3 text-[11px] text-white/45" style={{ height: size.h }}>
-                Empty
-              </p>
+              <div className="flex flex-col items-center justify-center gap-2 text-[11px] text-white/70" style={{ height: size.h }}>
+                <span>Empty</span>
+                <button type="button" onClick={() => onAdd(group.id)} className="flex cursor-pointer items-center gap-1 rounded-full bg-white/10 px-3.5 py-1.5 font-medium text-white hover:bg-white/20">
+                  <Plus className="h-3 w-3" />
+                  <span>Add items</span>
+                </button>
+              </div>
             ) : (
               <div className="grid content-start gap-1 overflow-y-auto" style={{ height: size.h, gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', scrollbarWidth: 'thin', scrollbarColor: '#4a4d55 transparent' }}>
                 {list.map((item) => {

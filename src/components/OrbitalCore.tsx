@@ -518,7 +518,7 @@ export function OrbitalCore({
         {/* Clock Digits / Analog Dial / Countdown Timer / Stopwatch */}
         <div className="pointer-events-auto relative z-10 flex flex-col items-center" style={{ filter: glow }}>
           <span
-            style={{ color: `rgba(${colorRgb}, ${line(0.65)})` }}
+            style={{ color: `rgba(${colorRgb}, ${line(0.92)})` }}
             className={`mb-1 flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] ${textShadowClass}`}
           >
             {isTimerMode ? (
@@ -535,7 +535,7 @@ export function OrbitalCore({
               <span title={timeZone || undefined} className="inline-flex items-center gap-1.5">
                 <span>{dateLabel}</span>
                 {locationLabel && (
-                  <span className="opacity-70">· {locationLabel}</span>
+                  <span className="opacity-90">· {locationLabel}</span>
                 )}
                 {SkyIcon && !isCircle && <SkyIcon className="h-3.5 w-3.5" />}
                 {degrees && <span>{degrees}</span>}
@@ -759,10 +759,10 @@ export function OrbitalCore({
                   type="button"
                   onClick={onOpenLauncher}
                   className="vyron-fluid-node flex h-8 cursor-pointer items-center gap-2.5 rounded-full px-4 text-[11.5px]"
-                  style={{ color: clockColor }}
+                  style={{ color: clockColor, background: `rgba(${halo}, 0.45)` }}
                 >
                   <Search className="h-3.5 w-3.5 opacity-75" strokeWidth={1.6} />
-                  <span className="whitespace-nowrap opacity-85">Ask or jump...</span>
+                  <span className="whitespace-nowrap">Ask or jump...</span>
                 </button>
               </div>
             </>

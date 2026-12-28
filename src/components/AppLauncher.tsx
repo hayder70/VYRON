@@ -1,4 +1,6 @@
 import { openTarget } from '../utils/desktop';
+import { toArabic } from '../utils/i18n';
+import { rank } from '../utils/search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FolderOpen,
@@ -22,7 +24,10 @@ interface LauncherItem {
 
 interface AppLauncherProps {
   /** Installed program: the real things the person added. */
-  programs?: { name: string; target: string }[];
+  programs?: { name: string; target: string; category: string }[];
+  /** Things VYRON itself can do: open the library, the clocks, the weather and so on. */
+  commands: { id: string; label: string; run: () => void }[];
+  lang: 'en' | 'ar';
   visible: boolean;
   accent: string;
   groups: DesktopGroup[];
@@ -36,6 +41,8 @@ interface AppLauncherProps {
 
 export function AppLauncher({
   programs,
+  commands,
+  lang,
   visible,
   accent,
   groups,
@@ -52,6 +59,7 @@ export function AppLauncher({
 
   const items = useMemo<LauncherItem[]>(
     () => [
+      ...commands.map((c) => ({ id: c.id, label: c.label, category: 'VYRON', hint: 'Open', icon: LayoutGrid, action: c.run })),
       {
         id: 'new-group',
         label: 'Add New Desktop Group',
@@ -113,7 +121,7 @@ export function AppLauncher({
         ? programs.map((p) => ({
             id: `run-${p.target}`,
             label: p.name,
-            category: 'Programs',
+            category: p.category,
             hint: 'Open',
             icon: FolderOpen,
             action: () => void openTarget(p.target, p.name, onNotify),
@@ -137,18 +145,17 @@ export function AppLauncher({
       },
           ]),
     ],
-    [groups, programs, onAddGroup, onArrangeGrid, onToggleGroupVisible, onApplyPreset, onNotify],
+    [groups, programs, commands, onAddGroup, onArrangeGrid, onToggleGroupVisible, onApplyPreset, onNotify],
   );
 
+  // Your own things come first when nothing is typed. Arabic finds by the Arabic label too.
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
-        i.label.toLowerCase().includes(q) ||
-        i.category.toLowerCase().includes(q),
-    );
-  }, [items, query]);
+    const q = query.trim();
+    const mine = items.filter((i) => i.id.startsWith('run-'));
+    const all = [...mine, ...items.filter((i) => !i.id.startsWith('run-'))];
+    const texts = (i: LauncherItem) => (lang === 'ar' ? [i.label, toArabic(i.label), i.category, toArabic(i.category)] : [i.label, i.category]);
+    return rank(all, q, texts).slice(0, 60);
+  }, [items, query, lang]);
 
   useEffect(() => {
     if (visible) {
@@ -193,7 +200,7 @@ export function AppLauncher({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="vyron-glass vyron-glass-active relative w-[min(520px,calc(100vw-32px))] overflow-hidden">
+      <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="vyron-glass vyron-glass-active relative w-[min(520px,calc(100vw-32px))] overflow-hidden">
         <div className="vyron-hairline flex items-center gap-3 border-b px-4 py-3.5">
           <Search className="h-4 w-4 shrink-0" style={{ color: accent }} />
           <input
@@ -202,7 +209,7 @@ export function AppLauncher({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search apps, groups, or commands..."
+            placeholder="Search your apps, files, folders and commands..."
             className="vyron-text-primary placeholder:vyron-text-subtle min-w-0 flex-1 bg-transparent text-[14px] outline-none"
           />
           <button
@@ -232,7 +239,7 @@ export function AppLauncher({
                     item.action();
                     onClose();
                   }}
-                  className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors ${
+                  className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-start transition-colors ${
                     active ? 'vyron-accent-soft' : 'hover:bg-white/5'
                   }`}
                   style={{
