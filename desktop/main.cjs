@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const launch = require('./launch.cjs');
 const online = require('./online.cjs');
+const picker = require('./picker.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -32,7 +33,7 @@ function serve() {
   const headers = (file) => ({ 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff' });
   if (protocol.handle) {
     protocol.handle('app', async (request) => {
-      const file = fileFor(request.url);
+      const file = picker.pictureFile(request.url) || fileFor(request.url);
       try {
         return new Response(await fs.promises.readFile(file || ''), { headers: headers(file) });
       } catch {
@@ -41,7 +42,7 @@ function serve() {
     });
   } else {
     protocol.registerBufferProtocol('app', (request, done) => {
-      const file = fileFor(request.url);
+      const file = picker.pictureFile(request.url) || fileFor(request.url);
       fs.readFile(file || '', (error, data) => (error ? done({ statusCode: 404, data: Buffer.from('') }) : done({ data, headers: headers(file) })));
     });
   }
@@ -115,6 +116,16 @@ async function bringBack() {
   sliding = false;
 }
 
+/* A picture chosen in the web window: VYRON comes back and shows it, ready to be turned. */
+async function deliver(data) {
+  if (eye) await bringBack();
+  if (!main) return;
+  if (main.isMinimized()) main.restore();
+  main.show();
+  main.focus();
+  main.webContents.send('vyron:picture', data);
+}
+
 function register() {
   const handle = (channel, pages, action) =>
     ipcMain.handle(channel, (event, ...values) => {
@@ -122,6 +133,8 @@ function register() {
       return null;
     });
   handle('vyron:web', [HOME], online.openWeb);
+  handle('vyron:browse', [HOME], (text, lang) => picker.open(text, lang === 'ar' ? 'ar' : 'en', deliver));
+  handle('vyron:keep', [HOME], picker.keep);
   handle('vyron:cities', [HOME], online.cities);
   handle('vyron:sky', [HOME], online.sky);
   handle('vyron:hide', [HOME], () => void hideAway());
@@ -188,6 +201,7 @@ if (!app.requestSingleInstanceLock()) {
     launch.register(HOME);
     register();
     createWindow();
+    main.on('closed', () => picker.close()); // closing VYRON closes its web window too
     const fit = () => main && !eye && !sliding && main.setBounds(area());
     screen.on('display-metrics-changed', fit);
   });

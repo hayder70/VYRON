@@ -1,3 +1,5 @@
+import { desktop } from '../utils/desktop';
+import { WebPickBar } from './WebPickBar';
 import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
@@ -585,6 +587,11 @@ export function PinterestWallpaperHub({
 
         {/* Body */}
         <div className="vyron-scroll flex-1 overflow-y-auto p-5">
+          {desktop && (
+            <div className="mb-4">
+              <WebPickBar lang={lang} accent={accent} />
+            </div>
+          )}
           {/* ====== TAB 1: PINTEREST ====== */}
           {tab === 'pinterest' && (
             <div className="flex flex-col gap-4">

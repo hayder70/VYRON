@@ -10,6 +10,7 @@ import { loadLang, useLanguage } from './utils/i18n';
 import { FloatingTopBar } from './components/FloatingTopBar';
 import { OpenSections } from './components/OpenSections';
 import { AddSite } from './components/AddSite';
+import { PictureEditor } from './components/PictureEditor';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
 import { refreshWeather, skyNow, useWeather } from './utils/weather';
@@ -1324,6 +1325,25 @@ export default function App() {
     [theme.customWallpaperUrl],
   );
 
+  // ===== A PICTURE CLICKED IN THE WEB WINDOW: shown for turning, then kept and used =====
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => desktop?.onPicture((data) => {
+    setWallpaperHubOpen(false);
+    setPicked(data);
+  }), []);
+  const handleUsePicture = useCallback(
+    async (jpeg: string) => {
+      const url = await desktop?.keep(jpeg);
+      setPicked(null);
+      if (!url) return showToast('That picture could not be saved');
+      const wallpaper = linkWallpaper(url);
+      setCustomWallpapers((prev) => [{ ...wallpaper, title: 'Web picture' }, ...prev.filter((w) => w.url !== url)].slice(0, 24));
+      handleApplyCustomWallpaper({ ...wallpaper, title: 'Web picture' });
+    },
+    [handleApplyCustomWallpaper, showToast],
+  );
+  const handleCancelPicture = useCallback(() => setPicked(null), []);
+
   // ===== A PICTURE DRAGGED IN FROM A WEB PAGE =====
   useEffect(() => {
     const over = (e: DragEvent) => {
@@ -2013,6 +2033,8 @@ export default function App() {
       )}
 
       {/* Pinterest & Any-Website Wallpaper Hub */}
+      {picked && <PictureEditor data={picked} lang={studioLang} accent={activeTheme.accent} onUse={handleUsePicture} onClose={handleCancelPicture} />}
+
       <PinterestWallpaperHub
         open={wallpaperHubOpen}
         lang={studioLang}

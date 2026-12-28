@@ -20,6 +20,9 @@ interface Bridge {
   hide: () => Promise<void>;
   quit: () => Promise<void>;
   openWeb: (url: string) => Promise<string>;
+  browse: (text: string, lang: 'en' | 'ar') => Promise<string>;
+  keep: (data: string) => Promise<string | null>;
+  onPicture: (use: (data: string) => void) => () => void;
   cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
   sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }

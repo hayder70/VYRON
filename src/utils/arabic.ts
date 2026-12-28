@@ -1,6 +1,8 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
   "+ Add items": "+ أضف عناصر",
+  "That picture could not be saved": "تعذّر حفظ الصورة",
+  "Web picture": "صورة من الويب",
   "Add items": "أضف عناصر",
   "Empty": "فارغ",
   "Search your apps, files, folders and commands...": "ابحث في برامجك وملفاتك ومجلداتك والأوامر...",

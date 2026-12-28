@@ -13,6 +13,13 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   show: () => ipcRenderer.invoke('vyron:show'),
   quit: () => ipcRenderer.invoke('vyron:quit'),
   openWeb: (url) => ipcRenderer.invoke('vyron:web', url),
+  browse: (text, lang) => ipcRenderer.invoke('vyron:browse', text, lang),
+  keep: (data) => ipcRenderer.invoke('vyron:keep', data),
+  onPicture: (use) => {
+    const listen = (_event, data) => use(data);
+    ipcRenderer.on('vyron:picture', listen);
+    return () => ipcRenderer.removeListener('vyron:picture', listen);
+  },
   cities: (name) => ipcRenderer.invoke('vyron:cities', name),
   sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),
 });
