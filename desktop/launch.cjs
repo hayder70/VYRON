@@ -82,7 +82,7 @@ async function describe(target) {
   const ext = path.extname(target).slice(1).toLowerCase();
   let name = stat.isDirectory() ? path.basename(target) : path.basename(target, path.extname(target));
   // A program dressed up as a document ("report.pdf.exe") keeps its whole name in view.
-  if (['exe', 'lnk', 'url'].includes(ext) && /\.(pdf|docx?|xlsx?|pptx?|txt|jpe?g|png|gif|mp[34])$/i.test(name)) name = path.basename(target);
+  if (['exe', 'lnk', 'url', 'scr', 'bat', 'cmd', 'com', 'msi', 'vbs', 'js', 'ps1', 'hta'].includes(ext) && /\.(pdf|docx?|xlsx?|pptx?|txt|jpe?g|png|gif|mp[34])$/i.test(name)) name = path.basename(target);
   if (ext === 'desktop') {
     try {
       name = desktopEntry(target)('Name') || name;
@@ -195,12 +195,45 @@ async function scan() {
   return addAll(found);
 }
 
+/* The few desktop actions of the right-click menu. A fixed list: the page sends a word, never a
+ * path or a command. The only thing ever created is an empty folder, and only when asked. */
+function newFolder(name) {
+  const base = app.getPath('desktop');
+  for (let n = 1; n < 100; n++) {
+    try {
+      fs.mkdirSync(path.join(base, n === 1 ? name : `${name} (${n})`));
+      return true;
+    } catch (error) {
+      if (error.code !== 'EEXIST') return false;
+    }
+  }
+  return false;
+}
+
+/* Windows 7 and 8 have no ms-settings: pages; their Control Panel is started from System32. */
+function settingsPage(page) {
+  if (process.platform !== 'win32') return false;
+  if (Number(require('os').release().split('.')[0]) >= 10) shell.openExternal(`ms-settings:${page === 'display' ? 'display' : 'personalization'}`);
+  else {
+    const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'control.exe');
+    run(system, page === 'display' ? ['desk.cpl'] : ['/name', 'Microsoft.Personalization']);
+  }
+  return true;
+}
+
+async function desk(action, lang) {
+  if (action === 'new-folder') return newFolder(lang === 'ar' ? 'مجلد جديد' : 'New folder');
+  if (action === 'open-desktop') return !(await shell.openPath(app.getPath('desktop')));
+  if (action === 'display' || action === 'personalize') return settingsPage(action);
+  return false;
+}
+
 function register(home) {
   const handle = (channel, action) =>
-    ipcMain.handle(channel, (event, value) => {
+    ipcMain.handle(channel, (event, value, extra) => {
       // Only our own page, never a frame or another address.
       if (!event.senderFrame || event.senderFrame.url !== home) return null;
-      return action(value, BrowserWindow.fromWebContents(event.sender));
+      return action(value, BrowserWindow.fromWebContents(event.sender), extra);
     });
   handle('vyron:pick', async (kind, window) => {
     if (!Object.prototype.hasOwnProperty.call(DIALOGS, kind)) return [];
@@ -214,6 +247,7 @@ function register(home) {
     const target = typeof id === 'string' && load().get(id);
     if (target && fs.existsSync(target)) shell.showItemInFolder(target);
   });
+  handle('vyron:desk', (action, _window, lang) => desk(action, lang));
   handle('vyron:open', (id) => (typeof id === 'string' ? open(id) : ''));
 }
 

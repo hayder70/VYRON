@@ -113,6 +113,19 @@ try {
   console.log('window:', await js(`JSON.stringify({ y: screenY, h: outerHeight, screen: screen.height, avail: screen.availHeight })`));
   await tryRealSites(js, pages).catch((e) => console.log('real sites: could not check:', e.message));
 
+  // The right-click menu, and its "New folder" making a real folder on the desktop.
+  await js(`document.querySelector('[role=dialog] [aria-label=Close]')?.click()`);
+  await js(`document.getElementById('root').firstElementChild.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 420 }))`);
+  await sleep(600);
+  console.log('menu:', await js(`JSON.stringify([...document.querySelectorAll('.vyron-context[role=menu] button')].map((b) => b.textContent))`));
+  const fresh = path.join(path.dirname(onDesk), 'New folder');
+  const existed = fs.existsSync(fresh);
+  await js(`[...document.querySelectorAll('.vyron-context[role=menu] button')].find((b) => b.textContent === 'New folder')?.click()`);
+  for (let i = 0; i < 20 && !fs.existsSync(fresh); i++) await sleep(500);
+  if (!fs.existsSync(fresh)) throw new Error('New folder made no folder');
+  if (!existed) fs.rmdirSync(fresh);
+  console.log('new folder made on the desktop');
+
   await js(`window.vyronDesktop.hide()`);
   let eye;
   for (let i = 0; i < 20 && !eye; i++) {

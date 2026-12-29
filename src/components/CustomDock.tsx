@@ -541,7 +541,7 @@ export function CustomDock({
 
               <button
                 type="button"
-                title={app.label}
+                data-help="dock"
                 aria-label={app.label}
                 {...dropProps(app)}
                 onClick={() => {
@@ -606,7 +606,7 @@ export function CustomDock({
           return (
             <button
               type="button"
-              title={addLabel}
+              data-help="dock-add"
               aria-label="Edit pinned apps"
               onClick={() => {
                 if (suppressClickRef.current) return;

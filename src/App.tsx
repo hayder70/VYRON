@@ -12,6 +12,9 @@ import { OpenSections } from './components/OpenSections';
 import { AddSite } from './components/AddSite';
 import { PictureEditor } from './components/PictureEditor';
 import { DesktopMenu } from './components/DesktopMenu';
+import { HelpDrawer, HelpTip } from './components/Help';
+import { loadZone, switchMode } from './utils/modes';
+import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
 import { refreshWeather, skyNow, useWeather } from './utils/weather';
@@ -207,7 +210,7 @@ export default function App() {
   useLanguage(studioLang);
   const scene = useScene();
   const [editMode, setEditMode] = useState(false);
-  const [zone, setZone] = useState<WorkspaceZone>('overview');
+  const [zone, setZone] = useState<WorkspaceZone>(loadZone);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -726,7 +729,7 @@ export default function App() {
   }, []);
   const skyShown = skyNow(weather);
   // Real weather wins; otherwise the rain or snow of the chosen mood.
-  const falling = skyShown && skyShown.sky !== 'sun' && skyShown.sky !== 'moon' && skyShown.sky !== 'cloud' ? skyShown : activeTheme.showBackground && (scene.effect === 'rain' || scene.effect === 'snow') ? { sky: scene.effect, strength: weather.strength } : null;
+  const falling = zone === 'focus' ? null : skyShown && skyShown.sky !== 'sun' && skyShown.sky !== 'moon' && skyShown.sky !== 'cloud' ? skyShown : activeTheme.showBackground && (scene.effect === 'rain' || scene.effect === 'snow') ? { sky: scene.effect, strength: weather.strength } : null;
 
   // Each section is a circle, or kept open with its items in view.
   const openable = groups.filter((g) => g.visible && g.kind !== 'companion');
@@ -734,6 +737,44 @@ export default function App() {
   const setSectionOpen = (groupId: string | null, open: boolean) => {
     setActiveGroupId(null);
     setGroups((prev) => prev.map((g) => (g.kind !== 'companion' && (!groupId || g.id === groupId) ? { ...g, open } : g)));
+  };
+
+  /** Each mode puts its own sections up. Focus also clears the screen and readies the timer. */
+  const changeZone = (z: WorkspaceZone) => {
+    if (z === zone) return;
+    setActiveGroupId(null);
+    setGroups((prev) => switchMode(zone, z, prev));
+    setZone(z);
+    if (z === 'focus') {
+      setWeatherOpen(false);
+      setOpenSection(null);
+      setClocksOpen(false);
+      if (!isRunning && secondsLeft === 0) setSecondsLeft(25 * 60);
+    }
+    showToast(`Mode: ${z === 'overview' ? 'Space' : z === 'creative' ? 'Studio' : 'Focus'}`);
+  };
+
+  // ===== PRESETS AND HELP =====
+  const [helpOpen, setHelpOpen] = useState(false);
+  const presetInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // Still drawing a few seconds after an import: the preset is sound.
+    const timer = window.setTimeout(importSettled, 5000);
+    const f1 = (e: KeyboardEvent) => {
+      if (e.key !== 'F1') return;
+      e.preventDefault();
+      setHelpOpen((open) => !open);
+    };
+    window.addEventListener('keydown', f1);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', f1);
+    };
+  }, []);
+  const applyPresetFile = async (file: File) => {
+    const problem = importPreset(file.size > 2 * 1024 * 1024 ? ' '.repeat(2 * 1024 * 1024 + 1) : await file.text());
+    if (problem) showToast(problem);
+    else location.reload();
   };
 
   // ===== ITEM CRUD INSIDE GROUPS =====
@@ -1354,6 +1395,8 @@ export default function App() {
       const link = e.dataTransfer?.getData('text/uri-list').split('\n')[0]?.trim() ?? '';
       if (!/^https?:\/\//i.test(link) || e.dataTransfer?.files.length) return;
       e.preventDefault();
+      // Installed program: the shell fetches it once and shows it for turning first.
+      if (desktop) return void desktop.fromLink(link).then((problem) => problem && showToast(problem));
       void loadsAsPicture(link).then((ok) => {
         if (ok) handleApplyCustomWallpaper(linkWallpaper(link));
         else showToast(studioLang === 'ar' ? 'هذا الرابط ليس صورة' : 'That link is not a picture');
@@ -1475,7 +1518,7 @@ export default function App() {
           />
         )}
         </div>
-        {activeTheme.showBackground && <SceneLayer scene={scene} />}
+        {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' ? { ...scene, effect: 'none' } : scene} />}
         {activeTheme.showBackground && (
           <div
             className="pointer-events-none absolute inset-0"
@@ -1553,10 +1596,7 @@ export default function App() {
         onMoveClockCustom={(pos) =>
           handleUpdateTheme({ clockPosition: 'custom', clockCustomPos: pos })
         }
-        onZoneChange={(z) => {
-          setZone(z);
-          showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
-        }}
+        onZoneChange={changeZone}
         onOpenLauncher={() => handleToggleChrome('launcher')}
       />
 
@@ -1617,10 +1657,7 @@ export default function App() {
                 : 'Unlocked — drag anything freely',
           );
         }}
-        onZoneChange={(z) => {
-          setZone(z);
-          showToast(`Mode: ${z.charAt(0).toUpperCase() + z.slice(1)}`);
-        }}
+        onZoneChange={changeZone}
         onOpenLauncher={() => handleToggleChrome('launcher')}
         onOpenWallpaperHub={() => setWallpaperHubOpen(true)}
         onAddGroup={() => setModal({ type: 'new-group' })}
@@ -1636,6 +1673,13 @@ export default function App() {
         openAll={openAll}
         onToggleOpenAll={() => setSectionOpen(null, !openAll)}
         onToggleWeather={() => setWeatherOpen((open) => !open)}
+        onHelp={() => setHelpOpen(true)}
+        onExportPreset={() => {
+          exportPreset();
+          showToast(studioLang === 'ar' ? 'الملف يحتوي أسماء ما ثبّته، لا الملفات نفسها' : 'The file holds the names of what you pinned, not the files');
+        }}
+        onImportPreset={() => presetInput.current?.click()}
+        onUndoImport={hasBackup() ? () => { restoreBackup(); location.reload(); } : undefined}
         onArrange={() => {
           handleArrangeGrid();
           setGroups((prev) => prev.map((g) => ({ ...g, openAt: undefined, openSize: undefined })));
@@ -2039,13 +2083,39 @@ export default function App() {
         accent={activeTheme.accent}
         entries={[
           ...(desktop ? [{ label: 'Refresh', labelAr: 'تحديث', run: () => void refreshDesktop() }] : []),
+          ...(desktop
+            ? [
+                { label: 'New folder', labelAr: 'مجلد جديد', run: () => void desktop!.desk('new-folder', studioLang).then((made) => (made ? refreshDesktop() : showToast('The folder could not be created'))) },
+                { label: 'Open desktop folder', labelAr: 'فتح مجلد سطح المكتب', run: () => void desktop!.desk('open-desktop', studioLang) },
+              ]
+            : []),
           { label: 'Arrange', labelAr: 'ترتيب', run: () => handleArrangeGrid() },
           { label: openAll ? 'Close all sections' : 'Show all sections', labelAr: openAll ? 'إغلاق كل الأقسام' : 'إظهار كل الأقسام', run: () => setSectionOpen(null, !openAll) },
           { label: 'New section', labelAr: 'قسم جديد', run: () => setModal({ type: 'new-group' }) },
           { label: 'Change wallpaper', labelAr: 'تغيير الخلفية', run: () => setWallpaperHubOpen(true) },
+          ...(desktop?.windows
+            ? [
+                { label: 'Display settings', labelAr: 'إعدادات الشاشة', run: () => void desktop!.desk('display', studioLang) },
+                { label: 'Personalize', labelAr: 'تخصيص', run: () => void desktop!.desk('personalize', studioLang) },
+              ]
+            : []),
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }] : []),
         ]}
+      />
+
+      <HelpTip lang={studioLang} />
+      {helpOpen && <HelpDrawer lang={studioLang} onClose={() => setHelpOpen(false)} />}
+      <input
+        ref={presetInput}
+        type="file"
+        accept=".vyron"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void applyPresetFile(file);
+        }}
       />
 
       {picked && <PictureEditor data={picked} lang={studioLang} accent={activeTheme.accent} onUse={handleUsePicture} onClose={handleCancelPicture} />}

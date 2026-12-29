@@ -10,8 +10,8 @@ const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
 const EYE = 'app://vyron/eye.html';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
-/* Scripts only from the program itself; pictures may also come from an https address the user pastes. */
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
+/* Everything comes from the program itself; a web picture is fetched once, by the shell, when the person asks. */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
 
 // Its own data folder, so it never mixes with files left by an earlier VYRON.
 app.setPath('userData', path.join(app.getPath('appData'), 'VYRON Desktop'));
@@ -139,6 +139,7 @@ function register() {
     });
   handle('vyron:web', [HOME], online.openWeb);
   handle('vyron:browse', [HOME], (text, lang) => picker.open(text, lang === 'ar' ? 'ar' : 'en', deliver));
+  handle('vyron:link', [HOME], (link) => picker.fromLink(link, deliver));
   handle('vyron:keep', [HOME], picker.keep);
   handle('vyron:cities', [HOME], online.cities);
   handle('vyron:sky', [HOME], online.sky);

@@ -62,6 +62,7 @@ export function MoreMenu({ items, accent, lang, dot }: { items: MoreItem[]; acce
         ref={trigger}
         type="button"
         aria-haspopup="menu"
+        data-help="more"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${

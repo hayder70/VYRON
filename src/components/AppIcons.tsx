@@ -411,7 +411,7 @@ export function AiToolIcon({
     draft: { bg: 'rgba(167, 139, 250, 0.16)', color: '#c4b5fd', Icon: Sparkles },
   };
 
-  const item = map[id];
+  const item = map[id] ?? map.draft;
   const Icon = item.Icon;
   const isMono = style === 'mono';
 

@@ -388,7 +388,7 @@ export function OrbitalCore({
         }`}
         style={{ ...surfaceStyle, pointerEvents: 'auto' }}
         onDoubleClick={onOpenSettings}
-        title={lang === 'ar' ? 'انقر مرتين لإعدادات الساعة' : 'Double-click for clock settings'}
+        data-help="clock"
       >
         {/* Subtle Drag Handle (visible on hover when unlocked) */}
         {!layoutLocked && (
@@ -731,6 +731,8 @@ export function OrbitalCore({
                       key={id}
                       type="button"
                       onClick={() => onZoneChange(id)}
+                      data-help={`mode-${id}`}
+                      aria-pressed={active}
                       style={{
                         color: active ? clockColor : `rgba(${colorRgb}, 0.82)`,
                       }}
@@ -758,6 +760,7 @@ export function OrbitalCore({
                 <button
                   type="button"
                   onClick={onOpenLauncher}
+                  data-help="palette"
                   className="vyron-fluid-node flex h-8 cursor-pointer items-center gap-2.5 rounded-full px-4 text-[11.5px]"
                   style={{ color: clockColor, background: `rgba(${halo}, 0.45)` }}
                 >

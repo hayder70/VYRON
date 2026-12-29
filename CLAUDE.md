@@ -4,7 +4,7 @@
   UI strings are written in English; add Arabic translations in `src/utils/arabic.ts`.
 - A lightweight standalone app, never a Windows shell replacement.
 - Never move, delete or modify user files; never run anything as administrator or uninstall without explicit consent.
-- No telemetry, no activation key. No network access, with two exceptions the person starts: "Live weather" (off by default) asks Open-Meteo about the city the person chose, and the "VYRON Web" window (opened from Images & Web) shows the websites the person browses and fetches only the picture they choose. No invented performance numbers or untested claims.
+- No telemetry, no activation key. No network access, with two exceptions the person starts: "Live weather" (off by default) asks Open-Meteo about the city the person chose, and the "VYRON Web" window (opened from Images & Web) shows the websites the person browses and fetches only the picture they choose (including a picture link they paste or drop on VYRON). No invented performance numbers or untested claims.
 - After a feature is finished, review it for security vulnerabilities and fix them.
 - When a change is finished and checked, push it to GitHub (`main`) without waiting to be asked; the workflow builds and releases it.
 - Without being asked, start **every** commit subject with the version number (`1.5.0 - ...`), so each run in Actions shows it. A new release takes the next number.

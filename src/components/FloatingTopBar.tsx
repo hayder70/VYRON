@@ -2,8 +2,12 @@ import { useRef, useState } from 'react';
 import {
   AlarmClock,
   Check,
+  CircleHelp,
   CloudSun,
   Download,
+  FileDown,
+  FileUp,
+  Undo2,
   Eye,
   FolderInput,
   ImagePlus,
@@ -23,6 +27,10 @@ import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 
 interface FloatingTopBarProps {
   onToggleWeather: () => void;
+  onHelp: () => void;
+  onExportPreset: () => void;
+  onImportPreset: () => void;
+  onUndoImport?: () => void;
   openAll: boolean;
   onToggleOpenAll: () => void;
   onArrange: () => void;
@@ -66,6 +74,10 @@ interface FloatingTopBarProps {
  */
 export function FloatingTopBar({
   onToggleWeather,
+  onHelp,
+  onExportPreset,
+  onImportPreset,
+  onUndoImport,
   openAll,
   onToggleOpenAll,
   onArrange,
@@ -149,7 +161,7 @@ export function FloatingTopBar({
         onPointerDown={handleLogoDown}
         onPointerMove={handleLogoMove}
         onPointerUp={handleLogoUp}
-        title={layoutLocked ? 'VYRON (Pinned)' : 'Drag logo anywhere'}
+        data-help="brand"
         style={
           activeLogoPos
             ? {
@@ -171,7 +183,7 @@ export function FloatingTopBar({
           <button
             type="button"
             onClick={onHide}
-            title={lang === 'ar' ? 'أنزل VYRON وأظهر سطح المكتب الحقيقي' : 'Move VYRON down and show the real desktop'}
+            data-help="show-desktop"
             aria-label={lang === 'ar' ? 'إظهار سطح المكتب الحقيقي' : 'Show the real desktop'}
             className="vyron-fluid-node vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full hover:bg-white/10"
           >
@@ -184,7 +196,7 @@ export function FloatingTopBar({
             type="button"
             onClick={onToggleDesktopFiles}
             aria-pressed={desktopFiles}
-            title={lang === 'ar' ? 'عرض ملفات سطح المكتب مرتبة في أقسام' : 'Show your desktop, sorted into sections'}
+            data-help="my-files"
             className={`vyron-fluid-node flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium ${
               desktopFiles ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-primary hover:bg-white/10'
             }`}
@@ -197,7 +209,7 @@ export function FloatingTopBar({
         <button
           type="button"
           onClick={onToggleWeather}
-          title={lang === 'ar' ? 'الطقس: مطر وثلج وبرق' : 'Weather: rain, snow and lightning'}
+          data-help="weather"
           className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
         >
           <CloudSun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
@@ -207,6 +219,7 @@ export function FloatingTopBar({
         <button
           type="button"
           onClick={onOpenLibrary}
+          data-help="library"
           className="vyron-fluid-node vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-medium hover:bg-white/10"
         >
           <LayoutGrid className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
@@ -226,6 +239,10 @@ export function FloatingTopBar({
             { id: 'add', label: ar ? 'إضافة قسم' : 'Add', icon: Plus, run: onAddGroup },
             { id: 'lock', label: ar ? 'تثبيت الأماكن' : 'Lock layout', icon: layoutLocked ? Lock : Unlock, on: layoutLocked, run: onToggleLock },
             { id: 'edit', label: ar ? 'تعديل' : 'Edit', icon: editMode ? Check : Pencil, on: editMode, run: onToggleEditMode },
+            { id: 'export', label: ar ? 'حفظ الترتيب في ملف' : 'Export preset', icon: FileDown, run: onExportPreset },
+            { id: 'import', label: ar ? 'فتح ملف ترتيب' : 'Import preset', icon: FileUp, run: onImportPreset },
+            ...(onUndoImport ? [{ id: 'undo-import', label: ar ? 'التراجع عن الاستيراد' : 'Undo import', icon: Undo2, run: onUndoImport }] : []),
+            { id: 'help', label: ar ? 'ماذا يفعل هذا؟' : 'What does this do?', icon: CircleHelp, run: onHelp },
             { id: 'download', label: ar ? 'تنزيل' : 'Download', icon: Download, run: onDownloadProject },
             { id: 'settings', label: ar ? 'الإعدادات' : 'Settings', icon: SlidersHorizontal, on: studioOpen, run: onToggleStudio },
           ]}

@@ -128,7 +128,7 @@ export function OpenSections({ groups, accent, locked, onMove, onClose, onResize
             ) : (
               <div className="grid content-start gap-1 overflow-y-auto" style={{ height: size.h, gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', scrollbarWidth: 'thin', scrollbarColor: '#4a4d55 transparent' }}>
                 {list.map((item) => {
-                  const Icon = ICONS[item.kind];
+                  const Icon = ICONS[item.kind] ?? ICONS.file;
                   return (
                     <button
                       key={item.id}

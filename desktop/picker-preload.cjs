@@ -96,7 +96,10 @@ window.addEventListener(
     if (button && event.target === button) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      return send(shown, true); // the button says what it does: straight to turning the picture
+      // Straight to turning the picture, unless the page has restyled the button into a trap: then ask.
+      const box = button.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      return send(shown, box.width < 320 && box.height < 80 && style.opacity === '1' && style.visibility === 'visible');
     }
     if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     send(pictureAt(event.clientX, event.clientY)?.address, false); // VYRON asks first

@@ -1,0 +1,33 @@
+/** What each control does, in both languages: [name, explanation]. Shown as a hint and in Help. */
+export type GuideKey = 'brand' | 'show-desktop' | 'my-files' | 'weather' | 'library' | 'more' | 'focus-timer' | 'clock' | 'mode-overview' | 'mode-creative' | 'mode-focus' | 'palette' | 'look' | 'tabs' | 'add-files' | 'add-folder' | 'auto-sort' | 'new-section' | 'section-name' | 'delete-section' | 'drop-zone' | 'position' | 'icon-color' | 'sort' | 'names' | 'dock-mode' | 'dock' | 'dock-add';
+
+export const GUIDE: Record<GuideKey, Record<'en' | 'ar', readonly [string, string]>> = {
+  'brand': { en: ['VYRON logo', 'Drag it anywhere while the layout is unlocked.'], ar: ['شعار VYRON', 'اسحبه إلى أي مكان ما دامت الأماكن غير مثبتة.'] },
+  'show-desktop': { en: ['Show the real desktop', 'Moves VYRON down. Press the small button to bring it back.'], ar: ['سطح المكتب الحقيقي', 'ينزل VYRON. اضغط الزر الصغير لإعادته.'] },
+  'my-files': { en: ['My files', 'Shows what is on your desktop, sorted into sections. Nothing is moved.'], ar: ['ملفاتي', 'يعرض ما على سطح مكتبك مرتباً في أقسام دون نقل أي شيء.'] },
+  'weather': { en: ['Weather', 'Rain, snow and lightning on the screen; live weather is optional.'], ar: ['الطقس', 'مطر وثلج وبرق على الشاشة، والطقس المباشر اختياري.'] },
+  'library': { en: ['Library', 'All your sections, pictures, programs and files in one window.'], ar: ['المكتبة', 'كل أقسامك وصورك وبرامجك وملفاتك في نافذة واحدة.'] },
+  'more': { en: ['More', 'Arrange, clocks, pictures, presets, help and settings.'], ar: ['المزيد', 'الترتيب والساعات والصور والإعدادات المحفوظة والمساعدة.'] },
+  'focus-timer': { en: ['Focus 25:00', 'A 25 minute work timer: start, pause or reset it.'], ar: ['مؤقت التركيز', 'مؤقت عمل 25 دقيقة: ابدأه أو أوقفه أو صفّره.'] },
+  'clock': { en: ['Clock and place', 'Time, date and city. Double-click for clock settings.'], ar: ['الساعة والمكان', 'الوقت والتاريخ والمدينة. انقر مرتين لإعدادات الساعة.'] },
+  'mode-overview': { en: ['Space', 'Your everyday arrangement. Each mode remembers which sections are open.'], ar: ['المساحة', 'ترتيبك اليومي. كل وضع يتذكر الأقسام المفتوحة فيه.'] },
+  'mode-creative': { en: ['Studio', 'Arrange it for your project: open the folders you need and they come back with it.'], ar: ['الاستوديو', 'رتّبه لمشروعك: افتح مجلداتك وتعود معه كل مرة.'] },
+  'mode-focus': { en: ['Focus', 'Closes open sections and panels, stops rain and snow, and readies the timer.'], ar: ['التركيز', 'يغلق الأقسام والنوافذ ويوقف المطر والثلج ويجهّز المؤقت.'] },
+  'palette': { en: ['Ask or jump', 'Press Ctrl+K and type to open a program, file or VYRON window.'], ar: ['اسأل أو انتقل', 'اضغط Ctrl+K واكتب لفتح برنامج أو ملف أو نافذة.'] },
+  'look': { en: ['Look', 'Colour, transparency and blur of this section only.'], ar: ['المظهر', 'لون هذا القسم وحده وشفافيته وضبابيته.'] },
+  'tabs': { en: ['Section tabs', 'Choose a section. Drag items onto a tab to move them.'], ar: ['تبويبات الأقسام', 'اختر قسماً. اسحب العناصر إلى تبويب لنقلها.'] },
+  'add-files': { en: ['Add files', 'Pick files to list here. They stay where they are.'], ar: ['إضافة ملفات', 'اختر ملفات لعرضها هنا، وتبقى في مكانها.'] },
+  'add-folder': { en: ['Add folder', 'Pick a folder to open from here.'], ar: ['إضافة مجلد', 'اختر مجلداً لفتحه من هنا.'] },
+  'auto-sort': { en: ['Auto-sort', 'Puts each item in the section for its type.'], ar: ['فرز تلقائي', 'يضع كل عنصر في القسم المناسب لنوعه.'] },
+  'new-section': { en: ['New section', 'Makes a section of your own.'], ar: ['قسم جديد', 'ينشئ قسماً خاصاً بك.'] },
+  'section-name': { en: ['Section name', 'Rename a section you made.'], ar: ['اسم القسم', 'غيّر اسم قسم أنشأته.'] },
+  'delete-section': { en: ['Delete section', 'Removes your section after you confirm. Its items go to Files.'], ar: ['حذف القسم', 'يحذف قسمك بعد التأكيد، وتنتقل عناصره إلى الملفات.'] },
+  'drop-zone': { en: ['Drop area', 'Drop files here. Drag an item to put it in a new place.'], ar: ['منطقة الإفلات', 'أفلت الملفات هنا. اسحب عنصراً لتغيير مكانه.'] },
+  'position': { en: ['Position', 'Moves this section earlier or later in the dock.'], ar: ['المكان', 'يقدّم هذا القسم أو يؤخره في الشريط.'] },
+  'icon-color': { en: ['Icon color', 'A colour for this section\'s circle.'], ar: ['لون الأيقونة', 'لون لدائرة هذا القسم.'] },
+  'sort': { en: ['Sort order', 'Original, by name or by type. Only the view changes.'], ar: ['ترتيب العناصر', 'الأصلي أو بالاسم أو بالنوع. العرض فقط يتغير.'] },
+  'names': { en: ['Names under icons', 'Writes each name under its circle.'], ar: ['الأسماء تحت الأيقونات', 'يكتب كل اسم تحت دائرته.'] },
+  'dock-mode': { en: ['Sections or pinned apps', 'What the circles at the bottom show.'], ar: ['الأقسام أو المثبتة', 'ما تعرضه الدوائر في الأسفل.'] },
+  'dock': { en: ['Bottom circles', 'Click to open; the dot marks the active one. Drag to swap, right-click for colour.'], ar: ['دوائر الأسفل', 'انقر للفتح، والنقطة تدل على النشط. اسحب للتبديل، والزر الأيمن للون.'] },
+  'dock-add': { en: ['Add (+)', 'Pins another program to the circles.'], ar: ['إضافة (+)', 'يثبّت برنامجاً آخر في الدوائر.'] },
+};

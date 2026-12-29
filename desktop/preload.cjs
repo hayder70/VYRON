@@ -14,12 +14,15 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   quit: () => ipcRenderer.invoke('vyron:quit'),
   openWeb: (url) => ipcRenderer.invoke('vyron:web', url),
   browse: (text, lang) => ipcRenderer.invoke('vyron:browse', text, lang),
+  fromLink: (link) => ipcRenderer.invoke('vyron:link', link),
   keep: (data) => ipcRenderer.invoke('vyron:keep', data),
   onPicture: (use) => {
     const listen = (_event, data) => use(data);
     ipcRenderer.on('vyron:picture', listen);
     return () => ipcRenderer.removeListener('vyron:picture', listen);
   },
+  windows: process.platform === 'win32',
+  desk: (action, lang) => ipcRenderer.invoke('vyron:desk', action, lang),
   reveal: (id) => ipcRenderer.invoke('vyron:reveal', id),
   cities: (name) => ipcRenderer.invoke('vyron:cities', name),
   sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),

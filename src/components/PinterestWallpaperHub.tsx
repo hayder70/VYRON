@@ -315,7 +315,10 @@ export function PinterestWallpaperHub({
     setWebLoading(true);
     setWebError(null);
     // A link to the picture itself is used at once, with or without the server.
-    if (await loadsAsPicture(trimmed)) {
+    if (desktop) {
+      const problem = await desktop.fromLink(trimmed);
+      if (!problem) return;
+    } else if (await loadsAsPicture(trimmed)) {
       const wp = linkWallpaper(trimmed);
       onSaveWallpaper(wp);
       onApplyWallpaper(wp);

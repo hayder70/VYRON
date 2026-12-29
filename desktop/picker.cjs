@@ -22,11 +22,12 @@ function privateHost(host) {
   const name = host.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
   if (name === 'localhost' || name.endsWith('.localhost') || name.endsWith('.local') || !name.includes('.') && !name.includes(':')) return true;
   if (name.endsWith('.lan') || name.endsWith('.internal') || name.endsWith('.home.arpa')) return true;
-  if (name.includes(':')) return name === '::' || name === '::1' || /^(fc|fd|fe[89ab]|::ffff:|64:ff9b:)/.test(name);
+  if (name.endsWith('.home') || name.endsWith('.localdomain')) return true;
+  if (name.includes(':')) return name === '::' || name === '::1' || /^(fc|fd|fe[89a-f]|ff|2002:|::ffff:|64:ff9b:)/.test(name);
   const ip = /^(\d+)\.(\d+)\.\d+\.\d+$/.exec(name);
   if (!ip) return false;
   const [a, b] = [Number(ip[1]), Number(ip[2])];
-  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)) || a >= 224;
 }
 
 /* The address if it is an ordinary public https one, otherwise null. */
@@ -139,6 +140,16 @@ async function offer(address, chosen) {
   }
 }
 
+/* A picture's link the person dropped or pasted on VYRON: fetched once, then kept like any other. */
+async function fromLink(link, show) {
+  if (!supported) return 'Picking from the web needs Windows 10 or later, or Linux.';
+  const url = publicUrl(link);
+  const data = url && (await fetchPicture(prepare(), url));
+  if (!data) return 'That link is not a picture';
+  await show(data);
+  return '';
+}
+
 function open(text, language, show) {
   if (!supported) return 'Picking from the web needs Windows 10 or later, or Linux.';
   prepare();
@@ -155,6 +166,8 @@ function open(text, language, show) {
       webPreferences: { partition: PARTITION, preload: path.join(__dirname, 'picker-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false, additionalArguments: [`--vyron-lang=${lang}`] },
     });
     const contents = picker.webContents;
+    // Pages get no side door to the home network through video-call connections.
+    contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     picker.on('closed', () => (picker = null));
     contents.setWindowOpenHandler(({ url }) => {
       const next = publicUrl(url);
@@ -225,4 +238,4 @@ function pictureFile(url) {
 
 const close = () => picker?.destroy();
 
-module.exports = { open, keep, pictureFile, close, publicUrl, privateHost, addressFor };
+module.exports = { fromLink, open, keep, pictureFile, close, publicUrl, privateHost, addressFor };

@@ -8,9 +8,13 @@ export interface PanelLook {
   accent?: string;
   /** 30 to 100. Unset: follows the transparency slider in settings. */
   opacity?: number;
+  /** Background blur in pixels, 0 to 40. Unset: the theme's own. */
+  blur?: number;
 }
 
 const KEY = 'vyron.panelLook.v1';
+/** A look of its own for one section; a section without one follows the shared look. */
+const SECTIONS = 'vyron.panelLook.sections.v1';
 const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 function clean(raw: Partial<PanelLook> | null): PanelLook {
@@ -18,6 +22,7 @@ function clean(raw: Partial<PanelLook> | null): PanelLook {
     bg: isHex(raw?.bg) ? raw.bg : undefined,
     accent: isHex(raw?.accent) ? raw.accent : undefined,
     opacity: Number.isFinite(raw?.opacity) ? Math.max(30, Math.min(100, raw!.opacity!)) : undefined,
+    blur: Number.isFinite(raw?.blur) ? Math.max(0, Math.min(40, raw!.blur!)) : undefined,
   };
 }
 
@@ -29,26 +34,44 @@ function load(): PanelLook {
   }
 }
 
+function loadSections(): Record<string, PanelLook> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SECTIONS) ?? 'null');
+    if (!raw || typeof raw !== 'object') return {};
+    return Object.fromEntries(Object.entries(raw as Record<string, Partial<PanelLook>>).map(([id, look]) => [id, clean(look)]));
+  } catch {
+    return {};
+  }
+}
+
 let current = load();
+let sections = loadSections();
 const listeners = new Set<() => void>();
 
-export function setPanelLook(next: PanelLook): void {
-  current = clean(next);
+/** With a section, only that section changes; an empty look gives it back to the shared one. */
+export function setPanelLook(next: PanelLook, section?: string): void {
+  const look = clean(next);
+  if (section) {
+    const rest = { ...sections };
+    if (Object.values(look).some((v) => v !== undefined)) rest[section] = look;
+    else delete rest[section];
+    sections = rest;
+  } else current = look;
   try {
-    localStorage.setItem(KEY, JSON.stringify(current));
+    localStorage.setItem(section ? SECTIONS : KEY, JSON.stringify(section ? sections : current));
   } catch {
     // Kept for this visit only.
   }
   listeners.forEach((notify) => notify());
 }
 
-export function usePanelLook(): PanelLook {
+export function usePanelLook(section?: string): PanelLook {
   return useSyncExternalStore(
     (notify) => {
       listeners.add(notify);
       return () => listeners.delete(notify);
     },
-    () => current,
+    () => (section ? (sections[section] ?? current) : current),
   );
 }
 
@@ -69,5 +92,6 @@ export function panelStyle(look: PanelLook): CSSProperties {
     style.color = text;
   }
   if (look.opacity !== undefined) style['--vyron-solid'] = String(look.opacity / 100);
+  if (look.blur !== undefined) style['--vyron-blur'] = `${look.blur}px`;
   return style as CSSProperties;
 }

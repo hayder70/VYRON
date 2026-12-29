@@ -35,6 +35,19 @@ export interface Library {
   showLabels: boolean;
   /** A colour of its own for a dock circle, by section or app id. */
   iconColors: Record<string, string>;
+  /** How a section's items are shown; unset is the order they were added or dragged into. */
+  sort?: Record<string, SortBy>;
+}
+
+export type SortBy = 'name' | 'type';
+
+const collator = new Intl.Collator(['ar', 'en'], { numeric: true, sensitivity: 'base' });
+
+/** The same list in, the same list out: ties are settled by name, then by id. */
+export function sortItems(items: LibraryItem[], by: SortBy | undefined): LibraryItem[] {
+  if (!by) return items;
+  const name = (a: LibraryItem, b: LibraryItem) => collator.compare(a.name, b.name) || a.id.localeCompare(b.id);
+  return [...items].sort(by === 'name' ? name : (a, b) => collator.compare(extensionOf(a.name), extensionOf(b.name)) || name(a, b));
 }
 
 const KEY = 'vyron.library.v1';
@@ -150,6 +163,7 @@ export function loadLibrary(): Library {
       custom,
       order: (Array.isArray(raw.order) ? raw.order : []).filter((s: unknown) => typeof s === 'string'),
       showLabels: raw.showLabels === true,
+      sort: Object.fromEntries(Object.entries((raw.sort ?? {}) as Record<string, unknown>).filter((e): e is [string, SortBy] => e[1] === 'name' || e[1] === 'type')),
       iconColors: Object.fromEntries(
         Object.entries((raw.iconColors ?? {}) as Record<string, unknown>).filter(
           (e): e is [string, string] => typeof e[1] === 'string' && /^#[0-9a-f]{6}$/i.test(e[1]),

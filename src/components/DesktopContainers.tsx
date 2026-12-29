@@ -299,7 +299,7 @@ function SpatialOrbNode({
     const width = node.current?.offsetWidth;
     if (width && width !== nodeWidth) setNodeWidth(width);
   });
-  const Icon = KIND_ICON[group.kind];
+  const Icon = KIND_ICON[group.kind] ?? Watch;
   const onAccent = getReadableOnAccent(accent);
 
   const itemCount =
@@ -420,6 +420,7 @@ function SpatialOrbNode({
           onPointerDown={handleOrbPointerDown}
           onPointerMove={handleOrbPointerMove}
           onPointerUp={handleOrbPointerUp}
+          data-help={group.kind === 'companion' ? 'focus-timer' : undefined}
           className={`vyron-orbit-node flex h-[48px] items-center gap-2.5 rounded-full pr-4 pl-2 ${
             layoutLocked ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
           } ${isExpanded ? 'vyron-orbit-node-active scale-[1.04]' : ''}`}

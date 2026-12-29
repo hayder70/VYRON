@@ -433,3 +433,9 @@ body { font-variant-numeric: tabular-nums; }
 :root[data-perf='low'] .vyron-glass { background: rgba(var(--vyron-bg-rgb), 0.94); }
 
 .vyron-glass.vyron-context { position: fixed; background: rgba(var(--vyron-bg-rgb), 0.97); }
+
+/* Thin scrollbars that show only under the pointer. */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+*:hover::-webkit-scrollbar-thumb, *:focus-within::-webkit-scrollbar-thumb { background: rgba(var(--vyron-border-rgb), 0.24); }

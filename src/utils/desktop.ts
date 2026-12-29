@@ -21,9 +21,12 @@ interface Bridge {
   quit: () => Promise<void>;
   openWeb: (url: string) => Promise<string>;
   browse: (text: string, lang: 'en' | 'ar') => Promise<string>;
+  fromLink: (link: string) => Promise<string>;
   keep: (data: string) => Promise<string | null>;
   onPicture: (use: (data: string) => void) => () => void;
   reveal: (id: string) => Promise<void>;
+  windows: boolean;
+  desk: (action: 'new-folder' | 'open-desktop' | 'display' | 'personalize', lang: 'en' | 'ar') => Promise<boolean>;
   cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
   sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }

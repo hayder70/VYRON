@@ -6,10 +6,12 @@ import {
   classify,
   makeThumbnail,
   newId,
+  sortItems,
+  type SortBy,
   type Library,
   type LibraryItem,
 } from '../utils/library';
-import { panelStyle, usePanelLook, type PanelLook } from '../utils/panelLook';
+import { panelStyle, setPanelLook, usePanelLook, type PanelLook } from '../utils/panelLook';
 import { PanelLookControl } from './PanelLookControl';
 import type { StudioLang } from '../types/vyron';
 
@@ -47,9 +49,10 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const sections = allSections(library);
   const section = sections.find((s) => s.id === sectionId) ?? sections[0];
-  const items = library.items.filter((i) => i.section === section.id);
+  const items = sortItems(library.items.filter((i) => i.section === section.id), library.sort?.[section.id]);
   const isCustom = library.custom.some((c) => c.id === section.id);
-  const saved = usePanelLook();
+  const saved = usePanelLook(section.id);
+  const [confirming, setConfirming] = useState(false);
   const [hovered, setHovered] = useState<PanelLook | null>(null);
   const [styling, setStyling] = useState(false);
   const look = { ...saved, ...hovered };
@@ -64,7 +67,10 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
   const latest = useRef(library);
   latest.current = library;
 
-  useEffect(() => setSelected([]), [section.id]);
+  useEffect(() => {
+    setSelected([]);
+    setConfirming(false);
+  }, [section.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -217,7 +223,7 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" aria-expanded={styling} onClick={() => setStyling(!styling)} className={`${toolButton} ${styling ? 'vyron-accent-ring vyron-accent-soft' : ''}`}>
+          <button type="button" aria-expanded={styling} onClick={() => setStyling(!styling)} data-help="look" className={`${toolButton} ${styling ? 'vyron-accent-ring vyron-accent-soft' : ''}`}>
             <Eye className="h-3.5 w-3.5" style={tint} />
             {t('Look', 'المظهر')}
           </button>
@@ -227,9 +233,9 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
         </div>
       </header>
 
-      {styling && <PanelLookControl look={saved} onPreview={setHovered} lang={lang} />}
+      {styling && <PanelLookControl key={section.id} section={section.id} look={saved} onPreview={setHovered} lang={lang} />}
 
-      <nav className="vyron-hairline flex flex-wrap gap-x-1 gap-y-2 border-b">
+      <nav data-help="tabs" className="vyron-hairline flex flex-wrap gap-x-1 gap-y-2 border-b">
         {tabs.map((s) => (
           <button
             key={s.id}
@@ -271,13 +277,14 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
         <button
           type="button"
           onClick={() => (desktop ? void desktop.pick(section.id === 'windows' || section.id === 'ai' ? 'program' : 'file').then(addEntries) : fileInput.current?.click())}
+          data-help="add-files"
           className={toolButton}
         >
           <Upload className="h-3.5 w-3.5" style={tint} />
           {desktop && (section.id === 'windows' || section.id === 'ai') ? t('Add programs', 'إضافة برامج') : t('Add files', 'إضافة ملفات')}
         </button>
         {desktop && (
-          <button type="button" onClick={() => void desktop?.pick('folder').then(addEntries)} className={toolButton}>
+          <button type="button" onClick={() => void desktop?.pick('folder').then(addEntries)} data-help="add-folder" className={toolButton}>
             <FolderIcon className="h-3.5 w-3.5" style={tint} />
             {t('Add folder', 'إضافة مجلد')}
           </button>
@@ -292,11 +299,11 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
             e.target.value = '';
           }}
         />
-        <button type="button" onClick={autoArrange} className={toolButton}>
+        <button type="button" onClick={autoArrange} data-help="auto-sort" className={toolButton}>
           <Wand2 className="h-3.5 w-3.5" style={tint} />
           {t('Auto-sort', 'فرز تلقائي')}
         </button>
-        <button type="button" onClick={addSection} className={toolButton}>
+        <button type="button" onClick={addSection} data-help="new-section" className={toolButton}>
           <FolderPlus className="h-3.5 w-3.5" style={tint} />
           {t('New section', 'قسم جديد')}
         </button>
@@ -314,18 +321,41 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
           value={isCustom ? section.title : ''}
           disabled={!isCustom}
           onChange={(e) => renameSection(e.target.value)}
+          data-help="section-name"
           placeholder={t('Section name', 'اسم القسم')}
           aria-label={t('Section name', 'اسم القسم')}
           className="vyron-inner-surface vyron-text-primary h-8 w-28 rounded-lg px-3 text-[11.5px] outline-none disabled:opacity-40"
         />
-        <button type="button" onClick={deleteSection} disabled={!isCustom} className={`${toolButton} ms-auto disabled:cursor-default disabled:opacity-40`}>
+        <button type="button" onClick={() => setConfirming(true)} data-help="delete-section" disabled={!isCustom} className={`${toolButton} ms-auto disabled:cursor-default disabled:opacity-40`}>
           <Trash2 className="h-3.5 w-3.5" />
           {t('Delete section', 'حذف القسم')}
         </button>
       </div>
 
+      {confirming && isCustom && (
+        <div role="alertdialog" aria-label={t('Delete section', 'حذف القسم')} className="vyron-inner-surface vyron-text-primary flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-[11.5px]">
+          <span className="me-auto">
+            {t('Delete', 'حذف')} <bdi>{section.title}</bdi>{t('? Its items move to Files.', '؟ تنتقل عناصره إلى الملفات.')}
+          </span>
+          <button type="button" autoFocus onClick={() => setConfirming(false)} className={toolButton}>
+            {t('Cancel', 'إلغاء')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirming(false);
+              setPanelLook({}, section.id);
+              deleteSection();
+            }}
+            className={`${toolButton} !text-rose-300`}
+          >
+            {t('Delete section', 'حذف القسم')}
+          </button>
+        </div>
+      )}
+
       <div
-        title={t('Drag an item to reorder it or onto a circle to move it. Drag circles or section names to swap them.', 'اسحب العنصر لترتيبه أو إلى دائرة لنقله. اسحب الدوائر أو أسماء الأقسام لتبديل أماكنها.')}
+        data-help="drop-zone"
         className={`vyron-hairline grid min-h-[200px] flex-1 grid-cols-[repeat(auto-fill,minmax(108px,1fr))] gap-2.5 overflow-y-auto rounded-xl border border-dashed p-2 ${items.length ? 'content-start' : 'place-content-stretch'}`}
       >
         {items.map((item) => {
@@ -336,9 +366,12 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
               key={item.id}
               draggable
               onDragStart={(e) => e.dataTransfer.setData(DRAG_TYPE, dragIds(item.id).join(','))}
+              data-target={item.target}
+              data-name={item.name}
               onDrop={(e) => {
                 const ids = e.dataTransfer.getData(DRAG_TYPE).split(',');
-                if (!ids[0] || ids.includes(item.id)) return;
+                // A sorted view has no places to drag into.
+                if (library.sort?.[section.id] || !ids[0] || ids.includes(item.id)) return;
                 e.preventDefault();
                 e.stopPropagation();
                 // Take the other's place: before it when coming from later, after it when coming from earlier.
@@ -416,6 +449,7 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
 
       <div className="vyron-hairline flex flex-wrap items-center gap-1.5 border-t pt-3">
         <span className="vyron-text-muted text-[11px]">{t('Position', 'المكان')}</span>
+        <span data-help="position" className="flex gap-1">
         {([-1, 1] as const).map((step) => {
           const other = sections[sections.indexOf(section) + step];
           const Arrow = (step < 0) !== ar ? ChevronLeft : ChevronRight;
@@ -432,20 +466,41 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
             </button>
           );
         })}
-        <button type="button" onClick={() => onPickColor(section.id)} className={toolButton}>
+        </span>
+        <button type="button" onClick={() => onPickColor(section.id)} data-help="icon-color" className={toolButton}>
           <span className="h-3.5 w-3.5 rounded-full" style={{ background: library.iconColors[section.id] ?? accent }} />
           {t('Icon color', 'لون الأيقونة')}
         </button>
-        <button type="button" onClick={() => onChange({ ...library, order: [] })} className={toolButton}>
-          {t('Original order', 'الترتيب الأصلي')}
-        </button>
-        <button type="button" role="switch" aria-checked={library.showLabels} onClick={() => onChange({ ...library, showLabels: !library.showLabels })} className="vyron-text-primary flex cursor-pointer items-center gap-2 px-1 text-[11.5px]">
+        {library.order.length > 0 && (
+          <button type="button" onClick={() => onChange({ ...library, order: [] })} className={toolButton}>
+            {t('Reset places', 'الأماكن الأصلية')}
+          </button>
+        )}
+        <select
+          value={library.sort?.[section.id] ?? ''}
+          onChange={(e) => {
+            const sort = { ...library.sort };
+            if (e.target.value) sort[section.id] = e.target.value as SortBy;
+            else delete sort[section.id];
+            onChange({ ...library, sort });
+          }}
+          aria-label={t('Sort order', 'ترتيب العناصر')}
+          data-help="sort"
+          className={toolButton}
+        >
+          {([['', t('Original order', 'الترتيب الأصلي')], ['name', t('By name', 'بالاسم')], ['type', t('By type', 'بالنوع')]] as const).map(([value, label]) => (
+            <option key={value} value={value} className="bg-slate-900 text-white">
+              {label}
+            </option>
+          ))}
+        </select>
+        <button type="button" role="switch" data-help="names" aria-checked={library.showLabels} onClick={() => onChange({ ...library, showLabels: !library.showLabels })} className="vyron-text-primary flex cursor-pointer items-center gap-2 px-1 text-[11.5px]">
           <span dir="ltr" className="vyron-inner-surface flex h-4 w-7 items-center rounded-full p-0.5" style={library.showLabels ? { background: accent } : undefined}>
             <span className={`h-3 w-3 rounded-full bg-white transition-transform ${library.showLabels ? 'translate-x-3' : ''}`} />
           </span>
           {t('Names under icons', 'الأسماء تحت الأيقونات')}
         </button>
-        <span role="group" aria-label={t('Dock circles show', 'دوائر الشريط تعرض')} title={t('Dock circles show', 'دوائر الشريط تعرض')} className="vyron-inner-surface ms-auto flex items-center gap-0.5 rounded-xl p-0.5">
+        <span role="group" aria-label={t('Dock circles show', 'دوائر الشريط تعرض')} data-help="dock-mode" className="vyron-inner-surface ms-auto flex items-center gap-0.5 rounded-xl p-0.5">
         {(['sections', 'apps'] as const).map((mode) => (
           <button
             key={mode}
