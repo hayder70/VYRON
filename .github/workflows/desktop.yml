@@ -24,6 +24,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $done = 0
           foreach ($setup in Get-ChildItem desktop/out/*.exe) {
             Write-Host "== $($setup.Name)"
             Start-Process $setup.FullName -ArgumentList '/S' -Wait
@@ -38,14 +39,17 @@ jobs:
             Get-Process VYRON | Stop-Process -Force
             Start-Sleep -Seconds 3
             # Reported, not enforced: what a build machine's taskbar does may differ from a desk's.
-            try { ./desktop/taskbar-check.ps1 -Exe $exe.FullName } catch { Write-Host "taskbar: could not check: $_" }
+            pwsh -NoProfile -File desktop/taskbar-check.ps1 -Exe $exe.FullName
+            $global:LASTEXITCODE = 0
             Start-Sleep -Seconds 3
             $remove = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
             Start-Process $remove.FullName -ArgumentList '/S' -Wait
             Start-Sleep -Seconds 15
             if (Test-Path $exe.FullName) { throw 'VYRON.exe is still there after uninstalling' }
             Write-Host 'installed, ran for 15 seconds, uninstalled'
+            $done++
           }
+          if ($done -ne 2) { throw "only $done installer(s) were tested" }
       - name: One file per Windows version
         shell: bash
         run: |
