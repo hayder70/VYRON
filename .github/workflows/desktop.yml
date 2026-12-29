@@ -33,7 +33,7 @@ jobs:
             $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'VYRON.lnk'
             $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\VYRON.lnk"
             $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-            $starts = { (Get-ItemProperty $run).'com.urukarc7.vyron.desktop' }
+            $starts = { (Get-ItemProperty $run -ErrorAction SilentlyContinue).'com.urukarc7.vyron.desktop' }
             if (Test-Path $desk) { throw 'a desktop shortcut was made without being asked' }
             if (-not (Test-Path $menu)) { throw 'no Start menu shortcut' }
             if (& $starts) { throw 'start-up was registered without being asked' }
