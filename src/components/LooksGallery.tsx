@@ -3,11 +3,11 @@ import { Check, X } from 'lucide-react';
 import { PRESETS, WALLPAPERS } from '../types/vyron';
 
 /** Complete looks side by side: picture, colours, icons, clock and dock in one click. */
-export function LooksGallery({ lang, activeId, calm, onCalm, onPick, onClose }: {
+export function LooksGallery({ lang, activeId, clean, onClean, onPick, onClose }: {
   lang: 'en' | 'ar';
   activeId: string | null;
-  calm: boolean;
-  onCalm: (next: boolean) => void;
+  clean: boolean;
+  onClean: (next: boolean) => void;
   onPick: (presetId: string) => void;
   onClose: () => void;
 }) {
@@ -30,9 +30,9 @@ export function LooksGallery({ lang, activeId, calm, onCalm, onPick, onClose }: 
     >
       <header className="flex items-center gap-3">
         <h2 className="vyron-text-primary me-auto text-[14px] font-semibold">{ar ? 'المظاهر' : 'Looks'}</h2>
-        <button type="button" role="switch" aria-checked={calm} onClick={() => onCalm(!calm)} className="vyron-inner-surface vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px]">
-          <Check className={`h-3.5 w-3.5 ${calm ? '' : 'opacity-20'}`} />
-          {ar ? 'شاشة هادئة (بلا الدوائر السفلية)' : 'Calm screen (no bottom circles)'}
+        <button type="button" role="switch" aria-checked={clean} onClick={() => onClean(!clean)} className="vyron-inner-surface vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px]">
+          <Check className={`h-3.5 w-3.5 ${clean ? '' : 'opacity-20'}`} />
+          {ar ? 'شاشة نظيفة (الساعة وأيقونات الأسفل فقط)' : 'Clean screen (clock and bottom icons only)'}
         </button>
         <button ref={close} type="button" onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'} className="vyron-inner-surface vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full">
           <X className="h-3.5 w-3.5" />

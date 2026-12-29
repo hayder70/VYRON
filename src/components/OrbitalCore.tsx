@@ -717,7 +717,7 @@ export function OrbitalCore({
           {/* Calm Mode Horizon Switcher & Intent Triggers (shown on clock modes) */}
           {!isTimerMode && !isStopwatchMode && (
             <>
-              <div className="mt-3 flex items-center gap-5">
+              <div data-clock-extra className="mt-3 flex items-center gap-5">
                 {(
                   [
                     ['overview', 'Space'],
@@ -756,7 +756,7 @@ export function OrbitalCore({
                 })}
               </div>
 
-              <div className="mt-5 flex items-center gap-2">
+              <div data-clock-extra className="mt-5 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onOpenLauncher}

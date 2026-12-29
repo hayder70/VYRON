@@ -1,5 +1,5 @@
 name: desktop installers
-# Commit subjects start with the version ("1.8.0 - ..."), so each run in Actions shows which version it built.
+# Commit subjects start with the version ("1.9.0 - ..."), so each run in Actions shows which version it built.
 on:
   push:
     branches: [main]
@@ -57,16 +57,16 @@ jobs:
         run: |
           # 7 and 8 share a build, as do 10 and 11.
           cd desktop/out
-          for v in 7 8; do cp VYRON-Setup-1.8.0-Windows7-8.exe "VYRON-Setup-1.8.0-Windows$v.exe"; done
-          for v in 10 11; do cp VYRON-Setup-1.8.0-Windows10-11.exe "VYRON-Setup-1.8.0-Windows$v.exe"; done
+          for v in 7 8; do cp VYRON-Setup-1.9.0-Windows7-8.exe "VYRON-Setup-1.9.0-Windows$v.exe"; done
+          for v in 10 11; do cp VYRON-Setup-1.9.0-Windows10-11.exe "VYRON-Setup-1.9.0-Windows$v.exe"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.8.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.8.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.8.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.8.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -114,7 +114,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: desktop-v1.8.0
+          TAG: desktop-v1.9.0
         run: |
           cd files
           sha256sum * > SHA256SUMS.txt
@@ -123,12 +123,12 @@ jobs:
 
           | System | File |
           |---|---|
-          | Windows 11 | `VYRON-Setup-1.8.0-Windows11.exe` |
-          | Windows 10 (64-bit) | `VYRON-Setup-1.8.0-Windows10.exe` |
-          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.8.0-Windows8.exe` |
-          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.8.0-Windows7.exe` |
-          | Debian / Ubuntu | `vyron_1.8.0_amd64.deb` |
-          | Other Linux | `VYRON-1.8.0-x86_64.AppImage` |
+          | Windows 11 | `VYRON-Setup-1.9.0-Windows11.exe` |
+          | Windows 10 (64-bit) | `VYRON-Setup-1.9.0-Windows10.exe` |
+          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.9.0-Windows8.exe` |
+          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.9.0-Windows7.exe` |
+          | Debian / Ubuntu | `vyron_1.9.0_amd64.deb` |
+          | Other Linux | `VYRON-1.9.0-x86_64.AppImage` |
 
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
           - New: a Looks gallery (picture, colours, icons and clock in one click, with undo) and a calm screen; the slow ambient animations now run only on High performance, so the screen is no longer redrawn while idle.
@@ -138,5 +138,5 @@ jobs:
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.8.0" --notes-file ../notes.md
+            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.9.0" --notes-file ../notes.md
           fi

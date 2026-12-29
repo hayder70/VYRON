@@ -442,7 +442,5 @@ body { font-variant-numeric: tabular-nums; }
 *:hover::-webkit-scrollbar-thumb, *:focus-within::-webkit-scrollbar-thumb { background: rgba(var(--vyron-border-rgb), 0.24); }
 
 /* Calm screen: only the clock and the sections. The circles come back with the same switch. */
-:root[data-calm] [aria-label="VYRON Orbital Perimeter Rail"],
-:root[data-calm] [aria-label="VYRON Corner Arc"],
-:root[data-calm] .vyron-orbit-slow,
-:root[data-calm] .vyron-ambient-beam { display: none; }
+:root[data-clean] [data-clock-extra],
+:root[data-clean] .vyron-ambient-beam { display: none; }

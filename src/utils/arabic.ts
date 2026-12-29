@@ -42,6 +42,7 @@ export const ARABIC: Record<string, string> = {
   "Show background": "إظهار الخلفية",
   "Clocks": "الساعات",
   "Library": "المكتبة",
+  "Looks": "المظاهر",
   "Images & Web": "الصور والويب",
   "Add Orbital Group": "إضافة مجموعة",
   "Pin / Lock all positions": "تثبيت كل الأماكن",

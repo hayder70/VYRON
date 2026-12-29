@@ -757,15 +757,24 @@ export default function App() {
 
   // ===== LOOKS =====
   const [looksOpen, setLooksOpen] = useState(false);
-  const [calm, setCalm] = useState(() => localStorage.getItem('vyron.calm.v1') === '1');
+  // Read before the effect below writes the choice down.
+  const [firstClean] = useState(() => localStorage.getItem('vyron.clean.v1') === null);
+  // Clean screen (the default): only the clock and the bottom icons. Everything else is in the right-click menu.
+  const [clean, setClean] = useState(() => localStorage.getItem('vyron.clean.v1') !== '0');
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-calm', calm);
+    document.documentElement.toggleAttribute('data-clean', clean);
     try {
-      localStorage.setItem('vyron.calm.v1', calm ? '1' : '0');
+      localStorage.setItem('vyron.clean.v1', clean ? '1' : '0');
     } catch {
       // Kept for this visit only.
     }
-  }, [calm]);
+  }, [clean]);
+  // The first time, sections left open are closed (nothing is removed) and the menu is pointed out.
+  useEffect(() => {
+    if (!firstClean) return;
+    setSectionOpen(null, false);
+    showToast(studioLang === 'ar' ? 'انقر بالزر الأيمن على الشاشة لكل الخيارات' : 'Right-click the screen for everything else');
+  }, []);
 
   // ===== PRESETS AND HELP =====
   const [helpOpen, setHelpOpen] = useState(false);
@@ -1644,7 +1653,7 @@ export default function App() {
 
       {/* 2. Whisper Corner Chrome (Draggable Logo + Quick Lock/Pin Button) */}
       <FloatingTopBar
-        visible={chrome.topBar}
+        visible={chrome.topBar && !clean}
         zone={zone}
         accent={activeTheme.accent}
         violet={activeTheme.violet}
@@ -1730,7 +1739,7 @@ export default function App() {
       <DesktopContainers
         clockSide={activeTheme.clockPosition}
         clockScale={activeTheme.clockScale}
-        groups={groups.filter((g) => !g.open)}
+        groups={clean && !activeGroupId ? [] : groups.filter((g) => !g.open)}
         onKeepOpen={(id) => setSectionOpen(id, true)}
         activeGroupId={activeGroupId}
         zone={zone}
@@ -2107,7 +2116,12 @@ export default function App() {
           { label: 'Arrange', labelAr: 'ترتيب', run: () => handleArrangeGrid() },
           { label: openAll ? 'Close all sections' : 'Show all sections', labelAr: openAll ? 'إغلاق كل الأقسام' : 'إظهار كل الأقسام', run: () => setSectionOpen(null, !openAll) },
           { label: 'New section', labelAr: 'قسم جديد', run: () => setModal({ type: 'new-group' }) },
+          { label: 'Library', labelAr: 'المكتبة', run: () => setOpenSection('windows') },
           { label: 'Looks', labelAr: 'المظاهر', run: () => setLooksOpen(true) },
+          { label: 'Clocks', labelAr: 'الساعات', run: () => setClocksOpen(true) },
+          { label: 'Weather', labelAr: 'الطقس', run: () => setWeatherOpen(true) },
+          { label: activeTheme.layoutLocked ? 'Unlock positions' : 'Lock positions', labelAr: activeTheme.layoutLocked ? 'فك تثبيت الأماكن' : 'تثبيت الأماكن', run: () => handleUpdateTheme({ layoutLocked: !theme.layoutLocked }) },
+          { label: clean ? 'Show all buttons' : 'Clean screen', labelAr: clean ? 'إظهار كل الأزرار' : 'شاشة نظيفة', run: () => setClean(!clean) },
           { label: 'Change wallpaper', labelAr: 'تغيير الخلفية', run: () => setWallpaperHubOpen(true) },
           ...(desktop?.windows
             ? [
@@ -2125,8 +2139,8 @@ export default function App() {
         <LooksGallery
           lang={studioLang}
           activeId={activePresetId}
-          calm={calm}
-          onCalm={setCalm}
+          clean={clean}
+          onClean={setClean}
           onPick={(id) => {
             const before = theme;
             handleApplyPreset(id);
