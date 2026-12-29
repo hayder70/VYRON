@@ -27,6 +27,8 @@ jobs:
           $done = 0
           foreach ($setup in Get-ChildItem desktop/out/*.exe) {
             Write-Host "== $($setup.Name)"
+            # Each installer starts like on a fresh computer: nothing left from the one before (test machine only).
+            Remove-Item "$env:APPDATA\VYRON Desktop" -Recurse -Force -ErrorAction SilentlyContinue
             Start-Process $setup.FullName -ArgumentList '/S' -Wait
             $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter VYRON.exe | Select-Object -First 1
             if (-not $exe) { throw 'VYRON.exe was not installed' }

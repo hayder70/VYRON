@@ -90,7 +90,7 @@ try {
   const nodeId = (await send('DOM.querySelector', { nodeId: root, selector: '#probe' })).result.nodeId;
   await send('DOM.setFileInputFiles', { nodeId, files });
   const added = JSON.parse(await js(`window.vyronDesktop.add([...document.getElementById('probe').files]).then(JSON.stringify)`));
-  if (added.length !== files.length) throw new Error(`added ${added.length} of ${files.length}`);
+  if (added.length !== files.length) throw new Error(`added ${added.length} of ${files.length} (the page held ${await js(`document.getElementById('probe').files.length`)})`);
   for (const item of added) {
     const before = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8').length : 0;
     const problem = await js(`window.vyronDesktop.open('${item.id}')`);
