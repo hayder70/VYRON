@@ -13,6 +13,7 @@ import { AddSite } from './components/AddSite';
 import { PictureEditor } from './components/PictureEditor';
 import { DesktopMenu } from './components/DesktopMenu';
 import { HelpDrawer, HelpTip } from './components/Help';
+import { LooksGallery } from './components/LooksGallery';
 import { loadZone, switchMode } from './utils/modes';
 import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
@@ -753,6 +754,18 @@ export default function App() {
     }
     showToast(`Mode: ${z === 'overview' ? 'Space' : z === 'creative' ? 'Studio' : 'Focus'}`);
   };
+
+  // ===== LOOKS =====
+  const [looksOpen, setLooksOpen] = useState(false);
+  const [calm, setCalm] = useState(() => localStorage.getItem('vyron.calm.v1') === '1');
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-calm', calm);
+    try {
+      localStorage.setItem('vyron.calm.v1', calm ? '1' : '0');
+    } catch {
+      // Kept for this visit only.
+    }
+  }, [calm]);
 
   // ===== PRESETS AND HELP =====
   const [helpOpen, setHelpOpen] = useState(false);
@@ -1674,6 +1687,7 @@ export default function App() {
         onToggleOpenAll={() => setSectionOpen(null, !openAll)}
         onToggleWeather={() => setWeatherOpen((open) => !open)}
         onHelp={() => setHelpOpen(true)}
+        onLooks={() => setLooksOpen(true)}
         onExportPreset={() => {
           exportPreset();
           showToast(studioLang === 'ar' ? 'الملف يحتوي أسماء ما ثبّته، لا الملفات نفسها' : 'The file holds the names of what you pinned, not the files');
@@ -1759,6 +1773,7 @@ export default function App() {
         visible={chrome.launcher}
         lang={studioLang}
         commands={[
+          { id: 'cmd-looks', label: 'Looks', run: () => setLooksOpen(true) },
           { id: 'cmd-library', label: 'Library', run: () => setOpenSection('windows') },
           { id: 'cmd-clocks', label: 'Clocks', run: () => setClocksOpen(true) },
           { id: 'cmd-weather', label: 'Weather', run: () => setWeatherOpen(true) },
@@ -2092,6 +2107,7 @@ export default function App() {
           { label: 'Arrange', labelAr: 'ترتيب', run: () => handleArrangeGrid() },
           { label: openAll ? 'Close all sections' : 'Show all sections', labelAr: openAll ? 'إغلاق كل الأقسام' : 'إظهار كل الأقسام', run: () => setSectionOpen(null, !openAll) },
           { label: 'New section', labelAr: 'قسم جديد', run: () => setModal({ type: 'new-group' }) },
+          { label: 'Looks', labelAr: 'المظاهر', run: () => setLooksOpen(true) },
           { label: 'Change wallpaper', labelAr: 'تغيير الخلفية', run: () => setWallpaperHubOpen(true) },
           ...(desktop?.windows
             ? [
@@ -2105,6 +2121,20 @@ export default function App() {
       />
 
       <HelpTip lang={studioLang} />
+      {looksOpen && (
+        <LooksGallery
+          lang={studioLang}
+          activeId={activePresetId}
+          calm={calm}
+          onCalm={setCalm}
+          onPick={(id) => {
+            const before = theme;
+            handleApplyPreset(id);
+            showToast(studioLang === 'ar' ? 'تم تطبيق المظهر' : 'Look applied', () => setTheme(before));
+          }}
+          onClose={() => setLooksOpen(false)}
+        />
+      )}
       {helpOpen && <HelpDrawer lang={studioLang} onClose={() => setHelpOpen(false)} />}
       <input
         ref={presetInput}

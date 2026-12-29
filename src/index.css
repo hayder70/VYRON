@@ -286,12 +286,13 @@ body,
   }
 }
 
-.vyron-orbit-slow {
+:root[data-perf="high"] .vyron-orbit-slow {
   animation: vyron-orbit-rotate 90s linear infinite;
   transform-origin: center;
 }
 
-.vyron-ambient-beam {
+/* Constant motion redraws the whole screen every frame, so only "High" performance has it. */
+:root[data-perf="high"] .vyron-ambient-beam {
   animation: vyron-horizon-breathe 12s ease-in-out infinite;
 }
 
@@ -439,3 +440,9 @@ body { font-variant-numeric: tabular-nums; }
 *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
 *::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 *:hover::-webkit-scrollbar-thumb, *:focus-within::-webkit-scrollbar-thumb { background: rgba(var(--vyron-border-rgb), 0.24); }
+
+/* Calm screen: only the clock and the sections. The circles come back with the same switch. */
+:root[data-calm] [aria-label="VYRON Orbital Perimeter Rail"],
+:root[data-calm] [aria-label="VYRON Corner Arc"],
+:root[data-calm] .vyron-orbit-slow,
+:root[data-calm] .vyron-ambient-beam { display: none; }

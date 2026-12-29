@@ -19,6 +19,7 @@ import {
   Plus,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
   Unlock,
 } from 'lucide-react';
 import { BrandLogo, type BrandingMode } from './BrandLogo';
@@ -28,6 +29,7 @@ import type { WindowPosition, WorkspaceZone } from '../types/vyron';
 interface FloatingTopBarProps {
   onToggleWeather: () => void;
   onHelp: () => void;
+  onLooks: () => void;
   onExportPreset: () => void;
   onImportPreset: () => void;
   onUndoImport?: () => void;
@@ -75,6 +77,7 @@ interface FloatingTopBarProps {
 export function FloatingTopBar({
   onToggleWeather,
   onHelp,
+  onLooks,
   onExportPreset,
   onImportPreset,
   onUndoImport,
@@ -231,6 +234,7 @@ export function FloatingTopBar({
           accent={accent}
           dot={editMode || desktopView || clocksBusy}
           items={[
+            { id: 'looks', label: ar ? 'المظاهر' : 'Looks', icon: Sparkles, run: onLooks },
             { id: 'all', label: ar ? 'إظهار الكل' : 'Show all', icon: LayoutList, on: openAll, run: onToggleOpenAll },
             { id: 'arrange', label: ar ? 'ترتيب' : 'Arrange', icon: RotateCcw, run: onArrange },
             { id: 'desktop', label: ar ? 'وضع سطح المكتب' : 'Desktop view', icon: Monitor, on: desktopView, run: onToggleDesktopView },
