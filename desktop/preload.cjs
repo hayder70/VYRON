@@ -25,8 +25,11 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   browse: (text, lang) => ipcRenderer.invoke('vyron:browse', text, lang),
   fromLink: (link) => ipcRenderer.invoke('vyron:link', link),
   keep: (data) => ipcRenderer.invoke('vyron:keep', data),
+  use: (action, data, style, source) => ipcRenderer.invoke('vyron:use', action, data, style, source),
+  capture: (choice, options) => ipcRenderer.invoke('vyron:capture', choice, options),
+  ref: (op) => ipcRenderer.invoke('vyron:ref', op),
   onPicture: (use) => {
-    const listen = (_event, data) => use(data);
+    const listen = (_event, data, source) => use(data, source);
     ipcRenderer.on('vyron:picture', listen);
     return () => ipcRenderer.removeListener('vyron:picture', listen);
   },

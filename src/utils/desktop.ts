@@ -23,12 +23,13 @@ interface Bridge {
   wake: () => Promise<void>;
   state: (next: { lang: 'en' | 'ar'; zone: string; accent: string; timeZone: string }) => Promise<{ paused: boolean }>;
   startup: (on?: boolean) => Promise<boolean>;
-  onCommand: (use: (name: 'widgets' | 'settings' | 'layout' | 'paused', value?: unknown) => void) => () => void;
+  onCommand: (use: (name: 'widgets' | 'settings' | 'layout' | 'paused' | 'background', value?: unknown) => void) => () => void;
   openWeb: (url: string) => Promise<string>;
   browse: (text: string, lang: 'en' | 'ar') => Promise<string>;
   fromLink: (link: string) => Promise<string>;
   keep: (data: string) => Promise<string | null>;
-  onPicture: (use: (data: string) => void) => () => void;
+  onPicture: (use: (data: string, source: string) => void) => () => void;
+  use: (action: 'workspace' | 'wallpaper' | 'save' | 'undo', data?: string, style?: string | { w: number; h: number }, source?: string) => Promise<{ ok: boolean; windows?: boolean } | null>;
   reveal: (id: string) => Promise<void>;
   windows: boolean;
   desk: (action: 'new-folder' | 'open-desktop' | 'display' | 'personalize', lang: 'en' | 'ar') => Promise<boolean>;

@@ -56,12 +56,23 @@ async function tryRealSites(js, pages) {
     if (button) {
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...button, button: 'left', clickCount: 1 });
     }
-    let editor = false;
-    for (let i = 0; button && i < 30 && !editor; i++) {
-      await sleep(1000);
-      editor = await js(`!!document.querySelector('[data-vyron-preview]')`);
+    // The button opens the menu of choices; "Edit image first" leads to the editor.
+    let menu;
+    for (let i = 0; button && i < 30 && !menu; i++) {
+      await sleep(500);
+      menu = (await pages()).find((x) => x.url.startsWith('app://vyron/actions.html'));
     }
-    console.log(`${site}: picture ${spot ? 'found' : 'none'}, button ${button ? 'shown' : 'missing'}, editor ${editor ? 'OPENED' : 'did not open'}`);
+    let editor = false;
+    if (menu) {
+      const choices = new WebSocket(menu.webSocketDebuggerUrl);
+      await new Promise((r) => (choices.onopen = r));
+      for (let i = 0; i < 30 && !editor; i++) {
+        choices.send(JSON.stringify({ id: i + 1, method: 'Runtime.evaluate', params: { expression: `document.querySelector('[data-choice="edit"]:not(:disabled)')?.click()` } }));
+        await sleep(1000);
+        editor = await js(`!!document.querySelector('[data-vyron-preview]')`);
+      }
+    }
+    console.log(`${site}: picture ${spot ? 'found' : 'none'}, button ${button ? 'shown' : 'missing'}, menu ${menu ? 'shown' : 'missing'}, editor ${editor ? 'OPENED' : 'did not open'}`);
     if (editor) await js(`[...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.trim() === 'Cancel')?.click()`);
     ws.close();
   }
@@ -112,6 +123,34 @@ try {
   console.log('icons:', await js(`JSON.stringify(JSON.parse(localStorage.getItem('vyron_2050_groups_v6')).flatMap((g) => [...(g.files ?? []), ...(g.apps ?? [])]).filter((i) => i.target).slice(0, 8).map((i) => [i.name, !!i.image]))`));
   console.log('window:', await js(`JSON.stringify({ y: screenY, h: outerHeight, screen: screen.height, avail: screen.availHeight })`));
   await tryRealSites(js, pages).catch((e) => console.log('real sites: could not check:', e.message));
+
+  // A floating picture, and the real Windows wallpaper set and then put back.
+  const picture = `(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#357'; g.fillRect(0, 0, 320, 200); return c.toDataURL('image/png'); })()`;
+  if (!(await js(`window.vyronDesktop.use('workspace', ${picture}, { w: 320, h: 200 }).then((r) => r.ok)`))) throw new Error('no floating picture');
+  let floating;
+  for (let i = 0; i < 20 && !floating; i++) {
+    await sleep(500);
+    floating = (await pages()).find((x) => x.url === 'app://vyron/ref.html');
+  }
+  if (!floating) throw new Error('the floating picture window did not appear');
+  const frame = new WebSocket(floating.webSocketDebuggerUrl);
+  await new Promise((r) => (frame.onopen = r));
+  await sleep(1500);
+  frame.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: "document.querySelector('[data-op=close]').click()" } }));
+  for (let i = 0; i < 20 && (await pages()).some((x) => x.url === 'app://vyron/ref.html'); i++) await sleep(500);
+  if ((await pages()).some((x) => x.url === 'app://vyron/ref.html')) throw new Error('the floating picture did not close');
+  console.log('floating picture: shown and closed');
+  if (windows) {
+    const current = () => execFileSync('powershell', ['-NoProfile', '-Command', "(Get-ItemProperty 'HKCU:\\Control Panel\\Desktop').Wallpaper"]).toString().trim();
+    const before = current();
+    const done = JSON.parse(await js(`window.vyronDesktop.use('wallpaper', ${picture}, 'fit').then(JSON.stringify)`));
+    const after = current();
+    console.log(`wallpaper: ${JSON.stringify({ ok: done.ok, before, after })}`);
+    if (!done.ok || !after.includes('VYRON')) throw new Error('the Windows wallpaper was not set');
+    if (!(await js(`window.vyronDesktop.use('undo').then((r) => r.ok)`)) || current() !== before) throw new Error('the earlier wallpaper did not come back');
+    console.log('wallpaper: set, then the earlier one restored');
+    fs.rmSync(after, { force: true });
+  }
 
   // The right-click menu, and its "New folder" making a real folder on the desktop.
   await js(`document.querySelector('[role=dialog] [aria-label=Close]')?.click()`);

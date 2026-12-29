@@ -14,7 +14,7 @@ import { build, Platform, Arch } from 'electron-builder';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.dirname(here);
 const transform = createRequire(path.join(project, 'package.json'))('lightningcss').transform;
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 
 /* NSIS normally runs a small Windows program (through Wine) just to write the uninstaller.
  * electron-builder can also read it straight out of the file, which needs no Wine. */
@@ -47,8 +47,8 @@ function stage(name) {
   const dir = path.join(here, 'out', 'stage-' + name);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.cpSync(path.join(project, 'dist'), path.join(dir, 'ui'), { recursive: true });
-  for (const f of ['main.cjs', 'launch.cjs', 'online.cjs', 'picker.cjs', 'picker-preload.cjs', 'preload.cjs', 'shell.cjs', 'icon.png']) fs.copyFileSync(path.join(here, f), path.join(dir, f));
-  for (const f of ['eye.html', 'eye.js', 'widget.html', 'widget.js']) fs.copyFileSync(path.join(here, f), path.join(dir, 'ui', f));
+  for (const f of ['main.cjs', 'launch.cjs', 'online.cjs', 'picker.cjs', 'picker-preload.cjs', 'preload.cjs', 'shell.cjs', 'capture.cjs', 'wallpaper.cjs', 'icon.png']) fs.copyFileSync(path.join(here, f), path.join(dir, f));
+  for (const f of ['eye.html', 'eye.js', 'widget.html', 'widget.js', 'actions.html', 'actions.js', 'ref.html', 'ref.js']) fs.copyFileSync(path.join(here, f), path.join(dir, 'ui', f));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
     name: 'vyron-desktop', productName: 'VYRON', version: VERSION, main: 'main.cjs',
     description: 'VYRON desktop organizer', author: { name: 'URUK ARC-7', email: 'noreply@uruk-arc7.invalid' },

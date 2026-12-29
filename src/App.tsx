@@ -755,29 +755,6 @@ export default function App() {
     showToast(`Mode: ${z === 'overview' ? 'Space' : z === 'creative' ? 'Studio' : 'Focus'}`);
   };
 
-  // ===== TRAY =====
-  // Widgets paused from the tray: no desktop clock and no weather effects.
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    void desktop?.state({ lang: studioLang, zone, accent: theme.accent, timeZone: effectiveTimeZone }).then((now) => setPaused(now.paused));
-  }, [studioLang, zone, theme.accent, effectiveTimeZone]);
-  const fromTray = useRef(changeZone);
-  fromTray.current = changeZone;
-  useEffect(
-    () =>
-      desktop?.onCommand((name, value) => {
-        if (name === 'widgets') setClocksOpen(true);
-        else if (name === 'settings') setStudioOpen(true);
-        else if (name === 'paused') setPaused(value === true);
-        else fromTray.current(value as WorkspaceZone);
-      }),
-    [],
-  );
-  // A ringing alarm or timer opens the screen, so it is never missed while VYRON is in the tray.
-  useEffect(() => {
-    if (alarmRinging || timerRinging) void desktop?.wake();
-  }, [alarmRinging, timerRinging]);
-
   // ===== LOOKS =====
   const [looksOpen, setLooksOpen] = useState(false);
   // Read before the effect below writes the choice down.
@@ -1413,23 +1390,59 @@ export default function App() {
   );
 
   // ===== A PICTURE CLICKED IN THE WEB WINDOW: shown for turning, then kept and used =====
-  const [picked, setPicked] = useState<string | null>(null);
-  useEffect(() => desktop?.onPicture((data) => {
+  const [picked, setPicked] = useState<{ data: string; source: string } | null>(null);
+  useEffect(() => desktop?.onPicture((data, source) => {
     setWallpaperHubOpen(false);
-    setPicked(data);
+    setPicked({ data, source });
   }), []);
-  const handleUsePicture = useCallback(
-    async (jpeg: string) => {
-      const url = await desktop?.keep(jpeg);
-      setPicked(null);
-      if (!url) return showToast('That picture could not be saved');
-      const wallpaper = linkWallpaper(url);
-      setCustomWallpapers((prev) => [{ ...wallpaper, title: 'Web picture' }, ...prev.filter((w) => w.url !== url)].slice(0, 24));
-      handleApplyCustomWallpaper({ ...wallpaper, title: 'Web picture' });
+  // A picture kept by the program (app://vyron/pictures/...) becomes VYRON's own background too.
+  const showAsBackground = useCallback(
+    (url: string) => {
+      const wallpaper = { ...linkWallpaper(url), title: 'Web picture' };
+      setCustomWallpapers((prev) => [wallpaper, ...prev.filter((w) => w.url !== url)].slice(0, 24));
+      handleApplyCustomWallpaper(wallpaper);
     },
-    [handleApplyCustomWallpaper, showToast],
+    [handleApplyCustomWallpaper],
+  );
+  const background = useRef(showAsBackground);
+  background.current = showAsBackground;
+  const handleUsePicture = useCallback(
+    async (action: 'workspace' | 'wallpaper' | 'save', data: string, style: string, size: { w: number; h: number }) => {
+      const ar = studioLang === 'ar';
+      const done = await desktop?.use(action, data, action === 'workspace' ? size : style, picked?.source);
+      if (!done?.ok) return void (action !== 'save' && showToast(ar ? 'تعذّر ذلك' : 'That could not be done'));
+      setPicked(null);
+      if (action === 'save') showToast(ar ? 'تم حفظ الصورة' : 'Picture saved');
+      else if (action === 'wallpaper')
+        showToast(ar ? 'تم تعيين الخلفية' : 'Wallpaper set', done.windows ? () => void desktop?.use('undo') : undefined);
+    },
+    [picked, showToast, studioLang],
   );
   const handleCancelPicture = useCallback(() => setPicked(null), []);
+
+  // ===== TRAY =====
+  // Widgets paused from the tray: no desktop clock and no weather effects.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    void desktop?.state({ lang: studioLang, zone, accent: theme.accent, timeZone: effectiveTimeZone }).then((now) => setPaused(now.paused));
+  }, [studioLang, zone, theme.accent, effectiveTimeZone]);
+  const fromTray = useRef(changeZone);
+  fromTray.current = changeZone;
+  useEffect(
+    () =>
+      desktop?.onCommand((name, value) => {
+        if (name === 'widgets') setClocksOpen(true);
+        else if (name === 'settings') setStudioOpen(true);
+        else if (name === 'paused') setPaused(value === true);
+        else if (name === 'background') background.current(String(value));
+        else fromTray.current(value as WorkspaceZone);
+      }),
+    [],
+  );
+  // A ringing alarm or timer opens the screen, so it is never missed while VYRON is in the tray.
+  useEffect(() => {
+    if (alarmRinging || timerRinging) void desktop?.wake();
+  }, [alarmRinging, timerRinging]);
 
   // ===== A PICTURE DRAGGED IN FROM A WEB PAGE =====
   useEffect(() => {
@@ -2185,7 +2198,7 @@ export default function App() {
         }}
       />
 
-      {picked && <PictureEditor data={picked} lang={studioLang} accent={activeTheme.accent} onUse={handleUsePicture} onClose={handleCancelPicture} />}
+      {picked && <PictureEditor data={picked.data} windows={!!desktop?.windows} lang={studioLang} accent={activeTheme.accent} onUse={handleUsePicture} onClose={handleCancelPicture} />}
 
       <PinterestWallpaperHub
         open={wallpaperHubOpen}

@@ -6,6 +6,7 @@ const launch = require('./launch.cjs');
 const online = require('./online.cjs');
 const picker = require('./picker.cjs');
 const tray = require('./shell.cjs');
+const capture = require('./capture.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -157,10 +158,10 @@ const command = async (name, value) => {
 };
 
 /* A picture chosen in the web window: VYRON comes back and shows it, ready to be turned. */
-async function deliver(data) {
+async function deliver(data, source = '') {
   await showMain();
   if (!main) return;
-  main.webContents.send('vyron:picture', data);
+  main.webContents.send('vyron:picture', data, source);
 }
 
 function register() {
@@ -173,6 +174,7 @@ function register() {
   handle('vyron:browse', [HOME], (text, lang) => picker.open(text, lang === 'ar' ? 'ar' : 'en', deliver));
   handle('vyron:link', [HOME], (link) => picker.fromLink(link, deliver));
   handle('vyron:keep', [HOME], picker.keep);
+  handle('vyron:use', [HOME], (action, data, style, source) => capture.use(action, data, style, source, main));
   handle('vyron:cities', [HOME], online.cities);
   handle('vyron:sky', [HOME], online.sky);
   handle('vyron:hide', [HOME], () => void hideAway());
@@ -264,7 +266,11 @@ if (!app.requestSingleInstanceLock()) {
     serve();
     launch.register(HOME);
     register();
-    tray.start({ open: () => void showMain(), command, away: () => !!main && !main.isVisible() && !eye, paused: (paused) => main?.webContents.send('vyron:command', 'paused', paused) });
+    tray.start({ open: () => void showMain(), command, away: () => !!main && !main.isVisible() && !eye, paused: (paused) => {
+      capture.setPaused(paused);
+      main?.webContents.send('vyron:command', 'paused', paused);
+    } });
+    capture.init({ keep: picker.keep, edit: deliver, background: (url) => main?.webContents.send('vyron:command', 'background', url) });
     createWindow();
     main.on('closed', () => picker.close()); // closing VYRON closes its web window too
     const fit = () => main && !eye && !sliding && main.setBounds(area());

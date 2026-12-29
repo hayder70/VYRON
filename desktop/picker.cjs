@@ -1,9 +1,10 @@
 /* The web window: the person browses, clicks a picture, and may put it on the VYRON desktop.
  * Websites are strangers: no bridge to the computer, no permissions, no downloads, https only. */
-const { app, BrowserWindow, dialog, ipcMain, Menu, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, session } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const capture = require('./capture.cjs');
 
 const PARTITION = 'persist:vyron-web'; // sign-ins to Pinterest and the like are remembered here only
 const LIMIT = 15 * 1024 * 1024;
@@ -109,35 +110,20 @@ async function fetchPicture(web, address) {
   return null;
 }
 
-/* Asks, fetches, and hands the picture to VYRON, which shows it for turning before it is used. */
-async function offer(address, chosen) {
+/* Where the picture is on the screen, from numbers the page's helper measured. */
+function onScreen(rect) {
+  const view = picker.getContentBounds();
+  const zoom = picker.webContents.getZoomFactor();
+  const n = (v) => (Number.isFinite(v) ? Math.max(-20000, Math.min(20000, v * zoom)) : 0);
+  return { x: view.x + n(rect?.x), y: view.y + n(rect?.y), width: n(rect?.width), height: n(rect?.height) };
+}
+
+/* A chosen picture: fetched into memory, then the person says what to do with it. */
+function offer(address, rect) {
   const url = /^data:image\/(jpeg|png|webp|gif|avif);base64,/i.test(address) && address.length < LIMIT * 1.4 ? address : publicUrl(address);
-  if (!url || asking || !picker) return;
-  asking = true;
-  try {
-    const ar = lang === 'ar';
-    // "Set as wallpaper" was already the answer; a plain click on a picture is asked about.
-    const { response } = chosen ? { response: 0 } : await dialog.showMessageBox(picker, {
-      type: 'question',
-      title: 'VYRON',
-      message: ar ? 'هل تريد هذه الصورة على سطح المكتب؟' : 'Put this picture on your desktop?',
-      detail: ar ? 'يمكنك قلبها أو تدويرها قبل وضعها.' : 'You can turn or flip it first.',
-      buttons: ar ? ['نعم', 'لا'] : ['Yes', 'No'],
-      defaultId: 0,
-      cancelId: 1,
-      noLink: true,
-    });
-    if (response !== 0 || !picker) return;
-    const data = url.startsWith('data:') ? url : await fetchPicture(prepare(), url);
-    if (data) {
-      picker?.minimize();
-      await deliver(data);
-    } else if (picker) {
-      await dialog.showMessageBox(picker, { type: 'warning', title: 'VYRON', message: ar ? 'تعذّر جلب هذه الصورة.' : 'That picture could not be fetched.' });
-    }
-  } finally {
-    asking = false;
-  }
+  if (!url || !picker) return;
+  const load = url.startsWith('data:') ? Promise.resolve(url) : fetchPicture(prepare(), url);
+  capture.ask({ anchor: onScreen(rect), load, source: url.startsWith('data:') ? picker.webContents.getURL() : url, lang });
 }
 
 /* A picture's link the person dropped or pasted on VYRON: fetched once, then kept like any other. */
@@ -146,7 +132,7 @@ async function fromLink(link, show) {
   const url = publicUrl(link);
   const data = url && (await fetchPicture(prepare(), url));
   if (!data) return 'That link is not a picture';
-  await show(data);
+  await show(data, url);
   return '';
 }
 
@@ -168,7 +154,10 @@ function open(text, language, show) {
     const contents = picker.webContents;
     // Pages get no side door to the home network through video-call connections.
     contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
-    picker.on('closed', () => (picker = null));
+    picker.on('closed', () => {
+      picker = null;
+      capture.close();
+    });
     contents.setWindowOpenHandler(({ url }) => {
       const next = publicUrl(url);
       if (next) go(next);
@@ -182,7 +171,7 @@ function open(text, language, show) {
     // A page may not hold the window, or VYRON's Quit, hostage with "are you sure?".
     contents.on('will-prevent-unload', (event) => event.preventDefault());
     contents.on('context-menu', () => {
-      Menu.buildFromTemplate([{ label: lang === 'ar' ? 'ضعها على سطح المكتب' : 'Put this picture on my desktop', click: () => contents.send('vyron:take', 'pointed') }]).popup({ window: picker });
+      Menu.buildFromTemplate([{ label: lang === 'ar' ? 'أرسلها إلى سطح المكتب' : 'Send to Desktop Workspace', click: () => contents.send('vyron:take', 'pointed') }]).popup({ window: picker });
     });
     // The site's name is kept in the title, so the person knows whose page this is.
     contents.on('did-navigate', (_event, url) => picker?.setTitle(`VYRON Web — ${new URL(url).hostname}`));
@@ -194,7 +183,7 @@ function open(text, language, show) {
       { label: ar ? 'تقدّم' : 'Forward', accelerator: 'Alt+Right', click: () => picker?.webContents.goForward() },
       { label: ar ? 'تحديث' : 'Reload', accelerator: 'F5', click: () => picker?.webContents.reload() },
       { label: ar ? 'المواقع' : 'Sites', submenu: SITES.map(([label, url]) => ({ label, click: () => go(url) })) },
-      { label: ar ? '⬇ الصورة الكبيرة خلفيةً' : '⬇ Use the big picture', click: () => picker?.webContents.send('vyron:take', 'biggest') },
+      { label: ar ? '⬇ الصورة الكبيرة' : '⬇ Use the big picture', click: () => picker?.webContents.send('vyron:take', 'biggest') },
       { label: ar ? 'إغلاق' : 'Close', accelerator: 'Ctrl+W', click: () => picker?.close() },
     ]),
   );
@@ -211,20 +200,22 @@ app.on('select-client-certificate', (event, _contents, _url, _list, done) => {
   done();
 });
 
-ipcMain.on('vyron:picked', (event, address, chosen) => {
+ipcMain.on('vyron:picked', (event, address, rect) => {
   if (!picker || event.sender !== picker.webContents || event.senderFrame !== picker.webContents.mainFrame || typeof address !== 'string') return;
-  void offer(address, chosen === true);
+  offer(address, rect);
 });
 
 /* The turned picture is kept in VYRON's own data folder, never among the person's files. */
 const folder = () => path.join(app.getPath('userData'), 'pictures');
 
 async function keep(data) {
-  const match = typeof data === 'string' && data.length < LIMIT * 1.4 && /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(data);
+  const match = typeof data === 'string' && data.length < LIMIT * 2.8 && /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/]+=*)$/.exec(data);
   if (!match) return null;
-  const bytes = Buffer.from(match[1], 'base64');
-  if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return null;
-  const name = `${crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.jpg`;
+  const bytes = Buffer.from(match[2], 'base64');
+  // The bytes must really be what they say they are.
+  const starts = match[1] === 'jpeg' ? [0xff, 0xd8, 0xff] : [0x89, 0x50, 0x4e, 0x47];
+  if (starts.some((byte, i) => bytes[i] !== byte)) return null;
+  const name = `${crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.${match[1] === 'jpeg' ? 'jpg' : 'png'}`;
   await fs.promises.mkdir(folder(), { recursive: true });
   await fs.promises.writeFile(path.join(folder(), name), bytes);
   return `app://vyron/pictures/${name}`;
@@ -232,7 +223,7 @@ async function keep(data) {
 
 /* The file behind such an address; only names that keep() itself could have made. */
 function pictureFile(url) {
-  const match = /^app:\/\/vyron\/pictures\/([0-9a-f]{32}\.jpg)$/.exec(url);
+  const match = /^app:\/\/vyron\/pictures\/([0-9a-f]{32}\.(?:jpg|png))$/.exec(url);
   return match ? path.join(folder(), match[1]) : null;
 }
 

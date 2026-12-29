@@ -6,20 +6,20 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **VYRON 1.10.0:** a tray icon, a desktop clock that stays when you close VYRON, start with the computer, and no desktop shortcut unless you ask.
+> **VYRON 1.11.0:** pick a picture on the web and choose: float it on the desktop, make it the wallpaper, or edit it first. Nothing is saved until you choose to.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 11 | [VYRON-Setup-1.10.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows11.exe) |
-| Windows 10 (64-bit) | [VYRON-Setup-1.10.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows10.exe) |
-| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.10.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows8.exe) |
-| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.10.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows7.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.10.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/vyron_1.10.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.10.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-1.10.0-x86_64.AppImage) |
+| Windows 11 | [VYRON-Setup-1.11.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.11.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.11.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.11.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows7.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.11.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/vyron_1.11.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.11.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-1.11.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/SHA256SUMS.txt)
 
 ## Install
 
@@ -30,11 +30,11 @@ To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.10.0_amd64.deb
+sudo apt install ./vyron_1.11.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.10.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.11.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 
@@ -66,7 +66,7 @@ sudo apt remove vyron-desktop      # to remove
 | Sort library items | **Auto-sort**, or drag an item onto a dock circle |
 | Swap dock circles | Drag one onto another |
 | Change a circle's colour | Right-click it |
-| A picture from Pinterest or any website | **More → Images & Web → Browse**, click the picture, **Yes**, turn or flip it, **Put on desktop** (Windows 10/11 and Linux) |
+| A picture from Pinterest or any website | **More → Images & Web → Browse**, right-click the picture → **Send to Desktop Workspace** (or click it): float it, set it as wallpaper, or edit it first (Windows 10/11 and Linux) |
 | Themes and wallpapers | **Customize → Themes** |
 | Icon shape, finish and dock position | **Customize → Icons** |
 | Logo (Auto, full, emblem, hidden), clock position, seconds | **More → Settings → Layout** |
@@ -135,7 +135,7 @@ The earlier Rust version is in the [rust-version](https://github.com/hayder70/VY
 
 VYRON works offline. It goes online only when you ask it to.
 
-**VYRON Web** (**Images & Web → Browse**) opens a window on the websites you choose. Those sites see you as any browser would. VYRON saves only the picture you choose; pictures belong to their owners, so use them for yourself. It is not the Windows wallpaper: the picture becomes the background of VYRON.
+**VYRON Web** (**Images & Web → Browse**) opens a window on the websites you choose. Those sites see you as any browser would. A chosen picture is fetched into memory to show the choices; a file is kept only if you pick **wallpaper** (saved in Pictures\VYRON) or **Save**. A floating picture is not saved and is gone when VYRON exits. The wallpaper choice changes the Windows desktop background (with **Undo**) as well as VYRON’s. This works inside VYRON Web, not in Chrome or Edge. Pictures belong to their owners, so use them for yourself.
 
 **Live weather**, off by default: the city name you search and that city's position are sent to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use; weather data CC BY 4.0).
 

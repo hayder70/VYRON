@@ -4,8 +4,8 @@ const { ipcRenderer } = require('electron');
 
 const arabic = process.argv.includes('--vyron-lang=ar');
 let button = null;
-let shown = ''; // the address the button stands for
-let pointed = ''; // the address last right-clicked
+let shown = null; // the picture the button stands for
+let pointed = null; // the picture last right-clicked
 
 const large = (r) => r.width >= 150 && r.height >= 120;
 
@@ -42,8 +42,10 @@ function pictureAt(x, y) {
   return null;
 }
 
-function send(address, chosen) {
-  if (address && address.length < 20 * 1024 * 1024) ipcRenderer.send('vyron:picked', address, chosen);
+function send(found) {
+  if (!found?.address || found.address.length >= 20 * 1024 * 1024) return;
+  const { x, y, width, height } = found.rect;
+  ipcRenderer.send('vyron:picked', found.address, { x, y, width, height });
 }
 
 function showButton(found) {
@@ -54,10 +56,10 @@ function showButton(found) {
   if (!button) {
     button = document.createElement('div');
     button.setAttribute('data-vyron-button', '');
-    button.textContent = arabic ? '⬇ اجعلها خلفية' : '⬇ Set as wallpaper';
+    button.textContent = arabic ? '⬇ استخدم الصورة' : '⬇ Use this picture';
     button.style.cssText = 'position:fixed;z-index:2147483647;padding:9px 16px;border-radius:999px;background:#ece0c8;color:#10121a;font:600 14px/1.2 "Segoe UI",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer;user-select:none';
   }
-  shown = found.address;
+  shown = found;
   button.style.left = `${Math.max(8, found.rect.left + 8)}px`;
   button.style.top = `${Math.max(8, found.rect.top + 8)}px`;
   if (!button.isConnected) document.documentElement.appendChild(button);
@@ -96,24 +98,21 @@ window.addEventListener(
     if (button && event.target === button) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      // Straight to turning the picture, unless the page has restyled the button into a trap: then ask.
-      const box = button.getBoundingClientRect();
-      const style = getComputedStyle(button);
-      return send(shown, box.width < 320 && box.height < 80 && style.opacity === '1' && style.visibility === 'visible');
+      return send(shown);
     }
     if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    send(pictureAt(event.clientX, event.clientY)?.address, false); // VYRON asks first
+    send(pictureAt(event.clientX, event.clientY)); // VYRON asks what to do
   },
   true,
 );
 
 window.addEventListener('contextmenu', (event) => {
-  if (event.isTrusted) pointed = pictureAt(event.clientX, event.clientY)?.address || '';
+  if (event.isTrusted) pointed = pictureAt(event.clientX, event.clientY);
 }, true);
 
 /* From VYRON's menus: the right-clicked picture, or the largest one in view. */
 ipcRenderer.on('vyron:take', (_event, which) => {
-  if (which === 'pointed') return send(pointed, true);
+  if (which === 'pointed') return send(pointed);
   const seen = [...document.images]
     .map((img) => {
       const r = img.getBoundingClientRect();
@@ -122,5 +121,5 @@ ipcRenderer.on('vyron:take', (_event, which) => {
       return { img, area: large(r) && width > 0 && height > 0 && img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ? width * height : 0 };
     })
     .sort((a, b) => b.area - a.area)[0];
-  if (seen?.area) send(addressOf(seen.img), true);
+  if (seen?.area) send({ address: addressOf(seen.img), rect: seen.img.getBoundingClientRect() });
 });

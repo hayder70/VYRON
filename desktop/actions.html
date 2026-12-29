@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VYRON</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: #101218; color: #f4f1ea; font: 13px/1.4 "Segoe UI", Inter, sans-serif; user-select: none; overflow: hidden; }
+  main { height: 100%; border: 1px solid #5a5040; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  h1 { margin: 0; font-size: 14px; font-weight: 600; }
+  #preview { height: 110px; border-radius: 10px; background: #07080b center / contain no-repeat; display: grid; place-items: center; color: #9a968d; }
+  #note { margin: 0; color: #b9b4a8; font-size: 11px; }
+  button.choice { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; text-align: start; width: 100%; padding: 9px 10px; border-radius: 12px; border: 1px solid #2b2e37; background: #171a22; color: inherit; font: inherit; cursor: pointer; }
+  button.choice:hover, button.choice:focus-visible { border-color: #d8bc8a; background: #1e222c; outline: none; }
+  button.choice:disabled { opacity: 0.45; cursor: default; }
+  button.choice svg { width: 22px; height: 22px; fill: none; stroke: #d8bc8a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  b { display: block; font-weight: 600; font-size: 12.5px; }
+  small { color: #b9b4a8; font-size: 11px; }
+  label { display: flex; gap: 8px; align-items: center; justify-content: flex-end; font-size: 11px; color: #b9b4a8; }
+  select { background: #171a22; color: inherit; border: 1px solid #2b2e37; border-radius: 8px; padding: 2px 6px; font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div id="preview" role="img"></div>
+  <p id="note" role="status"></p>
+  <button class="choice" type="button" data-choice="workspace" disabled><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg><span><b></b><small></small></span></button>
+  <button class="choice" type="button" data-choice="wallpaper" disabled><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 7v6m-3-3 3 3 3-3"/></svg><span><b></b><small></small></span></button>
+  <label id="position" hidden><span></span><select></select></label>
+  <button class="choice" type="button" data-choice="edit" disabled><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg><span><b></b><small></small></span></button>
+  <button class="choice" type="button" data-choice="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg><span><b></b><small></small></span></button>
+</main>
+<script src="actions.js"></script>
+</body>
+</html>
