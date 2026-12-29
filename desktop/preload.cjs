@@ -12,6 +12,15 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   hide: () => ipcRenderer.invoke('vyron:hide'),
   show: () => ipcRenderer.invoke('vyron:show'),
   quit: () => ipcRenderer.invoke('vyron:quit'),
+  close: () => ipcRenderer.invoke('vyron:close'),
+  wake: () => ipcRenderer.invoke('vyron:wake'),
+  state: (next) => ipcRenderer.invoke('vyron:state', next),
+  startup: (on) => ipcRenderer.invoke('vyron:startup', on),
+  onCommand: (use) => {
+    const listen = (_event, name, value) => use(name, value);
+    ipcRenderer.on('vyron:command', listen);
+    return () => ipcRenderer.removeListener('vyron:command', listen);
+  },
   openWeb: (url) => ipcRenderer.invoke('vyron:web', url),
   browse: (text, lang) => ipcRenderer.invoke('vyron:browse', text, lang),
   fromLink: (link) => ipcRenderer.invoke('vyron:link', link),

@@ -6,35 +6,35 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **VYRON 1.9.0:** a clean screen by default: only the clock and the bottom icons. Right-click for everything else.
+> **VYRON 1.10.0:** a tray icon, a desktop clock that stays when you close VYRON, start with the computer, and no desktop shortcut unless you ask.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 11 | [VYRON-Setup-1.9.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/VYRON-Setup-1.9.0-Windows11.exe) |
-| Windows 10 (64-bit) | [VYRON-Setup-1.9.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/VYRON-Setup-1.9.0-Windows10.exe) |
-| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.9.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/VYRON-Setup-1.9.0-Windows8.exe) |
-| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.9.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/VYRON-Setup-1.9.0-Windows7.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.9.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/vyron_1.9.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.9.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/VYRON-1.9.0-x86_64.AppImage) |
+| Windows 11 | [VYRON-Setup-1.10.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.10.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.10.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.10.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-Setup-1.10.0-Windows7.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.10.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/vyron_1.10.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.10.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/VYRON-1.10.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.9.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.10.0/SHA256SUMS.txt)
 
 ## Install
 
-**Windows:** run the setup file and follow the steps. You can choose the folder. It adds Desktop and Start menu shortcuts.
+**Windows:** run the setup file and follow the steps. You can choose the folder. It adds a Start menu shortcut; a desktop shortcut and starting with Windows are optional boxes (both off).
 The installer is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
 To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) → VYRON → Uninstall.
 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.9.0_amd64.deb
+sudo apt install ./vyron_1.10.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.9.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.10.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 
@@ -49,7 +49,10 @@ sudo apt remove vyron-desktop      # to remove
 | Keep every section open, or back to circles | **More → Show all**, or the pin inside one section |
 | Move or resize an open section | Drag its title, or its bottom-right corner |
 | Put the sections back | **More → Arrange** |
-| Close VYRON | **Exit** in the settings panel, or Alt + F4 |
+| Close the screen | Right-click → **Close (keep in tray)**, or Alt + F4. A small clock stays on the desktop |
+| Open it again | Click the icon beside the Windows clock, or the arrow on the small clock. Windows may keep new icons under the **^** arrow |
+| Exit completely | Right-click the tray icon → **Exit** |
+| Start with the computer | **Settings**, rocket button |
 | Open a group | Click it |
 | Move groups, the dock or the logo | Drag them |
 | Rename a group | Open it, then double-click its name |

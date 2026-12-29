@@ -126,6 +126,28 @@ try {
   if (!existed) fs.rmdirSync(fresh);
   console.log('new folder made on the desktop');
 
+  // Closing the screen keeps VYRON running with a clock on the desktop, and the clock opens it again.
+  await js(`window.vyronDesktop.close()`);
+  const clockPage = async () => (await pages()).find((x) => x.url.startsWith('app://vyron/widget.html'));
+  let clock;
+  for (let i = 0; i < 20 && !clock; i++) {
+    await sleep(500);
+    clock = await clockPage();
+  }
+  if (!clock) throw new Error('closing left no clock on the desktop');
+  await sleep(1500);
+  if ((await js(`document.visibilityState`)) !== 'hidden') throw new Error('the screen did not close');
+  const face = new WebSocket(clock.webSocketDebuggerUrl);
+  await new Promise((r) => (face.onopen = r));
+  face.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: "document.querySelector('button').click()" } }));
+  for (let i = 0; i < 20 && (await clockPage()); i++) await sleep(500);
+  await sleep(1000);
+  if ((await clockPage()) || (await js(`document.visibilityState`)) !== 'visible') throw new Error('the clock did not open VYRON again');
+  console.log('closed to the tray with a desktop clock, and reopened');
+  if ((await js(`window.vyronDesktop.startup(true)`)) !== true) throw new Error('start-up was not registered');
+  if ((await js(`window.vyronDesktop.startup(false)`)) !== false) throw new Error('start-up was not removed');
+  console.log('start with the computer: registered and removed');
+
   await js(`window.vyronDesktop.hide()`);
   let eye;
   for (let i = 0; i < 20 && !eye; i++) {

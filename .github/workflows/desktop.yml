@@ -1,5 +1,5 @@
 name: desktop installers
-# Commit subjects start with the version ("1.9.0 - ..."), so each run in Actions shows which version it built.
+# Commit subjects start with the version ("1.10.0 - ..."), so each run in Actions shows which version it built.
 on:
   push:
     branches: [main]
@@ -30,6 +30,13 @@ jobs:
             # Each installer starts like on a fresh computer: nothing left from the one before (test machine only).
             Remove-Item "$env:APPDATA\VYRON Desktop" -Recurse -Force -ErrorAction SilentlyContinue
             Start-Process $setup.FullName -ArgumentList '/S' -Wait
+            $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'VYRON.lnk'
+            $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\VYRON.lnk"
+            $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+            $starts = { (Get-ItemProperty $run).'com.urukarc7.vyron.desktop' }
+            if (Test-Path $desk) { throw 'a desktop shortcut was made without being asked' }
+            if (-not (Test-Path $menu)) { throw 'no Start menu shortcut' }
+            if (& $starts) { throw 'start-up was registered without being asked' }
             $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter VYRON.exe | Select-Object -First 1
             if (-not $exe) { throw 'VYRON.exe was not installed' }
             node desktop/smoke.mjs $exe.FullName
@@ -48,7 +55,22 @@ jobs:
             Start-Process $remove.FullName -ArgumentList '/S' -Wait
             Start-Sleep -Seconds 15
             if (Test-Path $exe.FullName) { throw 'VYRON.exe is still there after uninstalling' }
-            Write-Host 'installed, ran for 15 seconds, uninstalled'
+            if (Test-Path $menu) { throw 'the Start menu shortcut stayed after uninstalling' }
+            # Both boxes ticked, then uninstalled while VYRON is running.
+            Start-Process $setup.FullName -ArgumentList '/S','/desktopicon','/autostart' -Wait
+            if (-not (Test-Path $desk)) { throw 'the asked-for desktop shortcut is missing' }
+            if (-not (& $starts)) { throw 'the asked-for start-up entry is missing' }
+            Write-Host "start-up entry: $(& $starts)"
+            $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter VYRON.exe | Select-Object -First 1
+            Start-Process $exe.FullName -ArgumentList '--background'
+            Start-Sleep -Seconds 12
+            if (-not (Get-Process VYRON -ErrorAction SilentlyContinue)) { throw 'VYRON did not stay running in the background' }
+            $remove = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+            Start-Process $remove.FullName -ArgumentList '/S' -Wait
+            Start-Sleep -Seconds 15
+            if (Test-Path $exe.FullName) { throw 'uninstalling a running VYRON left it installed' }
+            if ((Test-Path $desk) -or (Test-Path $menu) -or (& $starts)) { throw 'a shortcut or the start-up entry stayed' }
+            Write-Host 'installed, ran, uninstalled; shortcuts and start-up: off by default, on when asked, removed'
             $done++
           }
           if ($done -ne 2) { throw "only $done installer(s) were tested" }
@@ -57,16 +79,16 @@ jobs:
         run: |
           # 7 and 8 share a build, as do 10 and 11.
           cd desktop/out
-          for v in 7 8; do cp VYRON-Setup-1.9.0-Windows7-8.exe "VYRON-Setup-1.9.0-Windows$v.exe"; done
-          for v in 10 11; do cp VYRON-Setup-1.9.0-Windows10-11.exe "VYRON-Setup-1.9.0-Windows$v.exe"; done
+          for v in 7 8; do cp VYRON-Setup-1.10.0-Windows7-8.exe "VYRON-Setup-1.10.0-Windows$v.exe"; done
+          for v in 10 11; do cp VYRON-Setup-1.10.0-Windows10-11.exe "VYRON-Setup-1.10.0-Windows$v.exe"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.10.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.10.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.10.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.9.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.10.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -114,7 +136,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: desktop-v1.9.0
+          TAG: desktop-v1.10.0
         run: |
           cd files
           sha256sum * > SHA256SUMS.txt
@@ -123,12 +145,12 @@ jobs:
 
           | System | File |
           |---|---|
-          | Windows 11 | `VYRON-Setup-1.9.0-Windows11.exe` |
-          | Windows 10 (64-bit) | `VYRON-Setup-1.9.0-Windows10.exe` |
-          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.9.0-Windows8.exe` |
-          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.9.0-Windows7.exe` |
-          | Debian / Ubuntu | `vyron_1.9.0_amd64.deb` |
-          | Other Linux | `VYRON-1.9.0-x86_64.AppImage` |
+          | Windows 11 | `VYRON-Setup-1.10.0-Windows11.exe` |
+          | Windows 10 (64-bit) | `VYRON-Setup-1.10.0-Windows10.exe` |
+          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.10.0-Windows8.exe` |
+          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.10.0-Windows7.exe` |
+          | Debian / Ubuntu | `vyron_1.10.0_amd64.deb` |
+          | Other Linux | `VYRON-1.10.0-x86_64.AppImage` |
 
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
           - New: a Looks gallery (picture, colours, icons and clock in one click, with undo) and a calm screen; the slow ambient animations now run only on High performance, so the screen is no longer redrawn while idle.
@@ -138,5 +160,5 @@ jobs:
             gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.9.0" --notes-file ../notes.md
+            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.10.0" --notes-file ../notes.md
           fi

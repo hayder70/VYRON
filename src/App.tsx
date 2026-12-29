@@ -755,6 +755,29 @@ export default function App() {
     showToast(`Mode: ${z === 'overview' ? 'Space' : z === 'creative' ? 'Studio' : 'Focus'}`);
   };
 
+  // ===== TRAY =====
+  // Widgets paused from the tray: no desktop clock and no weather effects.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    void desktop?.state({ lang: studioLang, zone, accent: theme.accent, timeZone: effectiveTimeZone }).then((now) => setPaused(now.paused));
+  }, [studioLang, zone, theme.accent, effectiveTimeZone]);
+  const fromTray = useRef(changeZone);
+  fromTray.current = changeZone;
+  useEffect(
+    () =>
+      desktop?.onCommand((name, value) => {
+        if (name === 'widgets') setClocksOpen(true);
+        else if (name === 'settings') setStudioOpen(true);
+        else if (name === 'paused') setPaused(value === true);
+        else fromTray.current(value as WorkspaceZone);
+      }),
+    [],
+  );
+  // A ringing alarm or timer opens the screen, so it is never missed while VYRON is in the tray.
+  useEffect(() => {
+    if (alarmRinging || timerRinging) void desktop?.wake();
+  }, [alarmRinging, timerRinging]);
+
   // ===== LOOKS =====
   const [looksOpen, setLooksOpen] = useState(false);
   // Read before the effect below writes the choice down.
@@ -1540,7 +1563,7 @@ export default function App() {
           />
         )}
         </div>
-        {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' ? { ...scene, effect: 'none' } : scene} />}
+        {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' || paused ? { ...scene, effect: 'none' } : scene} />}
         {activeTheme.showBackground && (
           <div
             className="pointer-events-none absolute inset-0"
@@ -1712,7 +1735,7 @@ export default function App() {
         onHide={desktop ? () => void desktop?.hide() : undefined}
       />
 
-      {falling && <WeatherLayer sky={falling.sky} strength={falling.strength} lightning={weather.lightning} />}
+      {falling && !paused && <WeatherLayer sky={falling.sky} strength={falling.strength} lightning={weather.lightning} />}
       {weatherOpen && <WeatherPanel lang={studioLang} accent={activeTheme.accent} onClose={() => setWeatherOpen(false)} />}
       {addingSite && (
         <AddSite
@@ -2130,7 +2153,7 @@ export default function App() {
               ]
             : []),
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
-          ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }] : []),
+          ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),
         ]}
       />
 

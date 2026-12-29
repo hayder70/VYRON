@@ -1,6 +1,6 @@
-import { Power } from 'lucide-react';
+import { Power, Rocket } from 'lucide-react';
 import { desktop } from '../utils/desktop';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   Clock,
@@ -124,6 +124,26 @@ interface VisualStudioProps {
   onDownloadProject: () => void;
 }
 
+/** "Start with the computer": shows and changes what the system really has registered. */
+function StartupSwitch({ ar }: { ar: boolean }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => void desktop?.startup().then(setOn), []);
+  const label = ar ? 'تشغيل VYRON عند بدء تشغيل الحاسوب' : 'Launch VYRON when the computer starts';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => void desktop?.startup(!on).then(setOn)}
+      title={label}
+      aria-label={label}
+      className={`vyron-inner-surface grid h-6 w-6 cursor-pointer place-items-center hover:bg-white/10 ${on ? 'vyron-accent-ring vyron-accent-soft' : 'vyron-text-muted'}`}
+    >
+      <Rocket className="h-3 w-3" />
+    </button>
+  );
+}
+
 export function VisualStudio({
   open,
   lang,
@@ -219,6 +239,7 @@ export function VisualStudio({
           >
             <EyeOff className="h-3 w-3" />
           </button>
+          {desktop && <StartupSwitch ar={lang === 'ar'} />}
           {desktop && (
             <button
               type="button"

@@ -1,10 +1,11 @@
 /* VYRON desktop shell: one window showing the built interface from the install folder. */
-const { app, BrowserWindow, ipcMain, Menu, protocol, screen, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, powerMonitor, protocol, screen, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const launch = require('./launch.cjs');
 const online = require('./online.cjs');
 const picker = require('./picker.cjs');
+const tray = require('./shell.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -15,6 +16,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 
 // Its own data folder, so it never mixes with files left by an earlier VYRON.
 app.setPath('userData', path.join(app.getPath('appData'), 'VYRON Desktop'));
+app.setAppUserModelId('com.urukarc7.vyron.desktop'); // the installer's shortcuts carry the same name
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 /* A request may only reach a file inside the interface folder. */
@@ -55,6 +57,7 @@ const openOutside = (url) => {
 let main = null;
 let eye = null; // the small button shown while VYRON is out of the way
 let sliding = false;
+let quitting = false; // only "Exit" (or Windows shutting down) really ends VYRON
 
 /* The screen without the taskbar: VYRON is an ordinary window, it never replaces the desktop. */
 function area() {
@@ -103,7 +106,13 @@ async function hideAway() {
   });
   eye.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   eye.webContents.on('will-navigate', (event) => event.preventDefault());
-  eye.on('close', () => app.quit()); // closing the button (Alt+F4) closes VYRON
+  eye.on('close', (event) => {
+    if (quitting) return;
+    event.preventDefault(); // Alt+F4 on the button: VYRON stays, in the tray
+    eye.destroy();
+    eye = null;
+    tray.showWidget();
+  });
   eye.loadURL(EYE);
   sliding = false;
 }
@@ -121,13 +130,36 @@ async function bringBack() {
   sliding = false;
 }
 
-/* A picture chosen in the web window: VYRON comes back and shows it, ready to be turned. */
-async function deliver(data) {
-  if (eye) await bringBack();
+/* Closing the screen keeps VYRON running: the tray icon and the desktop clock stay. */
+async function closeAway() {
+  if (sliding || !main) return;
+  if (eye) {
+    eye.destroy();
+    eye = null;
+  }
+  main.hide();
+  tray.showWidget();
+}
+
+async function showMain() {
   if (!main) return;
+  tray.hideWidget();
+  if (eye) return bringBack();
   if (main.isMinimized()) main.restore();
+  main.setBounds(area());
   main.show();
   main.focus();
+}
+
+const command = async (name, value) => {
+  if (name !== 'layout') await showMain();
+  main?.webContents.send('vyron:command', name, value);
+};
+
+/* A picture chosen in the web window: VYRON comes back and shows it, ready to be turned. */
+async function deliver(data) {
+  await showMain();
+  if (!main) return;
   main.webContents.send('vyron:picture', data);
 }
 
@@ -144,7 +176,15 @@ function register() {
   handle('vyron:cities', [HOME], online.cities);
   handle('vyron:sky', [HOME], online.sky);
   handle('vyron:hide', [HOME], () => void hideAway());
-  handle('vyron:show', [EYE], () => void bringBack());
+  ipcMain.handle('vyron:show', (event) => {
+    const from = event.senderFrame?.url ?? '';
+    if (from === EYE) return void bringBack();
+    if (from.split('#')[0] === tray.WIDGET) return void showMain();
+  });
+  handle('vyron:close', [HOME], () => void closeAway());
+  handle('vyron:wake', [HOME], () => void showMain()); // an alarm or timer is ringing
+  handle('vyron:state', [HOME], tray.update);
+  handle('vyron:startup', [HOME], (on) => (typeof on === 'boolean' ? tray.setStartsWithSystem(on) : tray.startsWithSystem()));
   handle('vyron:quit', [HOME], () => void app.quit());
 }
 
@@ -165,8 +205,16 @@ function createWindow() {
   main = window;
   window.once('ready-to-show', () => {
     window.setBounds(area());
-    window.show();
+    // Started with the computer: wait in the tray, with only the clock on the desktop.
+    if (process.argv.includes('--background')) tray.showWidget();
+    else window.show();
   });
+  window.on('close', (event) => {
+    if (quitting) return;
+    event.preventDefault();
+    void closeAway();
+  });
+  window.on('session-end', () => (quitting = true)); // never hold up a Windows shutdown
   window.on('closed', () => {
     main = null;
     app.quit();
@@ -198,12 +246,13 @@ function createWindow() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (eye) return void bringBack();
-    if (main) {
-      if (main.isMinimized()) main.restore();
-      main.focus();
-    }
+  app.on('second-instance', (_event, argv) => {
+    if (!argv.includes('--background')) void showMain();
+  });
+  app.on('before-quit', () => {
+    quitting = true;
+    tray.save();
+    session.defaultSession.flushStorageData();
   });
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
@@ -215,10 +264,13 @@ if (!app.requestSingleInstanceLock()) {
     serve();
     launch.register(HOME);
     register();
+    tray.start({ open: () => void showMain(), command, away: () => !!main && !main.isVisible() && !eye, paused: (paused) => main?.webContents.send('vyron:command', 'paused', paused) });
     createWindow();
     main.on('closed', () => picker.close()); // closing VYRON closes its web window too
     const fit = () => main && !eye && !sliding && main.setBounds(area());
     screen.on('display-metrics-changed', fit);
+    screen.on('display-removed', fit);
+    powerMonitor.on('resume', fit); // monitors can change while the computer sleeps
   });
   app.on('web-contents-created', (_event, contents) => contents.on('will-attach-webview', (event) => event.preventDefault()));
   app.on('window-all-closed', () => app.quit());

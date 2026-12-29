@@ -19,6 +19,11 @@ interface Bridge {
   scan: () => Promise<DesktopEntry[] | null>;
   hide: () => Promise<void>;
   quit: () => Promise<void>;
+  close: () => Promise<void>;
+  wake: () => Promise<void>;
+  state: (next: { lang: 'en' | 'ar'; zone: string; accent: string; timeZone: string }) => Promise<{ paused: boolean }>;
+  startup: (on?: boolean) => Promise<boolean>;
+  onCommand: (use: (name: 'widgets' | 'settings' | 'layout' | 'paused', value?: unknown) => void) => () => void;
   openWeb: (url: string) => Promise<string>;
   browse: (text: string, lang: 'en' | 'ar') => Promise<string>;
   fromLink: (link: string) => Promise<string>;

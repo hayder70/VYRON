@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VYRON clock</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; font-family: "Segoe UI", Inter, sans-serif; }
+  main { -webkit-app-region: drag; box-sizing: border-box; height: 100%; border-radius: 22px; background: rgba(10, 12, 16, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); color: #f4f1ea; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #time { font-size: 40px; font-weight: 200; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #date { font-size: 11px; letter-spacing: 0.08em; opacity: 0.85; }
+  button { -webkit-app-region: no-drag; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #f4f1ea; cursor: pointer; opacity: 0.35; }
+  button:hover, button:focus-visible { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div id="time"></div>
+  <div id="date"></div>
+</main>
+<button type="button" title="Open VYRON" aria-label="Open VYRON">&#8599;</button>
+<script src="widget.js"></script>
+</body>
+</html>
