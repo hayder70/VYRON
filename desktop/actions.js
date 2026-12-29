@@ -47,8 +47,11 @@ window.vyronDesktop.capture('get').then((got) => {
   }
   image.onload = () => {
     size = { w: image.naturalWidth, h: image.naturalHeight };
-    for (const b of document.querySelectorAll('button.choice')) b.disabled = false;
-    button('workspace').focus();
+    // A moment before the choices work, so a second click meant for the website cannot pick one.
+    setTimeout(() => {
+      for (const b of document.querySelectorAll('button.choice')) b.disabled = false;
+      button('workspace').focus();
+    }, 600);
   };
   image.src = got.data;
 });
