@@ -8,14 +8,15 @@ permissions:
   contents: read
 jobs:
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2022 # Visual Studio 2022, the compiler Qt 6.12 is built with
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
       - name: Qt
         shell: pwsh
         run: |
-          pip install aqtinstall==3.3.0
+          # Qt 6.11+ moved its Windows folders; the fix is not in a release yet, so one commit is pinned.
+          pip install "git+https://github.com/miurahr/aqtinstall@4c759852b1108cc801d8e24979136b895b5155d4"
           aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 --outputdir $env:RUNNER_TEMP\qt
           if ($LASTEXITCODE -ne 0) { exit 1 }
           "QT=$env:RUNNER_TEMP\qt\6.12.1\msvc2022_64" >> $env:GITHUB_ENV
