@@ -104,6 +104,7 @@ const STORAGE_THEME_KEY = 'vyron_2050_theme_v6';
 const STORAGE_GROUPS_KEY = 'vyron_2050_groups_v6';
 const STORAGE_DOCK_KEY = 'vyron_2050_dock_v6';
 const STORAGE_NOTE_KEY = 'vyron_2050_note_v6';
+const SAKURA_KEY = 'vyron.sakuraDefault.v1';
 
 interface ToastState {
   message: string;
@@ -116,10 +117,10 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_THEME_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<VyronTheme>;
-        // Someone still on the old starting background moves to the new one, once. A chosen picture or look stays.
-        if (localStorage.getItem(HOME_KEY) === null && parsed.wallpaperId === 'eclipse' && !parsed.customWallpaperUrl && (parsed.bgMode ?? 'wallpaper') === 'wallpaper') {
-          const { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor } = DEFAULT_THEME;
-          Object.assign(parsed, { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor, clockBgOpacity: 0 });
+        // The new starting background reaches an existing installation once. Their own picture or a colour background stays.
+        if (localStorage.getItem(SAKURA_KEY) === null && !parsed.customWallpaperUrl && (parsed.bgMode ?? 'wallpaper') === 'wallpaper') {
+          const { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor, clockBgColor } = DEFAULT_THEME;
+          Object.assign(parsed, { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor, clockBgColor, clockBgOpacity: 0 });
         }
         return {
           ...DEFAULT_THEME,
@@ -212,6 +213,14 @@ export default function App() {
   useEffect(() => {
     if (desktop) localStorage.setItem(STORAGE_REAL_KEY, '1');
   }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAKURA_KEY, '1');
+    } catch {
+      /* storage is off: nothing to remember */
+    }
+  }, []);
+
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [activePresetId, setActivePresetId] = useState<string | null>(DEFAULT_PRESET_ID);
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);

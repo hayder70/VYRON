@@ -1595,7 +1595,7 @@ const BASE_EXTRA_THEME = {
 };
 
 /** The look a new installation starts with. */
-export const DEFAULT_PRESET_ID = 'anime-sakura';
+export const DEFAULT_PRESET_ID = 'calm-sakurapond';
 
 export const DEFAULT_THEME: VyronTheme = {
   ...BASE_EXTRA_THEME,
