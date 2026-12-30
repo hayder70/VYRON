@@ -40,10 +40,10 @@ jobs:
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
           New-Item -ItemType Directory out | Out-Null
-          & $nsis "/DOUT=$PWD\out\VYRON-Native-2.0.0-preview1-Setup.exe" "/DAPPDIR=$PWD\app" "/DICON=$PWD\native\src\app\vyron.ico" /DVERSION=2.0.0 native\installer\vyron.nsi
+          & $nsis "/DOUT=$PWD\out\VYRON-Native-2.0.1-preview-Setup.exe" "/DAPPDIR=$PWD\app" "/DICON=$PWD\native\src\app\vyron.ico" /DVERSION=2.0.1 native\installer\vyron.nsi
       - name: Install, measure and uninstall
         shell: pwsh
-        run: ./native/test-windows.ps1 -Setup "$PWD\out\VYRON-Native-2.0.0-preview1-Setup.exe" -Out "$PWD\out"
+        run: ./native/test-windows.ps1 -Setup "$PWD\out\VYRON-Native-2.0.1-preview-Setup.exe" -Out "$PWD\out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: native, path: out, if-no-files-found: error, retention-days: 90 }
   release:
@@ -58,7 +58,7 @@ jobs:
       - name: Publish the preview (never replaces one already published)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: native-v2.0.0-preview.1
+          TAG: native-v2.0.1-preview
         run: |
           cd out
           sha256sum *.exe > SHA256SUMS.txt
@@ -66,6 +66,6 @@ jobs:
             echo "$TAG is already published; a new build needs a new number."
           else
             gh release create "$TAG" *.exe SHA256SUMS.txt measurements.txt -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --prerelease --latest=false --title "VYRON Native 2.0.0 preview 1 (C++)" \
+              --prerelease --latest=false --title "VYRON Native 2.0.1 preview (C++)" \
               --notes "Early preview of the light C++ version: the desktop clock only. Windows 10/11, 64-bit. Unsigned. measurements.txt holds the figures from the build machine."
           fi

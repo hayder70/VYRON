@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(VYRONNative VERSION 2.0.0 LANGUAGES CXX)
+project(VYRONNative VERSION 2.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ add_library(vyron_core STATIC src/core/store.cpp src/core/settings.cpp src/core/
 target_include_directories(vyron_core PUBLIC src)
 target_link_libraries(vyron_core PUBLIC Qt6::Core Qt6::Gui)
 
-add_executable(vyron WIN32 src/app/main.cpp src/app/clockwidget.cpp src/app/shell.cpp)
+add_executable(vyron WIN32 src/app/main.cpp src/app/clockwidget.cpp src/app/shell.cpp src/app/desktoplayer.cpp)
 target_link_libraries(vyron PRIVATE vyron_core Qt6::Widgets)
 target_compile_definitions(vyron PRIVATE VYRON_VERSION="${PROJECT_VERSION}")
 set_target_properties(vyron PROPERTIES OUTPUT_NAME VYRON-Native)

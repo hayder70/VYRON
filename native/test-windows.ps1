@@ -54,7 +54,14 @@ Write-Host "RESULT before show desktop: $(Top)"
 Start-Sleep -Seconds 4
 [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
 $picture.Save("$Out\windows-desktop.png")
-Write-Host "RESULT after show desktop: $(Top)"
+$shown = Top
+Write-Host "RESULT after show desktop: $shown"
+if ($shown -ne 'VYRON-Native') { throw "the clock is hidden by Show desktop ($shown is over it)" }
+(New-Object -ComObject Shell.Application).ToggleDesktop() # the programs come back
+Start-Sleep -Seconds 4
+$back = Top
+Write-Host "RESULT programs back: $back"
+if ($back -eq 'VYRON-Native') { throw 'the clock stayed over the programs' }
 
 $size = (Get-ChildItem $home_ -Recurse -File | Measure-Object Length -Sum).Sum
 $report = @(

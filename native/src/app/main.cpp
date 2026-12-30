@@ -1,4 +1,5 @@
 #include "app/clockwidget.h"
+#include "app/desktoplayer.h"
 #include "app/shell.h"
 #include "core/store.h"
 #include <QApplication>
@@ -68,5 +69,8 @@ int main(int argc, char **argv)
         });
     clock.place();
     clock.show();
+    desktoplayer::watch(&clock, [](const QWidget *w) {
+        return static_cast<const ClockWidget *>(w)->settings().layer == Layer::Desktop;
+    });
     return app.exec();
 }
