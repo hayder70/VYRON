@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BellRing } from 'lucide-react';
+import { BellRing, Home } from 'lucide-react';
 import { AppLauncher } from './components/AppLauncher';
 import type { AiToolId, AppIconId } from './components/AppIcons';
 import { CustomDock } from './components/CustomDock';
@@ -25,6 +25,9 @@ import {
   type PickerModalState,
 } from './components/ItemPickerModal';
 import { OrbitalCore } from './components/OrbitalCore';
+import { HomeDashboard } from './components/HomeDashboard';
+import { AnimeWeb } from './components/AnimeWeb';
+import { HOME_KEY, loadHome, saveHome } from './utils/home';
 import { PinterestWallpaperHub } from './components/PinterestWallpaperHub';
 import { formatAlarmDisplay12, parseAlarmTime } from './components/TimePicker2050';
 import { VisualStudio } from './components/VisualStudio';
@@ -42,6 +45,7 @@ import {
   APP_CATALOG,
   DEFAULT_CHROME,
   DEFAULT_DOCK_APPS,
+  DEFAULT_PRESET_ID,
   DEFAULT_THEME,
   PRESETS,
   SURFACES,
@@ -112,6 +116,11 @@ export default function App() {
       const saved = localStorage.getItem(STORAGE_THEME_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<VyronTheme>;
+        // Someone still on the old starting background moves to the new one, once. A chosen picture or look stays.
+        if (localStorage.getItem(HOME_KEY) === null && parsed.wallpaperId === 'eclipse' && !parsed.customWallpaperUrl && (parsed.bgMode ?? 'wallpaper') === 'wallpaper') {
+          const { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor } = DEFAULT_THEME;
+          Object.assign(parsed, { wallpaperId, accent, violet, bgColor, bgColor2, iconBgColor, iconGlyphColor, clockColor, clockBgOpacity: 0 });
+        }
         return {
           ...DEFAULT_THEME,
           ...parsed,
@@ -126,7 +135,13 @@ export default function App() {
           iconOpacity: parsed.iconOpacity ?? DEFAULT_THEME.iconOpacity,
           clockThemeId: parsed.clockThemeId ?? DEFAULT_THEME.clockThemeId,
           clockMode: parsed.clockMode ?? DEFAULT_THEME.clockMode,
-          clockShape: parsed.clockShape ?? DEFAULT_THEME.clockShape,
+          // The first start with the home page also puts VYRON's own clock on the desktop, once.
+          clockShape: localStorage.getItem(HOME_KEY) === null ? 'signature' : (parsed.clockShape ?? DEFAULT_THEME.clockShape),
+          clockHour24: parsed.clockHour24 ?? DEFAULT_THEME.clockHour24,
+          clockDateStyle: parsed.clockDateStyle ?? DEFAULT_THEME.clockDateStyle,
+          clockFont: parsed.clockFont ?? DEFAULT_THEME.clockFont,
+          clockWeight: parsed.clockWeight ?? DEFAULT_THEME.clockWeight,
+          clockHidden: parsed.clockHidden ?? DEFAULT_THEME.clockHidden,
           clockColor: parsed.clockColor ?? DEFAULT_THEME.clockColor,
           clockBgColor: parsed.clockBgColor ?? DEFAULT_THEME.clockBgColor,
           clockBgOpacity: parsed.clockBgOpacity ?? DEFAULT_THEME.clockBgOpacity,
@@ -198,7 +213,7 @@ export default function App() {
     if (desktop) localStorage.setItem(STORAGE_REAL_KEY, '1');
   }, []);
   const [openSection, setOpenSection] = useState<string | null>(null);
-  const [activePresetId, setActivePresetId] = useState<string | null>('eclipse');
+  const [activePresetId, setActivePresetId] = useState<string | null>(DEFAULT_PRESET_ID);
   const [chrome, setChrome] = useState<VyronChromeVisibility>(DEFAULT_CHROME);
   const [studioOpen, setStudioOpen] = useState(false);
   const [widgets, setWidgets] = useState<Widgets>(loadWidgets);
@@ -1420,6 +1435,18 @@ export default function App() {
   );
   const handleCancelPicture = useCallback(() => setPicked(null), []);
 
+  // ===== HOME DASHBOARD =====
+  // Opens by itself the very first time only; afterwards the corner button or the tray brings it up.
+  const [homeOpen, setHomeOpen] = useState(() => localStorage.getItem(HOME_KEY) === null);
+  const [homePrefs, setHomePrefs] = useState(loadHome);
+  useEffect(() => saveHome(homePrefs), [homePrefs]);
+  const closeHome = useCallback(() => setHomeOpen(false), []);
+  /** Leaves the home page for something on the desktop. */
+  const leaveHome = (then: () => void) => () => {
+    setHomeOpen(false);
+    then();
+  };
+
   // ===== TRAY =====
   // Widgets paused from the tray: no desktop clock and no weather effects.
   const [paused, setPaused] = useState(false);
@@ -1431,6 +1458,8 @@ export default function App() {
   useEffect(
     () =>
       desktop?.onCommand((name, value) => {
+        if (name !== 'paused' && name !== 'background') setHomeOpen(name === 'home');
+        if (name === 'home') return;
         if (name === 'widgets') setClocksOpen(true);
         else if (name === 'settings') setStudioOpen(true);
         else if (name === 'paused') setPaused(value === true);
@@ -1599,7 +1628,8 @@ export default function App() {
       </div>
 
       {/* 1. Central Living Orbital Horizon Core (The 2050 Singular Focal Anchor) */}
-      <OrbitalCore
+      {!activeTheme.clockHidden && !homeOpen && <OrbitalCore
+        signature={{ hour24: activeTheme.clockHour24, dateStyle: activeTheme.clockDateStyle, font: activeTheme.clockFont, weight: activeTheme.clockWeight }}
         accent={activeTheme.accent}
         isLight={isLightBackdrop}
         zone={zone}
@@ -1656,7 +1686,7 @@ export default function App() {
         }
         onZoneChange={changeZone}
         onOpenLauncher={() => handleToggleChrome('launcher')}
-      />
+      />}
 
       {clocksOpen && <DeskWidgets
         box={clockBox}
@@ -2152,6 +2182,7 @@ export default function App() {
           { label: 'Arrange', labelAr: 'ترتيب', run: () => handleArrangeGrid() },
           { label: openAll ? 'Close all sections' : 'Show all sections', labelAr: openAll ? 'إغلاق كل الأقسام' : 'إظهار كل الأقسام', run: () => setSectionOpen(null, !openAll) },
           { label: 'New section', labelAr: 'قسم جديد', run: () => setModal({ type: 'new-group' }) },
+          { label: 'Home dashboard', labelAr: 'الواجهة الرئيسية', run: () => setHomeOpen(true) },
           { label: 'Library', labelAr: 'المكتبة', run: () => setOpenSection('windows') },
           { label: 'Looks', labelAr: 'المظاهر', run: () => setLooksOpen(true) },
           { label: 'Clocks', labelAr: 'الساعات', run: () => setClocksOpen(true) },
@@ -2169,6 +2200,62 @@ export default function App() {
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),
         ]}
       />
+
+      {!homeOpen && <AnimeWeb lang={studioLang === 'ar' ? 'ar' : 'en'} onNote={showToast} />}
+      {!homeOpen && (
+        <button
+          type="button"
+          data-help="home"
+          onClick={() => setHomeOpen(true)}
+          title={studioLang === 'ar' ? 'الواجهة الرئيسية' : 'Home dashboard'}
+          aria-label={studioLang === 'ar' ? 'الواجهة الرئيسية' : 'Home dashboard'}
+          className="vyron-glass vyron-text-primary fixed bottom-4 left-4 z-30 grid h-10 w-10 cursor-pointer place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+        >
+          <Home className="h-4 w-4" />
+        </button>
+      )}
+      {homeOpen && (
+        <HomeDashboard
+          clock={{
+            color: isLightBackdrop ? '#14161c' : '#f7f4ee',
+            accent: activeTheme.accent,
+            font: activeTheme.clockFont,
+            weight: activeTheme.clockWeight,
+            hour24: activeTheme.clockHour24,
+            seconds: activeTheme.clockSeconds,
+            dateStyle: activeTheme.clockDateStyle,
+            timeZone: effectiveTimeZone,
+            lang: studioLang === 'ar' ? 'ar' : 'en',
+          }}
+          prefs={homePrefs}
+          onPrefs={setHomePrefs}
+          isLight={isLightBackdrop}
+          zone={zone}
+          paused={paused}
+          shown={shownClocks}
+          recent={clockBox.current}
+          alarm={activeTheme.alarmEnabled ? activeTheme.alarmTime.slice(0, 5) : ''}
+          timerLeft={timerRunning ? `${Math.floor(timerSecondsLeft / 60)}:${String(timerSecondsLeft % 60).padStart(2, '0')}` : ''}
+          weather={weather.mode === 'live' && weather.reading ? `${Math.round(weather.reading.temp)}°` : ''}
+          openSections={openable.filter((g) => g.open).length}
+          places={{
+            clock: activeTheme.clockPosition === 'custom' && activeTheme.clockCustomPos
+              ? { x: activeTheme.clockCustomPos.x / window.innerWidth, y: activeTheme.clockCustomPos.y / window.innerHeight }
+              : { x: activeTheme.clockPosition === 'left' ? 0.21 : activeTheme.clockPosition === 'right' ? 0.79 : 0.5, y: 0.44 },
+            widgets: shownClocks.length ? { x: 0.82, y: 0.7 } : undefined,
+          }}
+          onClose={closeHome}
+          onZone={changeZone}
+          onShowWidget={(kind) => leaveHome(() => showClock(kind))()}
+          onHideWidgets={() => setClocksOpen(false)}
+          onClockSettings={leaveHome(() => setClockSettingsOpen(true))}
+          onLibrary={leaveHome(() => setOpenSection('windows'))}
+          onThemes={leaveHome(() => setLooksOpen(true))}
+          onSettings={leaveHome(() => setStudioOpen(true))}
+          onCustomize={leaveHome(() => setClean(false))}
+          onResume={desktop ? () => void desktop?.resume() : undefined}
+        />
+      )}
 
       <HelpTip lang={studioLang} />
       {looksOpen && (

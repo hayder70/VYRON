@@ -2,6 +2,8 @@ import { Cloud, CloudLightning, CloudRain, CloudSnow, Moon, Sun, Tornado, Wind }
 import { skyNow, useWeather } from '../utils/weather';
 const SKY_ICONS = { sun: Sun, moon: Moon, cloud: Cloud, rain: CloudRain, storm: CloudLightning, snow: CloudSnow, wind: Wind, hurricane: Tornado };
 import { useEffect, useRef, useState } from 'react';
+import { SignatureClock } from './clock/SignatureClock';
+import type { ClockDateStyle, ClockFont } from '../utils/clockFace';
 import {
   Bell,
   BellOff,
@@ -45,6 +47,7 @@ interface OrbitalCoreProps {
   clockPosition: ClockPosition;
   clockClarity: number;
   clockSeconds: boolean;
+  signature: { hour24: boolean; dateStyle: ClockDateStyle; font: ClockFont; weight: number };
   clockCustomPos?: WindowPosition;
   alarmEnabled: boolean;
   alarmTime: string;
@@ -162,6 +165,7 @@ export function OrbitalCore({
   clockPosition,
   clockClarity,
   clockSeconds,
+  signature,
   clockCustomPos,
   alarmEnabled,
   alarmTime,
@@ -200,10 +204,13 @@ export function OrbitalCore({
     origY: number;
   } | null>(null);
 
+  // VYRON's own face keeps its own time, so the rest of this component need not redraw each second.
+  const isSignature = clockShape === 'signature' && !['timer', 'stopwatch', 'analog'].includes(clockMode);
   useEffect(() => {
+    if (isSignature) return;
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [isSignature]);
 
   const tzParts = getClockPartsInTimeZone(now, timeZone);
   const time12 = formatTime12(tzParts.hour24, tzParts.minute, tzParts.second, lang);
@@ -337,9 +344,17 @@ export function OrbitalCore({
 
   const isCircle = clockShape === 'circle';
   const isSquare = clockShape === 'square';
-  const isFrameless = clockShape === 'frameless';
+  const isFrameless = clockShape === 'frameless' || clockShape === 'signature';
 
-  const surfaceStyle: React.CSSProperties = isFrameless
+  const surfaceStyle: React.CSSProperties = clockShape === 'signature'
+    ? {
+        padding: '30px 34px 22px',
+        minWidth: 320,
+        borderRadius: 36,
+        background: bgAlpha > 0.02 ? `rgba(${bgRgb}, ${bgAlpha})` : 'transparent',
+        backdropFilter: bgAlpha > 0.02 ? 'blur(26px)' : 'none',
+      }
+    : isFrameless
     ? {
         width: 320,
         height: 250,
@@ -517,6 +532,18 @@ export function OrbitalCore({
 
         {/* Clock Digits / Analog Dial / Countdown Timer / Stopwatch */}
         <div className="pointer-events-auto relative z-10 flex flex-col items-center" style={{ filter: glow }}>
+          {isSignature ? (
+            <SignatureClock
+              color={clockColor}
+              accent={accent}
+              {...signature}
+              seconds={withSeconds}
+              timeZone={timeZone}
+              lang={lang === 'ar' ? 'ar' : 'en'}
+              size="clamp(5rem, 10vw, 9rem)"
+              extra={[locationLabel, degrees].filter(Boolean).join(' · ')}
+            />
+          ) : (
           <span
             style={{ color: `rgba(${colorRgb}, ${line(0.92)})` }}
             className={`mb-1 flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] ${textShadowClass}`}
@@ -542,9 +569,10 @@ export function OrbitalCore({
               </span>
             )}
           </span>
+          )}
 
           {/* MAIN DISPLAY AREA */}
-          {isTimerMode ? (
+          {isSignature ? null : isTimerMode ? (
             <div className="flex flex-col items-center">
               <h1
                 style={{ color: timerRinging ? accent : clockColor }}

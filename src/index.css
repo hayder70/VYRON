@@ -444,3 +444,8 @@ body { font-variant-numeric: tabular-nums; }
 /* Calm screen: only the clock and the sections. The circles come back with the same switch. */
 :root[data-clean] [data-clock-extra],
 :root[data-clean] .vyron-ambient-beam { display: none; }
+
+/* A digit of the signature clock settles in when it changes. */
+.vyron-digit { display: inline-block; animation: vyron-digit 0.35s ease-out; }
+@keyframes vyron-digit { from { opacity: 0.25; transform: translateY(0.06em); } }
+@media (prefers-reduced-motion: reduce) { .vyron-digit { animation: none; } }

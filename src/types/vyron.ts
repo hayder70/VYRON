@@ -1,3 +1,4 @@
+import type { ClockDateStyle, ClockFont } from '../utils/clockFace';
 import type { AiToolId, AppIconId } from '../components/AppIcons';
 
 export type SurfaceMode = 'eclipse' | 'monolith' | 'titanium' | 'navy' | 'pitch' | 'frost';
@@ -15,7 +16,7 @@ export type StudioLang = 'en' | 'ar';
 export type GroupKind = 'apps' | 'files' | 'folders' | 'tools' | 'companion';
 export type IconStyle = 'mono' | 'color';
 export type IconShape = 'circle' | 'square' | 'triangle' | 'hexagon' | 'octagon';
-export type ClockShape = 'circle' | 'square' | 'frameless';
+export type ClockShape = 'signature' | 'circle' | 'square' | 'frameless';
 export type ClockPosition = 'left' | 'center' | 'right' | 'custom';
 export type BackgroundMode = 'wallpaper' | 'solid' | 'gradient';
 export type DockArrangement = 'straight' | 'smile' | 'arch' | 'crescent';
@@ -189,6 +190,12 @@ export interface VyronTheme {
   /** 0 keeps the clock as light as the wallpaper allows; 100 makes it stand out most. */
   clockClarity: number;
   clockSeconds: boolean;
+  /** The signature clock's own settings. */
+  clockHour24: boolean;
+  clockDateStyle: ClockDateStyle;
+  clockFont: ClockFont;
+  clockWeight: number;
+  clockHidden: boolean;
   timerDurationSec: number;
   timerTone: AlarmToneType;
   layoutLocked: boolean;
@@ -245,6 +252,11 @@ export interface VyronPreset {
     | 'clockAutoColors'
     | 'clockClarity'
     | 'clockSeconds'
+    | 'clockHour24'
+    | 'clockDateStyle'
+    | 'clockFont'
+    | 'clockWeight'
+    | 'clockHidden'
     | 'timerDurationSec'
     | 'timerTone'
     | 'layoutLocked'
@@ -264,6 +276,11 @@ export interface VyronPreset {
         | 'clockAutoColors'
     | 'clockClarity'
     | 'clockSeconds'
+    | 'clockHour24'
+    | 'clockDateStyle'
+    | 'clockFont'
+    | 'clockWeight'
+    | 'clockHidden'
         | 'timerDurationSec'
         | 'timerTone'
         | 'layoutLocked'
@@ -486,6 +503,38 @@ export const WALLPAPERS: VyronWallpaper[] = [
     isLight: true,
     fallbackGradient:
       'linear-gradient(135deg, #edf2f7 0%, #dbe7f2 55%, #f4f6f9 100%)',
+  },
+  {
+    id: 'anime-sakura',
+    label: 'Anime · Sakura Night',
+    labelAr: 'أنمي · ليلة الساكورا',
+    url: '/src/assets/images/vyron_anime_sakura.jpg',
+    isLight: false,
+    fallbackGradient: 'linear-gradient(180deg, #0d0b24 0%, #33205a 100%)',
+  },
+  {
+    id: 'anime-neon',
+    label: 'Anime · Neon Rain',
+    labelAr: 'أنمي · مطر النيون',
+    url: '/src/assets/images/vyron_anime_neon.jpg',
+    isLight: false,
+    fallbackGradient: 'linear-gradient(180deg, #070a24 0%, #2b1a5e 100%)',
+  },
+  {
+    id: 'anime-summer',
+    label: 'Anime · Summer Sky',
+    labelAr: 'أنمي · سماء الصيف',
+    url: '/src/assets/images/vyron_anime_summer.jpg',
+    isLight: false,
+    fallbackGradient: 'linear-gradient(180deg, #1d5fbf 0%, #57a8ee 100%)',
+  },
+  {
+    id: 'anime-torii',
+    label: 'Anime · Torii Sunset',
+    labelAr: 'أنمي · غروب التوري',
+    url: '/src/assets/images/vyron_anime_torii.jpg',
+    isLight: false,
+    fallbackGradient: 'linear-gradient(180deg, #2b1c55 0%, #a8467a 100%)',
   },
 ];
 
@@ -1146,6 +1195,154 @@ export const PRESETS: VyronPreset[] = [
       dockPosition: 'bottom',
     },
   },
+  {
+    id: 'anime-sakura',
+    label: 'Anime · Sakura Night',
+    labelAr: 'أنمي · ليلة الساكورا',
+    swatch: '#ff9ec4',
+    secondary: '#a678ff',
+    theme: {
+      accent: '#ff9ec4',
+      violet: '#a678ff',
+      surface: 'eclipse',
+      wallpaperId: 'anime-sakura',
+      bgMode: 'wallpaper',
+      bgColor: '#0d0b24',
+      bgColor2: '#33205a',
+      iconStyle: 'mono',
+      iconShape: 'circle',
+      iconSize: 46,
+      iconBgColor: '#2a1a44',
+      iconGlyphColor: '#ffffff',
+      iconOpacity: 80,
+      clockThemeId: 'eclipse-ring',
+      clockShape: 'signature',
+      clockColor: '#ffffff',
+      clockBgColor: '#2a1a44',
+      clockBgOpacity: 0,
+      clockScale: 100,
+      clockPosition: 'center',
+      opacity: 64,
+      blur: 30,
+      borderAlpha: 14,
+      shadowAlpha: 34,
+      radius: 22,
+      dockScale: 100,
+      dockGap: 8,
+      dockPosition: 'bottom',
+    },
+  },
+  {
+    id: 'anime-neon',
+    label: 'Anime · Neon Rain',
+    labelAr: 'أنمي · مطر النيون',
+    swatch: '#36e0ff',
+    secondary: '#ff4fa3',
+    theme: {
+      accent: '#36e0ff',
+      violet: '#ff4fa3',
+      surface: 'eclipse',
+      wallpaperId: 'anime-neon',
+      bgMode: 'wallpaper',
+      bgColor: '#070a24',
+      bgColor2: '#2b1a5e',
+      iconStyle: 'mono',
+      iconShape: 'circle',
+      iconSize: 46,
+      iconBgColor: '#141033',
+      iconGlyphColor: '#ffffff',
+      iconOpacity: 80,
+      clockThemeId: 'eclipse-ring',
+      clockShape: 'signature',
+      clockColor: '#ffffff',
+      clockBgColor: '#141033',
+      clockBgOpacity: 0,
+      clockScale: 100,
+      clockPosition: 'center',
+      opacity: 64,
+      blur: 30,
+      borderAlpha: 14,
+      shadowAlpha: 34,
+      radius: 22,
+      dockScale: 100,
+      dockGap: 8,
+      dockPosition: 'bottom',
+    },
+  },
+  {
+    id: 'anime-summer',
+    label: 'Anime · Summer Sky',
+    labelAr: 'أنمي · سماء الصيف',
+    swatch: '#ffe08a',
+    secondary: '#57a8ee',
+    theme: {
+      accent: '#ffe08a',
+      violet: '#57a8ee',
+      surface: 'eclipse',
+      wallpaperId: 'anime-summer',
+      bgMode: 'wallpaper',
+      bgColor: '#1d5fbf',
+      bgColor2: '#57a8ee',
+      iconStyle: 'mono',
+      iconShape: 'circle',
+      iconSize: 46,
+      iconBgColor: '#143a5e',
+      iconGlyphColor: '#ffffff',
+      iconOpacity: 80,
+      clockThemeId: 'eclipse-ring',
+      clockShape: 'signature',
+      clockColor: '#ffffff',
+      clockBgColor: '#143a5e',
+      clockBgOpacity: 0,
+      clockScale: 100,
+      clockPosition: 'center',
+      opacity: 64,
+      blur: 30,
+      borderAlpha: 14,
+      shadowAlpha: 34,
+      radius: 22,
+      dockScale: 100,
+      dockGap: 8,
+      dockPosition: 'bottom',
+    },
+  },
+  {
+    id: 'anime-torii',
+    label: 'Anime · Torii Sunset',
+    labelAr: 'أنمي · غروب التوري',
+    swatch: '#ffc27d',
+    secondary: '#ff6f91',
+    theme: {
+      accent: '#ffc27d',
+      violet: '#ff6f91',
+      surface: 'eclipse',
+      wallpaperId: 'anime-torii',
+      bgMode: 'wallpaper',
+      bgColor: '#2b1c55',
+      bgColor2: '#a8467a',
+      iconStyle: 'mono',
+      iconShape: 'circle',
+      iconSize: 46,
+      iconBgColor: '#2a1238',
+      iconGlyphColor: '#ffffff',
+      iconOpacity: 80,
+      clockThemeId: 'eclipse-ring',
+      clockShape: 'signature',
+      clockColor: '#ffffff',
+      clockBgColor: '#2a1238',
+      clockBgOpacity: 0,
+      clockScale: 100,
+      clockPosition: 'center',
+      opacity: 64,
+      blur: 30,
+      borderAlpha: 14,
+      shadowAlpha: 34,
+      radius: 22,
+      dockScale: 100,
+      dockGap: 8,
+      dockPosition: 'bottom',
+    },
+  },
 ];
 
 const BASE_EXTRA_THEME = {
@@ -1157,6 +1354,11 @@ const BASE_EXTRA_THEME = {
   clockAutoColors: false,
   clockClarity: 60,
   clockSeconds: true,
+  clockHour24: false,
+  clockDateStyle: 'long' as ClockDateStyle,
+  clockFont: 'sans' as ClockFont,
+  clockWeight: 400,
+  clockHidden: false,
   timerDurationSec: 0,
   timerTone: 'horizon' as AlarmToneType,
   layoutLocked: false,
@@ -1167,9 +1369,12 @@ const BASE_EXTRA_THEME = {
   clockTimezone: 'auto',
 };
 
+/** The look a new installation starts with. */
+export const DEFAULT_PRESET_ID = 'anime-sakura';
+
 export const DEFAULT_THEME: VyronTheme = {
   ...BASE_EXTRA_THEME,
-  ...PRESETS[0].theme,
+  ...PRESETS.find((p) => p.id === DEFAULT_PRESET_ID)!.theme,
 };
 
 export const DEFAULT_CHROME: VyronChromeVisibility = {

@@ -187,6 +187,7 @@ function register() {
   handle('vyron:wake', [HOME], () => void showMain()); // an alarm or timer is ringing
   handle('vyron:state', [HOME], tray.update);
   handle('vyron:startup', [HOME], (on) => (typeof on === 'boolean' ? tray.setStartsWithSystem(on) : tray.startsWithSystem()));
+  handle('vyron:resume', [HOME], () => void tray.setPaused(false));
   handle('vyron:quit', [HOME], () => void app.quit());
 }
 

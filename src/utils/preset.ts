@@ -23,7 +23,7 @@ const BACKUP = 'vyron.preset.backup';
 const PENDING = 'vyron.preset.pending';
 const LIMIT = 2 * 1024 * 1024;
 
-const OWN_PICTURE = /^app:\/\/vyron\/pictures\/[0-9a-f]{32}\.jpg$/;
+const OWN_PICTURE = /^app:\/\/vyron\/pictures\/[0-9a-f]{32}\.(?:jpg|png)$/;
 const ITEM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };

@@ -39,7 +39,8 @@ export function LooksGallery({ lang, activeId, clean, onClean, onPick, onClose }
         </button>
       </header>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 overflow-y-auto p-0.5">
-        {PRESETS.map((p) => {
+        {/* The anime sceneries come first, under their own names. */}
+        {[...PRESETS].sort((a, b) => Number(b.id.startsWith('anime-')) - Number(a.id.startsWith('anime-'))).map((p) => {
           const t = p.theme;
           const picture = WALLPAPERS.find((w) => w.id === t.wallpaperId)?.url;
           return (

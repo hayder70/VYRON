@@ -735,6 +735,7 @@ export function VisualStudio({
                       ['circle', t.clockCircle],
                       ['square', t.clockSquare],
                       ['frameless', t.clockFrameless],
+                      ['signature', lang === 'ar' ? 'المميزة' : 'Signature'],
                     ] as [ClockShape, string][]
                   ).map(([cs, label]) => (
                     <button

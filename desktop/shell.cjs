@@ -103,7 +103,7 @@ function menu() {
   const say = (en, ar) => (state.lang === 'ar' ? ar : en);
   const layout = (zone, en, ar) => ({ label: say(en, ar), type: 'radio', checked: state.zone === zone, click: () => act.command('layout', zone) });
   return Menu.buildFromTemplate([
-    { id: 'open', label: say('Open Dashboard', 'فتح الواجهة'), click: () => act.open() },
+    { id: 'open', label: say('Open Dashboard', 'فتح الواجهة'), click: () => act.command('home') },
     { id: 'widgets', label: say('Manage Widgets', 'إدارة الأدوات'), click: () => act.command('widgets') },
     { id: 'layout', label: say('Switch Layout', 'تبديل الترتيب'), submenu: [layout('overview', 'Space', 'المساحة'), layout('creative', 'Studio', 'الاستوديو'), layout('focus', 'Focus', 'التركيز')] },
     { type: 'separator' },
@@ -166,4 +166,4 @@ function update(next) {
   return { paused: state.paused };
 }
 
-module.exports = { WIDGET, start, update, showWidget, hideWidget, startsWithSystem, setStartsWithSystem, save };
+module.exports = { WIDGET, start, update, setPaused, showWidget, hideWidget, startsWithSystem, setStartsWithSystem, save };

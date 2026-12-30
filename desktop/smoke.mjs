@@ -95,6 +95,12 @@ try {
   const send = (method, params = {}) => new Promise((r) => { waits.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   const js = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.result.value;
   await sleep(2000);
+  // The first start shows the home page; its close button leads to the desktop.
+  if (!(await js(`!!document.querySelector('[data-vyron-home]')`))) throw new Error('the home page did not open on first start');
+  await js(`document.querySelector('[data-home-close]').click()`);
+  await sleep(800);
+  if (!(await js(`!document.querySelector('[data-vyron-home]') && !!document.querySelector('[data-vyron-signature]') && !!document.querySelector('[data-vyron-web]')`))) throw new Error('the desktop clock or the Web button is missing');
+  console.log('home page: shown once and closed; clock and Web button on the desktop');
   if ((await js(`window.vyronDesktop.add([{path:'x'}]).then(a=>a.length)`)) !== 0) throw new Error('a made-up path was accepted');
   await js(`document.body.insertAdjacentHTML('beforeend','<input type=file id=probe multiple>')`);
   const root = (await send('DOM.getDocument')).result.root.nodeId;

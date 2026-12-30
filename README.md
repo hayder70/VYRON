@@ -6,20 +6,20 @@
 
 Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
-> **VYRON 1.11.0:** pick a picture on the web and choose: float it on the desktop, make it the wallpaper, or edit it first. Nothing is saved until you choose to.
+> **VYRON 1.12.0:** a home page with VYRON's own clock, four anime-style sceneries drawn for VYRON, and a Web button at the top with anime picture sites.
 
 ## Download
 
 | System | File |
 |---|---|
-| Windows 11 | [VYRON-Setup-1.11.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows11.exe) |
-| Windows 10 (64-bit) | [VYRON-Setup-1.11.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows10.exe) |
-| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.11.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows8.exe) |
-| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.11.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-Setup-1.11.0-Windows7.exe) |
-| Debian / Ubuntu (64-bit) | [vyron_1.11.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/vyron_1.11.0_amd64.deb) |
-| Other Linux (64-bit) | [VYRON-1.11.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/VYRON-1.11.0-x86_64.AppImage) |
+| Windows 11 | [VYRON-Setup-1.12.0-Windows11.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/VYRON-Setup-1.12.0-Windows11.exe) |
+| Windows 10 (64-bit) | [VYRON-Setup-1.12.0-Windows10.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/VYRON-Setup-1.12.0-Windows10.exe) |
+| Windows 8 / 8.1 (32 and 64-bit) | [VYRON-Setup-1.12.0-Windows8.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/VYRON-Setup-1.12.0-Windows8.exe) |
+| Windows 7 (32 and 64-bit) | [VYRON-Setup-1.12.0-Windows7.exe](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/VYRON-Setup-1.12.0-Windows7.exe) |
+| Debian / Ubuntu (64-bit) | [vyron_1.12.0_amd64.deb](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/vyron_1.12.0_amd64.deb) |
+| Other Linux (64-bit) | [VYRON-1.12.0-x86_64.AppImage](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/VYRON-1.12.0-x86_64.AppImage) |
 
-Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.11.0/SHA256SUMS.txt)
+Checksums: [SHA256SUMS.txt](https://github.com/hayder70/VYRON/releases/download/desktop-v1.12.0/SHA256SUMS.txt)
 
 ## Install
 
@@ -30,11 +30,11 @@ To remove it: **Settings → Apps** (Windows 7: **Control Panel → Programs**) 
 **Debian / Ubuntu:**
 
 ```bash
-sudo apt install ./vyron_1.11.0_amd64.deb
+sudo apt install ./vyron_1.12.0_amd64.deb
 sudo apt remove vyron-desktop      # to remove
 ```
 
-**AppImage:** `chmod +x VYRON-1.11.0-x86_64.AppImage`, then run it.
+**AppImage:** `chmod +x VYRON-1.12.0-x86_64.AppImage`, then run it.
 
 ## How to use it
 

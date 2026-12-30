@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   wake: () => ipcRenderer.invoke('vyron:wake'),
   state: (next) => ipcRenderer.invoke('vyron:state', next),
   startup: (on) => ipcRenderer.invoke('vyron:startup', on),
+  resume: () => ipcRenderer.invoke('vyron:resume'),
   onCommand: (use) => {
     const listen = (_event, name, value) => use(name, value);
     ipcRenderer.on('vyron:command', listen);
