@@ -34,7 +34,7 @@ Shell::Shell(Store &store, ClockWidget &clock) : m_store(store), m_clock(clock)
     connect(&m_later, &QTimer::timeout, this, &Shell::keep);
     connect(&clock, &ClockWidget::changed, &m_later, qOverload<>(&QTimer::start));
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { if (m_later.isActive()) keep(); });
-    connect(&clock, &ClockWidget::menuAsked, this, [this](const QPoint &at) { fill(); m_menu.popup(at); });
+    connect(&clock, &ClockWidget::menuAsked, this, [this](const QPoint &at) { fill(); m_menu.popup(at); m_menu.activateWindow(); });
     connect(&m_menu, &QMenu::aboutToShow, this, &Shell::fill);
     m_tray.setIcon(icon());
     m_tray.setToolTip("VYRON");

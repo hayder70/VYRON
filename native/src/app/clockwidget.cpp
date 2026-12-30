@@ -1,4 +1,5 @@
 #include "app/clockwidget.h"
+#include "app/desktoplayer.h"
 #include "core/geometry.h"
 #include <QContextMenuEvent>
 #include <QDateTime>
@@ -44,8 +45,14 @@ QSize ClockWidget::wanted() const
 void ClockWidget::flags()
 {
     Qt::WindowFlags f = Qt::FramelessWindowHint | Qt::Tool;
-    if (m_settings.layer == Layer::Desktop)
+    if (m_settings.layer == Layer::Desktop) {
+#ifdef Q_OS_WIN
+        // Not Qt's stays-on-bottom flag: it would also undo the lift after "Show desktop".
+        f |= Qt::WindowDoesNotAcceptFocus; // a click does not bring it over the programs
+#else
         f |= Qt::WindowStaysOnBottomHint;
+#endif
+    }
     if (m_settings.layer == Layer::OnTop)
         f |= Qt::WindowStaysOnTopHint;
     if (m_settings.clickThrough)
@@ -87,7 +94,12 @@ void ClockWidget::tick()
     m_timer.start(step - past + 20);
 }
 
-void ClockWidget::showEvent(QShowEvent *) { tick(); }
+void ClockWidget::showEvent(QShowEvent *)
+{
+    if (m_settings.layer == Layer::Desktop)
+        desktoplayer::sink(this);
+    tick();
+}
 void ClockWidget::hideEvent(QHideEvent *) { m_timer.stop(); }
 
 void ClockWidget::paintEvent(QPaintEvent *)

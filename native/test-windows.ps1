@@ -40,6 +40,8 @@ $picture.Save("$Out\windows-screen.png")
 # "Show desktop" (Win+D): what the person sees with every program out of the way.
 Add-Type -Namespace V -Name W -MemberDefinition @'
 [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(System.Drawing.Point p);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder name, int size);
 [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint id);
 '@ -ReferencedAssemblies System.Drawing.Primitives
 function Top {
@@ -54,6 +56,9 @@ Write-Host "RESULT before show desktop: $(Top)"
 Start-Sleep -Seconds 4
 [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
 $picture.Save("$Out\windows-desktop.png")
+$name = New-Object Text.StringBuilder 64
+[void][V.W]::GetClassName([V.W]::GetForegroundWindow(), $name, 64)
+Write-Host "RESULT foreground window: $name"
 $shown = Top
 Write-Host "RESULT after show desktop: $shown"
 if ($shown -ne 'VYRON-Native') { throw "the clock is hidden by Show desktop ($shown is over it)" }

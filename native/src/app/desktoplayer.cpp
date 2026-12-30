@@ -60,6 +60,11 @@ void CALLBACK moved(HWINEVENTHOOK, DWORD, HWND window, LONG, LONG, DWORD, DWORD)
 
 }
 
+void desktoplayer::sink(QWidget *target)
+{
+    SetWindowPos(HWND(target->winId()), HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
 void desktoplayer::watch(QWidget *target, bool (*when)(const QWidget *))
 {
     widget = target;
@@ -68,5 +73,6 @@ void desktoplayer::watch(QWidget *target, bool (*when)(const QWidget *))
                     WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
 }
 #else
+void desktoplayer::sink(QWidget *) {}
 void desktoplayer::watch(QWidget *, bool (*)(const QWidget *)) {}
 #endif
