@@ -38,10 +38,23 @@ $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
 [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
 $picture.Save("$Out\windows-screen.png")
 # "Show desktop" (Win+D): what the person sees with every program out of the way.
+Add-Type -Namespace V -Name W -MemberDefinition @'
+[DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(System.Drawing.Point p);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint id);
+'@ -ReferencedAssemblies System.Drawing.Primitives
+function Top {
+  # Whose window is on top where the clock starts (middle of the screen, upper part)?
+  $owner = 0
+  $h = [V.W]::WindowFromPoint((New-Object Drawing.Point ([int]($area.Width / 2)), ([int]($area.Height / 6) + 95)))
+  [void][V.W]::GetWindowThreadProcessId($h, [ref]$owner)
+  (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName
+}
+Write-Host "RESULT before show desktop: $(Top)"
 (New-Object -ComObject Shell.Application).ToggleDesktop()
 Start-Sleep -Seconds 4
 [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
 $picture.Save("$Out\windows-desktop.png")
+Write-Host "RESULT after show desktop: $(Top)"
 
 $size = (Get-ChildItem $home_ -Recurse -File | Measure-Object Length -Sum).Sum
 $report = @(
