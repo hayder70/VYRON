@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { GripVertical, Plus, X } from 'lucide-react';
+import { Globe, GripVertical, Plus, X } from 'lucide-react';
 import type {
   DockAppItem,
   DockArrangement,
@@ -48,6 +48,8 @@ interface CustomDockProps {
   onReorder: (fromId: string, toId: string) => void;
   showNames?: boolean;
   onPickColor: (app: DockAppItem) => void;
+  /** The globe at the end of the row. */
+  onWeb: () => void;
 }
 
 const CORNER_POSITIONS = new Set<DockPosition>([
@@ -226,6 +228,7 @@ export function CustomDock({
   onReorder,
   showNames = false,
   onPickColor,
+  onWeb,
 }: CustomDockProps) {
   const [dragRailS, setDragRailS] = useState<number | null>(null);
   const [isDraggingRail, setIsDraggingRail] = useState(false);
@@ -290,7 +293,7 @@ export function CustomDock({
   const isCorner = CORNER_POSITIONS.has(position);
   const isBaseVertical = position === 'left' || position === 'right';
   const isTriangle = iconShape === 'triangle';
-  const total = dockApps.length + 1;
+  const total = dockApps.length + 2; // the sections, the plus and the globe
   const mid = (total - 1) / 2;
   const curveFactor = dockCurve / 100;
 
@@ -628,6 +631,39 @@ export function CustomDock({
             </button>
           );
         })()}
+        {(() => {
+          const idx = dockApps.length + 1;
+          const itemS = currentS + (idx - mid) * scaledIconStep;
+          const pt = sampleRail(itemS, metrics);
+          const normalOffset = getCurveOffset(idx);
+          const px = pt.x + pt.nx * normalOffset;
+          const py = pt.y + pt.ny * normalOffset;
+          return (
+            <button
+              type="button"
+              data-vyron-web
+              title="Web"
+              aria-label="Web pictures"
+              onClick={() => {
+                if (suppressClickRef.current) return;
+                onWeb();
+              }}
+              style={{
+                position: 'fixed',
+                left: `${px}px`,
+                top: `${py}px`,
+                width: addOrbSize,
+                height: addOrbSize,
+                transform: `translate(-50%, -50%) scale(${scale / 100})`,
+              }}
+              className={`vyron-arc-lens vyron-fluid-node vyron-text-muted hover:vyron-text-primary pointer-events-auto grid cursor-pointer place-items-center rounded-full ${
+                isDraggingRail ? 'transition-none' : 'transition-[left,top,transform] duration-200 ease-out'
+              }`}
+            >
+              <Globe className="h-4 w-4" strokeWidth={1.6} />
+            </button>
+          );
+        })()}
       </nav>
     );
   }
@@ -890,6 +926,29 @@ export function CustomDock({
             </button>
           );
         })()}
+        {(() => {
+          const { x, y } = getCornerSample(dockApps.length + 1);
+          return (
+            <button
+              type="button"
+              data-vyron-web
+              title="Web"
+              aria-label="Web pictures"
+              onClick={onWeb}
+              style={{
+                position: 'fixed',
+                left: `${x}px`,
+                top: `${y}px`,
+                width: addOrbSize,
+                height: addOrbSize,
+                transform: `translate(-50%, -50%) scale(${sScale.toFixed(3)})`,
+              }}
+              className="vyron-arc-lens vyron-fluid-node vyron-text-muted hover:vyron-text-primary pointer-events-auto grid cursor-pointer place-items-center rounded-full transition-[left,top,transform] duration-200 ease-out"
+            >
+              <Globe className="h-4 w-4" strokeWidth={1.6} />
+            </button>
+          );
+        })()}
       </nav>
     );
   }
@@ -1076,6 +1135,25 @@ export function CustomDock({
             className="vyron-arc-lens vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid cursor-pointer place-items-center rounded-full"
           >
             <Plus className="h-4 w-4" strokeWidth={1.6} />
+          </button>
+        </div>
+        <div
+          style={{
+            marginLeft: isVertical ? undefined : `${Math.max(10, effectiveGap)}px`,
+            marginTop: isVertical ? `${Math.max(10, effectiveGap)}px` : undefined,
+            transform: curveTransform(dockApps.length + 1),
+          }}
+        >
+          <button
+            type="button"
+            title="Web"
+            data-vyron-web
+            aria-label="Web pictures"
+            onClick={onWeb}
+            style={{ width: addOrbSize, height: addOrbSize }}
+            className="vyron-arc-lens vyron-fluid-node vyron-text-muted hover:vyron-text-primary grid cursor-pointer place-items-center rounded-full"
+          >
+            <Globe className="h-4 w-4" strokeWidth={1.6} />
           </button>
         </div>
       </div>

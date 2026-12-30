@@ -5,7 +5,25 @@ import type { PointerEvent } from 'react';
 const LONGEST = 2560; // enough for a large screen, small enough to load quickly
 const MOST_PIXELS = 40_000_000; // a tiny file can claim a size that would take all the memory
 const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
-const PLAIN = { brightness: 100, contrast: 100, saturation: 100, opacity: 100 };
+const PLAIN = { brightness: 100, contrast: 100, saturation: 100, opacity: 100, sharpness: 0, hue: 0, warmth: 0 };
+
+/** Sharpens edges and warms or cools the colours, pixel by pixel. */
+function finish(ctx: CanvasRenderingContext2D, w: number, h: number, sharpness: number, warmth: number) {
+  if (!sharpness && !warmth) return;
+  const image = ctx.getImageData(0, 0, w, h);
+  const d = image.data;
+  const from = new Uint8ClampedArray(d);
+  const k = sharpness / 100;
+  const row = w * 4;
+  for (let i = 0; i < d.length; i += 4) {
+    const inner = k && i >= row && i < d.length - row && i % row && (i + 4) % row;
+    for (let c = 0; c < 3; c++) {
+      const p = i + c;
+      d[p] = from[p] + (inner ? k * (4 * from[p] - from[p - 4] - from[p + 4] - from[p - row] - from[p + row]) * 0.5 : 0) + (c === 0 ? warmth * 0.5 : c === 2 ? -warmth * 0.5 : 0);
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
 
 /** The chosen picture: crop, size, turn and tone it, then say what it is for. The original is never changed. */
 export function PictureEditor({ data, windows, lang, accent, onUse, onClose }: {
@@ -59,12 +77,13 @@ export function PictureEditor({ data, windows, lang, accent, onUse, onClose }: {
     const sideways = turn % 2 === 1;
     el.width = sideways ? h : w;
     el.height = sideways ? w : h;
-    ctx.filter = `brightness(${tone.brightness}%) contrast(${tone.contrast}%) saturate(${tone.saturation}%) grayscale(${gray ? 1 : 0})`;
+    ctx.filter = `brightness(${tone.brightness}%) contrast(${tone.contrast}%) saturate(${tone.saturation}%) grayscale(${gray ? 1 : 0}) hue-rotate(${tone.hue}deg)`;
     ctx.globalAlpha = tone.opacity / 100;
     ctx.translate(el.width / 2, el.height / 2);
     ctx.scale(flip.x ? -1 : 1, flip.y ? -1 : 1); // flips what is seen, after the turn
     ctx.rotate((turn * Math.PI) / 2);
     ctx.drawImage(image, -w / 2, -h / 2, w, h);
+    finish(ctx, el.width, el.height, tone.sharpness, tone.warmth);
   }, [image, turn, flip, tone, gray]);
 
   useEffect(() => {
@@ -99,7 +118,7 @@ export function PictureEditor({ data, windows, lang, accent, onUse, onClose }: {
     out.height = Math.max(1, Math.round(from.height * crop.h * scale));
     out.getContext('2d')!.drawImage(from, from.width * crop.x, from.height * crop.y, from.width * crop.w, from.height * crop.h, 0, 0, out.width, out.height);
     // PNG only when the picture is see-through; JPEG has no transparency.
-    const made = tone.opacity < 100 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.92);
+    const made = tone.opacity < 100 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.95);
     onUse(action, made, style, { w: out.width, h: out.height });
   };
 
@@ -115,6 +134,9 @@ export function PictureEditor({ data, windows, lang, accent, onUse, onClose }: {
     ['contrast', say('Contrast', 'التباين'), 20, 180],
     ['saturation', say('Saturation', 'التشبع'), 0, 200],
     ['opacity', say('Opacity', 'العتامة'), 15, 100],
+    ['sharpness', say('Sharpness', 'الوضوح (الحدة)'), 0, 100],
+    ['hue', say('Change colours', 'تغيير الألوان'), -180, 180],
+    ['warmth', say('Warmth', 'دفء اللون'), -60, 60],
   ] as const;
   const field = 'vyron-inner-surface vyron-text-primary h-8 rounded-full px-2 text-[11.5px]';
   const action = 'vyron-inner-surface vyron-text-primary h-9 cursor-pointer rounded-full px-4 text-[12px] disabled:opacity-40';

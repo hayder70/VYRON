@@ -1,6 +1,6 @@
 /* The web window: the person browses, clicks a picture, and may put it on the VYRON desktop.
  * Websites are strangers: no bridge to the computer, no permissions, no downloads, https only. */
-const { app, BrowserWindow, ipcMain, Menu, session } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, session } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +14,10 @@ const SITES = [
   ['Unsplash', 'https://unsplash.com/wallpapers'],
   ['Pexels', 'https://www.pexels.com/search/desktop%20wallpaper/'],
   ['Google Images', 'https://www.google.com/imghp'],
+  ['Wallhaven (anime)', 'https://wallhaven.cc/search?categories=010&purity=100&sorting=favorites'],
+  ['Alpha Coders (anime)', 'https://wall.alphacoders.com/search.php?search=anime'],
+  ['Wallpapers.com (anime)', 'https://wallpapers.com/anime'],
+  ['WallpaperAccess (anime)', 'https://wallpaperaccess.com/anime'],
 ];
 /* A newer engine is required: the one for Windows 7 and 8 no longer gets security fixes. */
 const modern = Number(process.versions.electron.split('.')[0]) >= 30;
@@ -91,10 +95,35 @@ function prepare() {
   return web;
 }
 
-/* The picture itself, as bytes, after the person said yes. The largest Pinterest size first. */
+/* Sites show small copies in their lists. These are the usual addresses of the full picture,
+ * best first; the address that was clicked is always tried last. */
+function fuller(address) {
+  const tries = [];
+  try {
+    const url = new URL(address);
+    const host = url.hostname;
+    if (host === 'i.pinimg.com') {
+      const big = address.replace(/\/(\d+x\d*)\//, '/originals/');
+      tries.push(big, big.replace(/\.jpg$/i, '.png'), address.replace(/\/(\d+x\d*)\//, '/1200x/'), address.replace(/\/(\d+x\d*)\//, '/736x/'));
+    } else if (host === 'th.wallhaven.cc') {
+      const found = /\/(?:small|lg|orig)\/(\w\w)\/(\w+)\.\w+$/.exec(url.pathname);
+      if (found) tries.push(...['jpg', 'png'].map((ext) => `https://w.wallhaven.cc/full/${found[1]}/wallhaven-${found[2]}.${ext}`));
+    } else if (host === 'images.pexels.com' || host === 'images.unsplash.com') {
+      tries.push(`${url.origin}${url.pathname}?auto=format&fm=jpg&q=92&w=3840`);
+    } else if (host === 'cdn.pixabay.com') {
+      tries.push(address.replace(/_(150|340|640|960)(\.\w+)$/, '_1280$2'));
+    } else if (host.endsWith('.alphacoders.com')) {
+      tries.push(address.replace(/\/thumb(big)?-(?:\d+-)?/, '/'));
+    }
+  } catch {
+    // a data: picture or an odd address: used as it is
+  }
+  return [...new Set([...tries, address])].filter((one) => publicUrl(one));
+}
+
+/* The picture itself, as bytes, after the person said yes. */
 async function fetchPicture(web, address) {
-  const larger = address.replace(/^(https:\/\/i\.pinimg\.com\/)(236x|474x|564x|736x)\//, '$1originals/');
-  for (const url of [...new Set([larger, address])]) {
+  for (const url of fuller(address)) {
     try {
       const response = await web.fetch(url, { credentials: 'include', signal: AbortSignal.timeout(20000) });
       const type = response.headers.get('content-type') || '';
@@ -164,6 +193,15 @@ function open(text, language, show) {
     });
     contents.setWindowOpenHandler(({ url }) => {
       const next = publicUrl(url);
+      // Google refuses sign-in inside other programs; say so instead of leaving a button that does nothing.
+      if (next && new URL(next).hostname === 'accounts.google.com') {
+        void dialog.showMessageBox(picker, {
+          type: 'info',
+          message: lang === 'ar' ? 'Google لا تسمح بتسجيل الدخول من داخل البرامج' : 'Google does not allow signing in inside other programs',
+          detail: lang === 'ar' ? 'ادخل إلى الموقع ببريدك وكلمة السر. إن كان حسابك مرتبطاً بـ Google فقط، فاختر «نسيت كلمة السر» في الموقع لتضع كلمة سر.' : 'Sign in to the site with your e-mail and password. If your account was made with Google, use the site\'s "Forgot password" to set one.',
+        });
+        return { action: 'deny' };
+      }
       if (next) go(next);
       return { action: 'deny' };
     });

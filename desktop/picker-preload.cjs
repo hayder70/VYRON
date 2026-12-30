@@ -31,11 +31,18 @@ function pictureAt(x, y) {
     return large(r) && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
   });
   const under = document.elementsFromPoint(x, y).filter((el) => el !== button);
+  // Only a link or cover about the size of the picture counts as the picture. A click on the dimmed
+  // space around an opened picture is not a click on the pictures hidden behind it.
+  const area = (r) => r.width * r.height;
   for (let node = under[0]; node; node = node.parentElement) {
-    const found = inside.find((img) => node === img || node.contains(img));
+    const found = inside.find((img) => (node === img || node.contains(img)) && (node === img || area(node.getBoundingClientRect()) <= area(img.getBoundingClientRect()) * 1.7));
     if (found) return { address: addressOf(found), rect: found.getBoundingClientRect() };
   }
-  for (const el of under) {
+  // A cover laid beside the picture, not around it: it is about the picture's size too.
+  const top = under[0]?.getBoundingClientRect();
+  const beside = top && inside.findLast((img) => area(top) <= area(img.getBoundingClientRect()) * 1.7);
+  if (beside) return { address: addressOf(beside), rect: beside.getBoundingClientRect() };
+  for (const el of under.slice(0, 3)) {
     const background = /^url\("(https:[^"]+)"\)/.exec(getComputedStyle(el).backgroundImage);
     if (background && large(el.getBoundingClientRect())) return { address: background[1], rect: el.getBoundingClientRect() };
   }

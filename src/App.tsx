@@ -1088,6 +1088,19 @@ export default function App() {
     return hexColors(plain ? activeTheme.bgColor : activeTheme.accent, isLightBackdrop);
   }, [sampled, isLightBackdrop, activeTheme.showBackground, activeTheme.bgMode, activeTheme.bgColor, activeTheme.accent]);
 
+  // The bottom icons take their colours from the background, until the person picks colours of their own.
+  const [iconAuto, setIconAuto] = useState(() => localStorage.getItem('vyron.iconAuto.v1') !== '0');
+  useEffect(() => {
+    try {
+      localStorage.setItem('vyron.iconAuto.v1', iconAuto ? '1' : '0');
+    } catch {
+      // Kept for this visit only.
+    }
+  }, [iconAuto]);
+  const followIcons = iconAuto && !!sampled;
+
+  const [webOpen, setWebOpen] = useState(false);
+
   // ===== ALARM / TIMER / STOPWATCH CARDS =====
   useEffect(() => saveWidgets(widgets), [widgets]);
   useEffect(() => saveClockBox(clockBox), [clockBox]);
@@ -1113,7 +1126,12 @@ export default function App() {
   const sectionMode = library.dockMode === 'sections';
   const sectionDockApps = useMemo<DockAppItem[]>(
     () =>
-      allSections(library).map((s) => ({
+      // Empty sections stay in the library but take no circle here, so the row is only as long as needed.
+      (() => {
+        const all = allSections(library);
+        const used = all.filter((s) => s.id === openSection || library.items.some((i) => i.section === s.id));
+        return used.length ? used : all.filter((s) => s.id === 'windows' || s.id === 'files');
+      })().map((s) => ({
         id: s.id,
         icon: s.icon,
         short: studioLang === 'ar' ? s.titleAr : s.title,
@@ -1246,6 +1264,7 @@ export default function App() {
   }, [showToast, studioOpen]);
 
   const handleUpdateTheme = useCallback((patch: Partial<VyronTheme>) => {
+      if (patch.iconBgColor || patch.iconGlyphColor) setIconAuto(false);
     setPreviewPatch(null);
     setActivePresetId(null);
     setTheme((prev) => ({ ...prev, ...patch }));
@@ -1606,7 +1625,8 @@ export default function App() {
         )}
         </div>
         {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' || paused ? { ...scene, effect: 'none' } : scene} />}
-        {activeTheme.showBackground && (
+        {/* A chosen picture and VYRON's own paintings are shown as they are, with no shade over them. */}
+        {activeTheme.showBackground && !(activeTheme.bgMode === 'wallpaper' && (activeTheme.customWallpaperUrl || /^(calm|anime)-/.test(activeTheme.wallpaperId))) && (
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -1616,7 +1636,7 @@ export default function App() {
             }}
           />
         )}
-        {activeTheme.showBackground && !isLightBackdrop && (
+        {activeTheme.showBackground && !isLightBackdrop && !(activeTheme.bgMode === 'wallpaper' && (activeTheme.customWallpaperUrl || /^(calm|anime)-/.test(activeTheme.wallpaperId))) && (
           <div
             aria-hidden="true"
             className="vyron-ambient-beam pointer-events-none absolute top-0 left-1/2 h-[220px] w-[min(920px,70vw)]"
@@ -1813,9 +1833,9 @@ export default function App() {
         violet={activeTheme.violet}
         iconStyle={activeTheme.iconStyle}
         iconShape={activeTheme.iconShape}
-        iconBgColor={activeTheme.iconBgColor}
-        iconGlyphColor={activeTheme.iconGlyphColor}
-        iconOpacity={activeTheme.iconOpacity}
+        iconBgColor={followIcons ? autoColors.bg : activeTheme.iconBgColor}
+        iconGlyphColor={followIcons ? autoColors.digits : activeTheme.iconGlyphColor}
+        iconOpacity={followIcons ? Math.max(78, activeTheme.iconOpacity) : activeTheme.iconOpacity}
         isLight={isLightBackdrop}
         editMode={editMode}
         layoutLocked={activeTheme.layoutLocked}
@@ -1922,6 +1942,7 @@ export default function App() {
           else setModal({ type: 'edit-dock' });
         }}
         onRemoveDockApp={handleRemoveDockApp}
+        onWeb={() => setWebOpen((open) => !open)}
         onNotify={(msg) => showToast(msg)}
       />
 
@@ -2201,7 +2222,7 @@ export default function App() {
         ]}
       />
 
-      {!homeOpen && <AnimeWeb lang={studioLang === 'ar' ? 'ar' : 'en'} onNote={showToast} />}
+      {!homeOpen && webOpen && <AnimeWeb lang={studioLang === 'ar' ? 'ar' : 'en'} onNote={showToast} onClose={() => setWebOpen(false)} />}
       {!homeOpen && (
         <button
           type="button"
@@ -2264,6 +2285,8 @@ export default function App() {
           activeId={activePresetId}
           clean={clean}
           onClean={setClean}
+          iconAuto={iconAuto}
+          onIconAuto={setIconAuto}
           onPick={(id) => {
             const before = theme;
             handleApplyPreset(id);

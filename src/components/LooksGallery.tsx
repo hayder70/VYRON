@@ -3,11 +3,15 @@ import { Check, X } from 'lucide-react';
 import { PRESETS, WALLPAPERS } from '../types/vyron';
 
 /** Complete looks side by side: picture, colours, icons, clock and dock in one click. */
-export function LooksGallery({ lang, activeId, clean, onClean, onPick, onClose }: {
+const rank = (id: string) => (id.startsWith('calm-') ? 0 : id.startsWith('anime-') ? 1 : 2);
+
+export function LooksGallery({ lang, activeId, clean, onClean, iconAuto, onIconAuto, onPick, onClose }: {
   lang: 'en' | 'ar';
   activeId: string | null;
   clean: boolean;
   onClean: (next: boolean) => void;
+  iconAuto: boolean;
+  onIconAuto: (next: boolean) => void;
   onPick: (presetId: string) => void;
   onClose: () => void;
 }) {
@@ -34,13 +38,17 @@ export function LooksGallery({ lang, activeId, clean, onClean, onPick, onClose }
           <Check className={`h-3.5 w-3.5 ${clean ? '' : 'opacity-20'}`} />
           {ar ? 'شاشة نظيفة (الساعة وأيقونات الأسفل فقط)' : 'Clean screen (clock and bottom icons only)'}
         </button>
+        <button type="button" role="switch" aria-checked={iconAuto} onClick={() => onIconAuto(!iconAuto)} className="vyron-inner-surface vyron-text-primary flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px]">
+          <Check className={`h-3.5 w-3.5 ${iconAuto ? '' : 'opacity-20'}`} />
+          {ar ? 'ألوان الأيقونات تتبع الخلفية' : 'Icon colours follow the background'}
+        </button>
         <button ref={close} type="button" onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'} className="vyron-inner-surface vyron-text-primary grid h-8 w-8 cursor-pointer place-items-center rounded-full">
           <X className="h-3.5 w-3.5" />
         </button>
       </header>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 overflow-y-auto p-0.5">
-        {/* The anime sceneries come first, under their own names. */}
-        {[...PRESETS].sort((a, b) => Number(b.id.startsWith('anime-')) - Number(a.id.startsWith('anime-'))).map((p) => {
+        {/* The calm sceneries come first, then the anime ones. */}
+        {[...PRESETS].sort((a, b) => rank(a.id) - rank(b.id)).map((p) => {
           const t = p.theme;
           const picture = WALLPAPERS.find((w) => w.id === t.wallpaperId)?.url;
           return (
