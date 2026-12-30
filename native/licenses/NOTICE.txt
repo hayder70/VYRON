@@ -1,0 +1,7 @@
+VYRON Native, by URUK ARC-7. Free software, GPL-3.0-or-later (GPL-3.0.txt).
+Source: https://github.com/hayder70/VYRON (folder "native")
+
+Uses the Qt 6.12 framework, (C) The Qt Company Ltd and contributors, under the
+LGPL version 3 (LGPL-3.0.txt). Qt is linked dynamically: its DLL files beside the
+program may be replaced with your own build of the same version.
+Qt source code: https://download.qt.io/official_releases/qt/6.12/

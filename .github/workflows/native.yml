@@ -1,0 +1,70 @@
+name: native (C++)
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: Qt
+        shell: pwsh
+        run: |
+          pip install aqtinstall==3.3.0
+          aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 --outputdir $env:RUNNER_TEMP\qt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "QT=$env:RUNNER_TEMP\qt\6.12.1\msvc2022_64" >> $env:GITHUB_ENV
+      - name: Build and test
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = 'Stop'
+          cmake -S native -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT"
+          cmake --build build --config Release --parallel
+          $env:PATH = "$env:QT\bin;$env:PATH"
+          ctest --test-dir build -C Release --output-on-failure
+      - name: Package
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = 'Stop'
+          cmake --install build --config Release --prefix app
+          & "$env:QT\bin\windeployqt.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime app\VYRON-Native.exe
+          if (-not (Test-Path app\vcruntime140.dll)) { throw 'the compiler runtime is missing' }
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
+          New-Item -ItemType Directory out | Out-Null
+          & $nsis "/DOUT=$PWD\out\VYRON-Native-2.0.0-preview1-Setup.exe" "/DAPPDIR=$PWD\app" "/DICON=$PWD\native\src\app\vyron.ico" /DVERSION=2.0.0 native\installer\vyron.nsi
+      - name: Install, measure and uninstall
+        shell: pwsh
+        run: ./native/test-windows.ps1 -Setup "$PWD\out\VYRON-Native-2.0.0-preview1-Setup.exe" -Out "$PWD\out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: native, path: out, if-no-files-found: error, retention-days: 90 }
+  release:
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: native, path: out }
+      - name: Publish the preview (never replaces one already published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: native-v2.0.0-preview.1
+        run: |
+          cd out
+          sha256sum *.exe > SHA256SUMS.txt
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$TAG is already published; a new build needs a new number."
+          else
+            gh release create "$TAG" *.exe SHA256SUMS.txt measurements.txt windows-screen.png -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --latest=false --title "VYRON Native 2.0.0 preview 1 (C++)" \
+              --notes "Early preview of the light C++ version: the desktop clock only. Windows 10/11, 64-bit. Unsigned. measurements.txt holds the figures from the build machine."
+          fi

@@ -1,5 +1,8 @@
 # VYRON native (C++ / Qt 6): assessment and plan
 
+**Status, 30 December 2026: approved, started.** 2.0.0 preview 1 (`native/`) has the desktop clock, tray menu, saved settings with backups and a Windows installer.
+One change from the plan below: the desktop widgets are drawn with **Qt Widgets**, not Qt Quick, because it needs less memory; Qt Quick can still be used later for the management window if measurements allow it. First Linux figures (not Windows): 30 MB PSS, no measurable CPU over 60 idle seconds.
+
 Status: **proposal, waiting for approval. No C++ code is part of VYRON yet.** Based on VYRON 1.8.0.
 
 ## 1. Existing architecture

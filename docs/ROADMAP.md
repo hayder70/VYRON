@@ -1,5 +1,7 @@
 # VYRON roadmap
 
+**Update, 30 December 2026:** the choice was made: C++/Qt. The module order below is now built in `native/` (see CPP-PLAN.md); the Electron program keeps shipping unchanged.
+
 Audit of version 1.13.0, 30 December 2026. Nothing here is built by writing this file.
 Goal: a unified, lightweight desktop environment. One module at a time, each tested and released before the next.
 No existing feature, setting, layout or saved file is removed or reset.

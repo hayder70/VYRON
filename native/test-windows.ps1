@@ -1,0 +1,58 @@
+# Build machine only: install, start, measure, take a picture of the screen, uninstall.
+param([string]$Setup, [string]$Out)
+$ErrorActionPreference = 'Stop'
+$home_ = "$env:LOCALAPPDATA\Programs\VYRON Native"
+$data = "$env:LOCALAPPDATA\URUK ARC-7\VYRON Native"
+Start-Process $Setup -ArgumentList '/S' -Wait
+$exe = "$home_\VYRON-Native.exe"
+if (-not (Test-Path $exe)) { throw 'not installed' }
+if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name VYRONNative -ErrorAction SilentlyContinue) { throw 'start-up registered without being asked' }
+
+# Only the install folder and Windows on PATH, so a missing DLL cannot be hidden by the build tools.
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+$starts = @()
+foreach ($i in 1..5) {
+  $mark = Join-Path $env:TEMP "vyron-ready-$i"
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  $app = Start-Process $exe -ArgumentList '--ready', "`"$mark`"" -PassThru
+  while (-not (Test-Path $mark)) {
+    if ($app.HasExited -or $watch.ElapsedMilliseconds -gt 20000) { throw "the clock was not drawn (exit $($app.ExitCode))" }
+    Start-Sleep -Milliseconds 10
+  }
+  $starts += $watch.ElapsedMilliseconds
+  if ($i -lt 5) { $app.Kill(); $app.WaitForExit() }
+}
+Start-Sleep -Seconds 20
+$second = Start-Process $exe -PassThru
+if (-not $second.WaitForExit(10000)) { throw 'a second copy stayed running' }
+$app.Refresh(); $cpu = $app.TotalProcessorTime
+Start-Sleep -Seconds 120
+$app.Refresh()
+if ($app.HasExited) { throw 'VYRON closed by itself' }
+$idle = ($app.TotalProcessorTime - $cpu).TotalMilliseconds / 1200
+$private = (Get-CimInstance Win32_PerfRawData_PerfProc_Process -Filter "IDProcess=$($app.Id)").WorkingSetPrivate
+
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+$picture = New-Object Drawing.Bitmap $area.Width, $area.Height
+[Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+$picture.Save("$Out\windows-screen.png")
+
+$size = (Get-ChildItem $home_ -Recurse -File | Measure-Object Length -Sum).Sum
+$report = @(
+  "installer: {0:N1} MB" -f ((Get-Item $Setup).Length / 1MB)
+  "installed: {0:N1} MB" -f ($size / 1MB)
+  "memory, private working set: {0:N1} MB" -f ($private / 1MB)
+  "memory, working set: {0:N1} MB" -f ($app.WorkingSet64 / 1MB)
+  "idle CPU over 120 s: {0:N2} % of one core" -f $idle
+  "start to clock drawn, 5 runs (ms): $($starts -join ', ')"
+  "screen: $($area.Width)x$($area.Height), $([Environment]::OSVersion.VersionString)"
+)
+$report | Tee-Object "$Out\measurements.txt"
+"### Native preview, build machine" , '```', $report, '```' | Add-Content $env:GITHUB_STEP_SUMMARY
+
+# Left running on purpose: uninstalling must close it.
+Start-Process "$home_\Uninstall.exe" -ArgumentList '/S' -Wait
+Start-Sleep -Seconds 10
+if (Test-Path $exe) { throw 'still installed after uninstalling' }
+if (Get-Process VYRON-Native -ErrorAction SilentlyContinue) { throw 'still running after uninstalling' }
