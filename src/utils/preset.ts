@@ -73,7 +73,12 @@ export function exportPreset(): void {
   const data: Record<string, Json> = {};
   for (const part of Object.keys(KEYS) as Part[]) {
     let value = read(part);
-    if (part === 'groups' && Array.isArray(value)) value = value.filter((g) => g?.id !== 'grp-web');
+    if (part === 'groups' && Array.isArray(value)) {
+      // Things listed by themselves from the desktop stay private: their names are not written into the file.
+      value = value
+        .filter((g) => g?.id !== 'grp-web')
+        .map((g) => Object.fromEntries(Object.entries(g ?? {}).map(([name, list]) => [name, Array.isArray(list) ? list.filter((i) => !i?.auto) : list])));
+    }
     const kept = scrub(value);
     if (kept !== undefined && kept !== null) data[part] = kept;
   }

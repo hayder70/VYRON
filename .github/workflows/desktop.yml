@@ -1,5 +1,5 @@
 name: desktop installers
-# Commit subjects start with the version ("1.12.0 - ..."), so each run in Actions shows which version it built.
+# Commit subjects start with the version ("1.12.1 - ..."), so each run in Actions shows which version it built.
 on:
   push:
     branches: [main]
@@ -79,16 +79,16 @@ jobs:
         run: |
           # 7 and 8 share a build, as do 10 and 11.
           cd desktop/out
-          for v in 7 8; do cp VYRON-Setup-1.12.0-Windows7-8.exe "VYRON-Setup-1.12.0-Windows$v.exe"; done
-          for v in 10 11; do cp VYRON-Setup-1.12.0-Windows10-11.exe "VYRON-Setup-1.12.0-Windows$v.exe"; done
+          for v in 7 8; do cp VYRON-Setup-1.12.1-Windows7-8.exe "VYRON-Setup-1.12.1-Windows$v.exe"; done
+          for v in 10 11; do cp VYRON-Setup-1.12.1-Windows10-11.exe "VYRON-Setup-1.12.1-Windows$v.exe"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.12.0-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.12.1-Windows7.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.12.0-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.12.1-Windows8.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.12.0-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.12.1-Windows10.exe, archive: false, if-no-files-found: error, retention-days: 90 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { path: desktop/out/VYRON-Setup-1.12.0-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
+        with: { path: desktop/out/VYRON-Setup-1.12.1-Windows11.exe, archive: false, if-no-files-found: error, retention-days: 90 }
   linux:
     runs-on: ubuntu-22.04
     steps:
@@ -136,7 +136,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: desktop-v1.12.0
+          TAG: desktop-v1.12.1
         run: |
           cd files
           sha256sum * > SHA256SUMS.txt
@@ -145,20 +145,21 @@ jobs:
 
           | System | File |
           |---|---|
-          | Windows 11 | `VYRON-Setup-1.12.0-Windows11.exe` |
-          | Windows 10 (64-bit) | `VYRON-Setup-1.12.0-Windows10.exe` |
-          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.12.0-Windows8.exe` |
-          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.12.0-Windows7.exe` |
-          | Debian / Ubuntu | `vyron_1.12.0_amd64.deb` |
-          | Other Linux | `VYRON-1.12.0-x86_64.AppImage` |
+          | Windows 11 | `VYRON-Setup-1.12.1-Windows11.exe` |
+          | Windows 10 (64-bit) | `VYRON-Setup-1.12.1-Windows10.exe` |
+          | Windows 8 / 8.1 (32 and 64-bit) | `VYRON-Setup-1.12.1-Windows8.exe` |
+          | Windows 7 (32 and 64-bit) | `VYRON-Setup-1.12.1-Windows7.exe` |
+          | Debian / Ubuntu | `vyron_1.12.1_amd64.deb` |
+          | Other Linux | `VYRON-1.12.1-x86_64.AppImage` |
 
           - The installers are not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway".
-          - New: a Looks gallery (picture, colours, icons and clock in one click, with undo) and a calm screen; the slow ambient animations now run only on High performance, so the screen is no longer redrawn while idle.
+          - New: a home page with VYRON's own clock and full date, anime-style sceneries, and a Web button.
+          - Safer: the program now installs only in its own folder (if you once chose another folder, move your own files out of it before updating).
           - The Windows 7 and 8 downloads use Electron 22, which no longer receives security updates.
           NOTES
+          # A published version is never overwritten: a new build needs a new version number.
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" * --clobber -R "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --notes-file ../notes.md -R "$GITHUB_REPOSITORY"
+            echo "::notice::$TAG is already published and was left as it is."
           else
-            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.12.0" --notes-file ../notes.md
+            gh release create "$TAG" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VYRON Desktop 1.12.1" --notes-file ../notes.md
           fi

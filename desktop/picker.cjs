@@ -16,7 +16,11 @@ const SITES = [
   ['Google Images', 'https://www.google.com/imghp'],
 ];
 /* A newer engine is required: the one for Windows 7 and 8 no longer gets security fixes. */
-const supported = Number(process.versions.electron.split('.')[0]) >= 30;
+const modern = Number(process.versions.electron.split('.')[0]) >= 30;
+/* The AppImage starts itself without the sandbox on some Linux systems. Strangers' websites are not opened then. */
+const bare = () => process.platform === 'linux' && app.isPackaged && app.commandLine.hasSwitch('no-sandbox');
+const refusal = () =>
+  !modern ? 'Picking from the web needs Windows 10 or later, or Linux.' : bare() ? 'Web browsing is off: this system runs VYRON without its sandbox. Install the .deb package instead.' : '';
 
 /* This computer and the home network are never a website's business. */
 function privateHost(host) {
@@ -128,7 +132,7 @@ function offer(address, rect) {
 
 /* A picture's link the person dropped or pasted on VYRON: fetched once, then kept like any other. */
 async function fromLink(link, show) {
-  if (!supported) return 'Picking from the web needs Windows 10 or later, or Linux.';
+  if (refusal()) return refusal();
   const url = publicUrl(link);
   const data = url && (await fetchPicture(prepare(), url));
   if (!data) return 'That link is not a picture';
@@ -137,7 +141,7 @@ async function fromLink(link, show) {
 }
 
 function open(text, language, show) {
-  if (!supported) return 'Picking from the web needs Windows 10 or later, or Linux.';
+  if (refusal()) return refusal();
   prepare();
   lang = language;
   deliver = show;

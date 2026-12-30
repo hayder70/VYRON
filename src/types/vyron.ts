@@ -1355,7 +1355,7 @@ const BASE_EXTRA_THEME = {
   clockClarity: 60,
   clockSeconds: true,
   clockHour24: false,
-  clockDateStyle: 'long' as ClockDateStyle,
+  clockDateStyle: 'full' as ClockDateStyle,
   clockFont: 'sans' as ClockFont,
   clockWeight: 400,
   clockHidden: false,

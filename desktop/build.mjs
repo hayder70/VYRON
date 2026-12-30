@@ -14,7 +14,7 @@ import { build, Platform, Arch } from 'electron-builder';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.dirname(here);
 const transform = createRequire(path.join(project, 'package.json'))('lightningcss').transform;
-const VERSION = '1.12.0';
+const VERSION = '1.12.1';
 
 /* NSIS normally runs a small Windows program (through Wine) just to write the uninstaller.
  * electron-builder can also read it straight out of the file, which needs no Wine. */
@@ -80,6 +80,8 @@ async function pack(name, electronVersion, targets, artifact) {
         enableNodeOptionsEnvironmentVariable: false,
         enableNodeCliInspectArguments: false,
         onlyLoadAppFromAsar: true,
+        // Electron 22 (Windows 7 and 8) does not have these two.
+        ...(name === 'modern' && { enableEmbeddedAsarIntegrityValidation: true, grantFileProtocolExtraPrivileges: false }),
       },
       electronLanguages: ['en-US', 'ar'],
       win: { icon: path.join(here, 'icon.png') },
@@ -87,7 +89,7 @@ async function pack(name, electronVersion, targets, artifact) {
         oneClick: false,
         perMachine: false,
         allowElevation: true, // only used if the person chooses "all users"
-        allowToChangeInstallationDirectory: true,
+        allowToChangeInstallationDirectory: false, // uninstalling removes the whole folder, so it is always VYRON's own
         createDesktopShortcut: false, // the desktop stays clean unless the box in installer.nsh is ticked
         include: path.join(here, 'installer.nsh'),
         createStartMenuShortcut: true,

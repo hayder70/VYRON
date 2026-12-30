@@ -110,7 +110,7 @@ function decodeHtmlEntities(input: string): string {
 }
 
 function stripTags(input: string): string {
-  return decodeHtmlEntities(input.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' '))
+  return decodeHtmlEntities(input.replace(/<!\[CDATA\[((?:(?!<!\[CDATA\[)[\s\S])*?)\]\]>/g, '$1').replace(/<[^<>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -138,7 +138,8 @@ interface ExtractedPin {
 function parsePinterestRss(xml: string): ExtractedPin[] {
   const items: ExtractedPin[] = [];
   const seen = new Set<string>();
-  const itemMatches = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+  // Cut at each closing tag, so a feed full of unclosed tags cannot keep the server busy.
+  const itemMatches = xml.split(/<\/item>/i).slice(0, -1).map((part) => part.slice(part.toLowerCase().lastIndexOf('<item')).slice(0, 20000));
 
   for (let i = 0; i < itemMatches.length; i++) {
     const block = itemMatches[i];
@@ -209,20 +210,20 @@ function extractImagesFromHtml(html: string, baseUrl: string): ExtractedPin[] {
     });
   };
 
-  const pageTitleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const pageTitleMatch = html.match(/<title[^<>]{0,2000}>([^<]{0,2000})<\/title>/i);
   const pageTitle = pageTitleMatch ? stripTags(pageTitleMatch[1]) : 'Web Image';
 
   // Priority 1: og:image, twitter:image, link[rel=image_src]
-  const metaRegex = /<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/gi;
+  const metaRegex = /<meta[^<>]{0,4000}(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^<>]{0,4000}content=["']([^"']+)["']/gi;
   let m: RegExpExecArray | null;
   while ((m = metaRegex.exec(html)) !== null) {
     pushUrl(m[1], pageTitle);
   }
-  const metaRevRegex = /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/gi;
+  const metaRevRegex = /<meta[^<>]{0,4000}content=["']([^"']+)["'][^<>]{0,4000}(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/gi;
   while ((m = metaRevRegex.exec(html)) !== null) {
     pushUrl(m[1], pageTitle);
   }
-  const linkImgRegex = /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/gi;
+  const linkImgRegex = /<link[^<>]{0,4000}rel=["']image_src["'][^<>]{0,4000}href=["']([^"']+)["']/gi;
   while ((m = linkImgRegex.exec(html)) !== null) {
     pushUrl(m[1], pageTitle);
   }
@@ -234,7 +235,7 @@ function extractImagesFromHtml(html: string, baseUrl: string): ExtractedPin[] {
   }
 
   // Priority 3: <img> tags with src / data-src / srcset
-  const imgTagRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["'][^>]*>/gi;
+  const imgTagRegex = /<img[^<>]{0,4000}(?:src|data-src)=["']([^"']+)["'][^<>]{0,4000}>/gi;
   while ((m = imgTagRegex.exec(html)) !== null && results.length < 40) {
     const altMatch = m[0].match(/alt=["']([^"']*)["']/i);
     const label = altMatch?.[1] ? stripTags(altMatch[1]) : pageTitle;
