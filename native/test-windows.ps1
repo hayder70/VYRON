@@ -37,6 +37,11 @@ $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
 $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
 [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
 $picture.Save("$Out\windows-screen.png")
+# "Show desktop" (Win+D): what the person sees with every program out of the way.
+(New-Object -ComObject Shell.Application).ToggleDesktop()
+Start-Sleep -Seconds 4
+[Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+$picture.Save("$Out\windows-desktop.png")
 
 $size = (Get-ChildItem $home_ -Recurse -File | Measure-Object Length -Sum).Sum
 $report = @(

@@ -65,7 +65,7 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "$TAG is already published; a new build needs a new number."
           else
-            gh release create "$TAG" *.exe SHA256SUMS.txt measurements.txt windows-screen.png -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            gh release create "$TAG" *.exe SHA256SUMS.txt measurements.txt -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --prerelease --latest=false --title "VYRON Native 2.0.0 preview 1 (C++)" \
               --notes "Early preview of the light C++ version: the desktop clock only. Windows 10/11, 64-bit. Unsigned. measurements.txt holds the figures from the build machine."
           fi
