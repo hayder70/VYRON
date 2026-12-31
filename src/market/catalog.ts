@@ -4,9 +4,9 @@
  * A new program release is how these get new versions.
  */
 import { FORMAT, VERSION, type Element, type WidgetDef } from '../studio/format';
-import type { Package, PackageKind } from '../studio/packages';
+import type { Package, PackageKind } from '../studio/packageFile';
 import { TEMPLATES } from '../studio/templates';
-import type { ThemeLook } from '../studio/themes';
+import type { ThemeLook } from '../studio/themeStore';
 import { DEFAULT_STYLE, type Widget, type WidgetType } from '../widgets/store';
 
 export const CATEGORIES = [

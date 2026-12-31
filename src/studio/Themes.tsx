@@ -3,8 +3,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { WALLPAPERS, type VyronTheme } from '../types/vyron';
 import { setPanelLook, usePanelLook } from '../utils/panelLook';
 import { DEFAULT_STYLE, change, type WidgetStyle } from '../widgets/store';
-import { download, pack } from './packages';
-import { RULES, cleanLook, forgetTheme, saveTheme, useThemes, type ThemeKey, type ThemeLook, type ThemePack } from './themes';
+import { download, pack } from './packageFile';
+import { RULES, cleanLook, forgetTheme, saveTheme, useThemes, type ThemeKey, type ThemeLook, type ThemePack } from './themeStore';
 import { button, card, chip, heading, hint, input, type StudioProps } from './ui';
 
 type Props = StudioProps & { theme: VyronTheme; onUpdateTheme: (patch: Partial<VyronTheme>) => void };

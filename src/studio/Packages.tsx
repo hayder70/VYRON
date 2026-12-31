@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { change, cleanWidgets, useWidgets } from '../widgets/store';
 import { PERMISSIONS } from './format';
 import { component, roomFor, save, useComponents } from './library';
-import { MAX_PACKAGE, bareLayout, download, pack, read, withParts, type Reading } from './packages';
-import { saveTheme } from './themes';
+import { MAX_PACKAGE, bareLayout, download, pack, read, withParts, type Reading } from './packageFile';
+import { saveTheme } from './themeStore';
 import { button, card, chip, heading, hint, input, type StudioProps } from './ui';
 
 export function Packages({ t, onNotify }: StudioProps) {

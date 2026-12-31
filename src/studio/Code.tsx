@@ -5,7 +5,7 @@ import { save } from './library';
 import { REFERENCE } from './docs';
 import { TEMPLATES } from './templates';
 import { Preview } from './Preview';
-import { download, pack, withParts } from './packages';
+import { download, pack, withParts } from './packageFile';
 import { button, card, heading, hint, type StudioProps } from './ui';
 
 export function Code({ draft, onDraft, ...props }: StudioProps & { draft: WidgetDef; onDraft: (next: WidgetDef, step?: string) => void }) {

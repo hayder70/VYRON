@@ -7,7 +7,7 @@ import { LIMITS, type Widget } from '../widgets/store';
 import { PICTURE, check, type WidgetDef } from './format';
 import { verify, type Signature } from '../market/sign';
 import { allPermissions, component } from './library';
-import { cleanTheme, type ThemePack } from './themes';
+import { cleanTheme, type ThemePack } from './themeStore';
 
 export const KINDS = ['widget', 'collection', 'theme', 'layout', 'desktop'] as const;
 export type PackageKind = (typeof KINDS)[number];

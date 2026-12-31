@@ -4,8 +4,8 @@
  */
 import { useSyncExternalStore } from 'react';
 import { component, components, remove, roomFor, save, setEnabled } from '../studio/library';
-import { read, pack, type Package, type Reading } from '../studio/packages';
-import { forgetTheme, saveTheme, themeNamed } from '../studio/themes';
+import { read, pack, type Package, type Reading } from '../studio/packageFile';
+import { forgetTheme, saveTheme, themeNamed } from '../studio/themeStore';
 import { cleanWidgets } from '../widgets/store';
 import { CATALOG } from './catalog';
 

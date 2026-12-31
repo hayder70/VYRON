@@ -7,7 +7,7 @@
 | Official catalog (ships inside the program) | `src/market/catalog.ts` |
 | Install, update, turn off, restore, uninstall, dependencies | `src/market/manager.ts` |
 | Publisher signatures (ECDSA P-256) | `src/market/sign.ts` |
-| Package format and checks | `src/studio/packages.ts`, `src/studio/format.ts` |
+| Package format and checks | `src/studio/packageFile.ts`, `src/studio/format.ts` |
 | Window | `src/market/Market.tsx` |
 
 **Trust.** A package holds data only, never code. Every field is checked and copied; a SHA-256 catches damage; a signature, when present, must fit, and an update to a signed package must come from the same key. A key is **not** a verified identity. Permissions are shown before installing, and previews of packages that are not installed use made-up readings.
