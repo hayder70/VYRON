@@ -7,6 +7,7 @@ const online = require('./online.cjs');
 const picker = require('./picker.cjs');
 const tray = require('./shell.cjs');
 const capture = require('./capture.cjs');
+const system = require('./system.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -177,6 +178,8 @@ function register() {
   handle('vyron:use', [HOME], (action, data, style, source) => capture.use(action, data, style, source, main));
   handle('vyron:cities', [HOME], online.cities);
   handle('vyron:sky', [HOME], online.sky);
+  handle('vyron:system', [HOME], system.read);
+  handle('vyron:media', [HOME], system.media);
   handle('vyron:hide', [HOME], () => void hideAway());
   ipcMain.handle('vyron:show', (event) => {
     const from = event.senderFrame?.url ?? '';
@@ -254,6 +257,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on('before-quit', () => {
     quitting = true;
+    system.stop();
     tray.save();
     session.defaultSession.flushStorageData();
   });

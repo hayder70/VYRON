@@ -16,6 +16,8 @@ import { HelpDrawer, HelpTip } from './components/Help';
 import { LooksGallery } from './components/LooksGallery';
 import { loadZone, switchMode } from './utils/modes';
 import { Workspaces } from './components/Workspaces';
+import { WidgetLayer } from './widgets/WidgetLayer';
+import { WidgetEditor } from './widgets/WidgetEditor';
 import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
@@ -63,7 +65,7 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
-import { desktop, removeAuto, sizeText, syncDesktop, withoutSamples } from './utils/desktop';
+import { desktop, removeAuto, sizeText, syncDesktop, withoutSamples, openTarget } from './utils/desktop';
 import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
 import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadClockBox, loadWidgets, saveClockBox, saveWidgets, type ClockBoxState, type WidgetKind, type Widgets } from './components/DeskWidgets';
@@ -238,6 +240,8 @@ export default function App() {
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>(loadZone);
   const [workspacesOpen, setWorkspacesOpen] = useState(false);
+  const [widgetsEditing, setWidgetsEditing] = useState(false);
+  const [widgetPicked, setWidgetPicked] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -2223,6 +2227,31 @@ export default function App() {
       )}
 
       {/* Pinterest & Any-Website Wallpaper Hub */}
+      {!homeOpen && <WidgetLayer
+        editing={widgetsEditing}
+        locked={activeTheme.layoutLocked && !widgetsEditing}
+        paused={paused}
+        selected={widgetPicked}
+        onSelect={setWidgetPicked}
+        themeAccent={activeTheme.accent}
+        t={(en, ar) => (studioLang === 'ar' ? ar : en)}
+        locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'}
+        apps={library.items.filter((i) => i.target || !desktop).map((i) => ({ id: i.id, name: i.name, thumb: i.thumb }))}
+        onOpenApp={(id) => {
+          const item = library.items.find((i) => i.id === id);
+          if (item) void openTarget(item.target, item.name, showToast);
+        }}
+        onWeather={() => setWeatherOpen(true)}
+        onNotify={showToast}
+      />}
+      {widgetsEditing && !homeOpen && <WidgetEditor
+        selected={widgetPicked}
+        onSelect={setWidgetPicked}
+        onClose={() => setWidgetsEditing(false)}
+        onNotify={showToast}
+        t={(en, ar) => (studioLang === 'ar' ? ar : en)}
+        lang={studioLang === 'ar' ? 'ar' : 'en'}
+      />}
       {workspacesOpen && <Workspaces theme={theme} lang={studioLang === 'ar' ? 'ar' : 'en'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setWorkspacesOpen(false)} />}
       <DesktopMenu
         lang={studioLang}
@@ -2252,6 +2281,7 @@ export default function App() {
                 { label: 'Personalize', labelAr: 'تخصيص', run: () => void desktop!.desk('personalize', studioLang) },
               ]
             : []),
+          { label: 'Widgets', labelAr: 'الأدوات', run: () => setWidgetsEditing(true) },
           { label: 'Workspaces', labelAr: 'مساحات العمل', run: () => setWorkspacesOpen(true) },
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),

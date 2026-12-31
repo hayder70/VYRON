@@ -37,6 +37,8 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   windows: process.platform === 'win32',
   desk: (action, lang) => ipcRenderer.invoke('vyron:desk', action, lang),
   reveal: (id) => ipcRenderer.invoke('vyron:reveal', id),
+  system: (wanted) => ipcRenderer.invoke('vyron:system', wanted),
+  media: (action) => ipcRenderer.invoke('vyron:media', action),
   cities: (name) => ipcRenderer.invoke('vyron:cities', name),
   sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),
 });

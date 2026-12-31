@@ -9,7 +9,7 @@ const NEXT = 'vyron.workspaces.next';
 const LIBRARY = 'vyron.library.v1';
 export const PARTS = [
   'vyron_2050_theme_v6', 'vyron_2050_groups_v6', 'vyron_2050_dock_v6', LIBRARY, 'vyron.scene.v1',
-  'vyron.panelLook.v1', 'vyron.panelLook.sections.v1', 'vyron.modes.v1', 'vyron.zone.v1',
+  'vyron.widgets.v1', 'vyron.panelLook.v1', 'vyron.panelLook.sections.v1', 'vyron.modes.v1', 'vyron.zone.v1',
 ];
 export const MAX_WORKSPACES = 8;
 

@@ -125,6 +125,16 @@ try {
   const weather = await js(`window.vyronDesktop.cities('Dubai').then(async (c) => JSON.stringify([c[0], await window.vyronDesktop.sky(c[0].lat, c[0].lon)])).catch((e) => 'failed: ' + e.message)`);
   console.log(`live weather: ${weather}`);
 
+  // What the monitoring widgets read, on this very computer. The first answer only starts the rates.
+  const figures = () => js(`window.vyronDesktop.system(['cpu','ram','storage','net','gpu','info','nonsense']).then(JSON.stringify)`);
+  await figures();
+  await sleep(windows ? 9000 : 2500);
+  const read = JSON.parse(await figures());
+  console.log('figures:', JSON.stringify(read));
+  if (!(read.cpu?.percent >= 0) || !(read.ram?.total > 0) || !read.net || !(read.info?.ownMemory > 0) || 'nonsense' in read) throw new Error('the computer figures are wrong');
+  if ((await js(`window.vyronDesktop.media('format c:')`)) !== false) throw new Error('an unknown media action was accepted');
+  console.log(`media key sent: ${await js(`window.vyronDesktop.media('play')`)}`);
+
   const pages = () => fetch('http://127.0.0.1:9333/json/list').then((r) => r.json());
   console.log('icons:', await js(`JSON.stringify(JSON.parse(localStorage.getItem('vyron_2050_groups_v6')).flatMap((g) => [...(g.files ?? []), ...(g.apps ?? [])]).filter((i) => i.target).slice(0, 8).map((i) => [i.name, !!i.image]))`));
   console.log('window:', await js(`JSON.stringify({ y: screenY, h: outerHeight, screen: screen.height, avail: screen.availHeight })`));

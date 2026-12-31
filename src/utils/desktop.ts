@@ -34,6 +34,8 @@ interface Bridge {
   reveal: (id: string) => Promise<void>;
   windows: boolean;
   desk: (action: 'new-folder' | 'open-desktop' | 'display' | 'personalize', lang: 'en' | 'ar') => Promise<boolean>;
+  system: (wanted: string[]) => Promise<Record<string, unknown> | null>;
+  media: (action: 'prev' | 'play' | 'next') => Promise<boolean>;
   cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
   sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }
