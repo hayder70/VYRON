@@ -131,6 +131,13 @@ try {
   await sleep(windows ? 9000 : 2500);
   const read = JSON.parse(await figures());
   console.log('figures:', JSON.stringify(read));
+  // The graphics helper only lives while it is being asked, so ask as a widget would.
+  let graphics = read.gpu;
+  for (let i = 0; windows && i < 10 && graphics?.waiting; i++) {
+    await sleep(3000);
+    graphics = JSON.parse(await js(`window.vyronDesktop.system(['gpu']).then(JSON.stringify)`)).gpu;
+  }
+  console.log('graphics:', JSON.stringify(graphics));
   if (!(read.cpu?.percent >= 0) || !(read.ram?.total > 0) || !read.net || !(read.info?.ownMemory > 0) || 'nonsense' in read) throw new Error('the computer figures are wrong');
   if ((await js(`window.vyronDesktop.media('format c:')`)) !== false) throw new Error('an unknown media action was accepted');
   console.log(`media key sent: ${await js(`window.vyronDesktop.media('play')`)}`);
