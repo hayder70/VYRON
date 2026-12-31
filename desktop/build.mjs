@@ -14,7 +14,7 @@ import { build, Platform, Arch } from 'electron-builder';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.dirname(here);
 const transform = createRequire(path.join(project, 'package.json'))('lightningcss').transform;
-const VERSION = '1.16.0';
+const VERSION = '1.16.1';
 
 /* NSIS normally runs a small Windows program (through Wine) just to write the uninstaller.
  * electron-builder can also read it straight out of the file, which needs no Wine. */

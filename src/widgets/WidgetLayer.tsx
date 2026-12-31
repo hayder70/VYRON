@@ -123,9 +123,15 @@ export function freeSpot(widgets: Widget[], w: number, h: number) {
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
   const clear = (x: number, y: number) => x + w < cx - 290 || x > cx + 290 || y + h < cy - 220 || y > cy + 200;
-  for (let y = 72; y + h < window.innerHeight - 120; y += 24)
-    for (let x = 24; x + w < window.innerWidth - 340; x += 24)
-      if (clear(x, y) && !widgets.some((o) => !o.hidden && x < o.x + o.w + 12 && x + w + 12 > o.x && y < o.y + o.h + 12 && y + h + 12 > o.y)) return { x, y };
+  const free = (x: number, y: number) => !widgets.some((o) => !o.hidden && x < o.x + o.w + 12 && x + w + 12 > o.x && y < o.y + o.h + 12 && y + h + 12 > o.y);
+  // Off the clock first; on a small screen, over the clock rather than over another widget.
+  for (const allowed of [clear, () => true])
+    for (let y = 24; y + h < window.innerHeight - 16; y += 16)
+      for (let x = 24; x + w < window.innerWidth - 340; x += 16) {
+        // The dock keeps the middle of the bottom.
+        const onDock = y + h > window.innerHeight - 130 && x + w > cx - 220 && x < cx + 220;
+        if (!onDock && allowed(x, y) && free(x, y)) return { x, y };
+      }
   return { x: 40 + widgets.length * 16, y: 90 + widgets.length * 16 };
 }
 
