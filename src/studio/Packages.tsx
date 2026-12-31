@@ -34,8 +34,9 @@ export function Packages({ t, onNotify }: StudioProps) {
     if (!roomFor(pkg.components.map((d) => d.id)) || !pkg.components.every((def) => save(def))) return onNotify(t('There is not enough room for that.', 'لا توجد مساحة كافية لذلك.'));
     if (pkg.theme) saveTheme(pkg.theme);
     if (pkg.layout) change(() => pkg.layout!);
+
     setFound(null);
-    onNotify(pkg.kind === 'layout' ? t('Layout placed. Undo is in Widgets.', 'وُضع التخطيط. التراجع من «الأدوات».') : pkg.kind === 'theme' ? t('Theme saved. Open Themes to apply it.', 'حُفظ الثيم. افتح «الثيمات» لتطبيقه.') : t('Installed', 'تم التثبيت'));
+    onNotify(pkg.kind === 'layout' ? t('Layout placed. Undo is in Widgets.', 'وُضع التخطيط. التراجع من «الأدوات».') : pkg.kind === 'theme' || pkg.kind === 'desktop' ? t('Theme saved. Open Themes to apply it.', 'حُفظ الثيم. افتح «الثيمات» لتطبيقه.') : t('Installed', 'تم التثبيت'));
   };
   const replaced = found?.pkg?.components.filter((d) => component(d.id)) ?? [];
 

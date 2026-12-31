@@ -1,5 +1,12 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  'The signature does not match this file.': 'التوقيع لا يطابق هذا الملف.',
+  'This package has no id and version. Import it from the Studio instead.': 'هذه الحزمة بلا معرّف وإصدار. استوردها من الاستوديو.',
+  'That id belongs to an official package.': 'هذا المعرّف يخص حزمة رسمية.',
+  'Ids beginning with vy- are kept for official packages.': 'المعرّفات التي تبدأ بـ vy- محجوزة للحزم الرسمية.',
+  'This update is not signed by the same publisher as the installed one.': 'هذا التحديث غير موقّع من ناشر النسخة المثبّتة.',
+  'There is not enough room for that.': 'لا توجد مساحة كافية لذلك.',
+  'There is no earlier version.': 'لا يوجد إصدار سابق.',
   'That file is too large to be a VYRON package.': 'هذا الملف أكبر من أن يكون حزمة VYRON.',
   'That file is not a VYRON package.': 'هذا الملف ليس حزمة VYRON.',
   'The file is damaged or was changed after it was made.': 'الملف تالف أو غُيّر بعد إنشائه.',

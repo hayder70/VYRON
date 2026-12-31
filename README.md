@@ -8,7 +8,9 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
-> **VYRON 1.17.0:** VYRON Studio (right-click the desktop): build widgets by dragging parts, write them in developer mode with live errors, create and export themes, manage components, and share `.vyronpkg` packages. Widgets are data only and ask for permissions; see [the widget API](docs/STUDIO-API.md).
+> **VYRON 1.18.0:** VYRON Marketplace (right-click the desktop): 19 official widgets, themes, dock and icon designs, layouts and complete desktops that work offline, plus install from signed `.vyronpkg` files with updates, going back and safe removal. No account, no server, no invented ratings; see [the marketplace design](docs/MARKETPLACE.md).
+>
+> **VYRON  1.17.0:** VYRON Studio (right-click the desktop): build widgets by dragging parts, write them in developer mode with live errors, create and export themes, manage components, and share `.vyronpkg` packages. Widgets are data only and ask for permissions; see [the widget API](docs/STUDIO-API.md).
 
 ## Download
 

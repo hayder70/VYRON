@@ -7,9 +7,10 @@ import { button, chip, hint, type StudioProps } from './ui';
 
 const START: Record<string, number> = { cpu: 35, ram: 60, gpu: 20, disk: 70, down: 2_500_000, up: 300_000, battery: 80 };
 
-export function Preview({ def, t, locale, accent, onNotify, debug }: StudioProps & { def: WidgetDef; debug?: boolean }) {
+/** `simulate`: for packages not installed yet, which never see the computer's own readings. */
+export function Preview({ def, t, locale, accent, onNotify, debug, simulate }: StudioProps & { def: WidgetDef; debug?: boolean; simulate?: boolean }) {
   const [vars, setVars] = useState<Record<string, Value>>({});
-  const [test, setTest] = useState<Record<string, number> | null>(null);
+  const [test, setTest] = useState<Record<string, number> | null>(simulate ? START : null);
   const [zoom, setZoom] = useState(1);
   const scope = useRef<Scope>({ values: {}, vars: {} });
   const [shown, setShown] = useState<Scope>(scope.current);
@@ -24,7 +25,7 @@ export function Preview({ def, t, locale, accent, onNotify, debug }: StudioProps
     <div className="flex min-w-0 flex-col gap-2" data-preview>
       <div className="flex flex-wrap items-center gap-1.5">
         {[1, 1.5, 2].map((z) => <button key={z} type="button" className={chip(zoom === z)} onClick={() => setZoom(z)}>{z * 100}%</button>)}
-        {names.length > 0 && <button type="button" aria-pressed={!!test} className={chip(!!test)} onClick={() => setTest(test ? null : START)}>{t('Test values', 'قيم تجريبية')}</button>}
+        {names.length > 0 && <button type="button" aria-pressed={!!test} className={chip(!!test)} onClick={() => setTest(test && !simulate ? null : START)}>{t('Test values', 'قيم تجريبية')}</button>}
         <button type="button" className={button} onClick={() => setVars({})}>{t('Restart', 'من البداية')}</button>
       </div>
       <div className="max-h-[52vh] overflow-auto rounded-2xl p-4" style={{ background: 'repeating-conic-gradient(#2a2d3a 0 25%, #232633 0 50%) 0 0 / 22px 22px' }}>

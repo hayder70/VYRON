@@ -19,6 +19,7 @@ import { Workspaces } from './components/Workspaces';
 import { WidgetLayer } from './widgets/WidgetLayer';
 import { WidgetEditor } from './widgets/WidgetEditor';
 import { Studio } from './studio/Studio';
+import { Market } from './market/Market';
 import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
@@ -244,6 +245,7 @@ export default function App() {
   const [widgetsEditing, setWidgetsEditing] = useState(false);
   const [widgetPicked, setWidgetPicked] = useState<string | null>(null);
   const [makerOpen, setMakerOpen] = useState(false);
+  const [marketOpen, setMarketOpen] = useState(false);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -2255,6 +2257,7 @@ export default function App() {
         lang={studioLang === 'ar' ? 'ar' : 'en'}
       />}
       {makerOpen && !homeOpen && <Studio theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMakerOpen(false)} />}
+      {marketOpen && !homeOpen && <Market theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMarketOpen(false)} />}
       {workspacesOpen && <Workspaces theme={theme} lang={studioLang === 'ar' ? 'ar' : 'en'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setWorkspacesOpen(false)} />}
       <DesktopMenu
         lang={studioLang}
@@ -2286,6 +2289,7 @@ export default function App() {
             : []),
           { label: 'Widgets', labelAr: 'الأدوات', run: () => setWidgetsEditing(true) },
           { label: 'VYRON Studio', labelAr: 'استوديو VYRON', run: () => setMakerOpen(true) },
+          { label: 'Marketplace', labelAr: 'المتجر', run: () => setMarketOpen(true) },
           { label: 'Workspaces', labelAr: 'مساحات العمل', run: () => setWorkspacesOpen(true) },
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),

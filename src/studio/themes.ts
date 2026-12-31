@@ -116,4 +116,5 @@ export function saveTheme(pack: ThemePack): boolean {
   return others.length < MAX_THEMES && publish([...others, clean]);
 }
 
+export const themeNamed = (name: string) => current.find((t) => t.name === name);
 export const forgetTheme = (name: string) => publish(current.filter((t) => t.name !== name));
