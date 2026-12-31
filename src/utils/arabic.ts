@@ -1,5 +1,13 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  'That file is too large to be a VYRON package.': 'هذا الملف أكبر من أن يكون حزمة VYRON.',
+  'That file is not a VYRON package.': 'هذا الملف ليس حزمة VYRON.',
+  'The file is damaged or was changed after it was made.': 'الملف تالف أو غُيّر بعد إنشائه.',
+  'That package holds too many widgets.': 'الحزمة تحتوي أدوات أكثر من المسموح.',
+  'Two widgets inside have the same id.': 'أداتان داخلها بنفس المعرّف.',
+  'The theme inside is not valid.': 'الثيم الذي بداخلها غير صالح.',
+  'The layout inside is not valid.': 'التخطيط الذي بداخلها غير صالح.',
+  'That package is empty.': 'الحزمة فارغة.',
   "+ Add items": "+ أضف عناصر",
   "That picture could not be saved": "تعذّر حفظ الصورة",
   "Web picture": "صورة من الويب",

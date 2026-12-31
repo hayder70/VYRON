@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, SkipBack, SkipForward, Trash2 } from 'lucide-react';
 import { desktop } from '../utils/desktop';
+import { DefView } from '../studio/DefView';
+import { useComponents } from '../studio/library';
 import { useWeather } from '../utils/weather';
 import { useBattery, useFigures, useNow, type Figures, type Metric } from './system';
 import type { Widget, WidgetData, WidgetType } from './store';
@@ -262,6 +264,27 @@ function Shortcuts({ widget, t, apps, onOpenApp, set }: ViewProps) {
   );
 }
 
+/** A widget made in VYRON Studio or installed from a package. */
+function Custom({ widget, t, locale, accent, active, set, onNotify }: ViewProps) {
+  const all = useComponents();
+  const made = all.find((c) => c.def.id === widget.data.def);
+  if (!made) return <Center><span className={soft}>{t('This widget was removed.', 'أُزيلت هذه الأداة.')}</span></Center>;
+  if (!made.enabled) return <Center><span className={soft}>{t('This widget is turned off in Studio.', 'هذه الأداة موقوفة في الاستوديو.')}</span></Center>;
+  return (
+    <DefView
+      def={made.def}
+      vars={widget.data.vars ?? {}}
+      onVars={(vars) => set({ vars: vars as WidgetData['vars'] }, `vars-${widget.id}`)}
+      active={active}
+      locale={locale}
+      accent={accent}
+      onMedia={async (key) => {
+        if (!desktop?.media || !(await desktop.media(key))) onNotify(t('Media keys are not available here.', 'أزرار الوسائط غير متاحة هنا.'));
+      }}
+    />
+  );
+}
+
 export interface Kind {
   en: string;
   ar: string;
@@ -347,6 +370,7 @@ export const KINDS: Record<WidgetType, Kind> = {
     ),
   },
   shortcuts: { en: 'Shortcuts', ar: 'اختصارات', w: 260, h: 190, View: Shortcuts },
+  custom: { en: 'My widget', ar: 'أداتي', w: 260, h: 160, View: Custom },
 };
 
 /** Everything at once, opened by clicking a monitoring widget. */

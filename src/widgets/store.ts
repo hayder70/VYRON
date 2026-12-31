@@ -1,7 +1,7 @@
 /** The widgets on the desktop: what is saved, checked when read back, with undo and redo. */
 import { useSyncExternalStore } from 'react';
 
-export const TYPES = ['clock', 'calendar', 'weather', 'notes', 'todo', 'cpu', 'gpu', 'ram', 'storage', 'network', 'speed', 'battery', 'music', 'info', 'shortcuts'] as const;
+export const TYPES = ['clock', 'calendar', 'weather', 'notes', 'todo', 'cpu', 'gpu', 'ram', 'storage', 'network', 'speed', 'battery', 'music', 'info', 'shortcuts', 'custom'] as const;
 export type WidgetType = (typeof TYPES)[number];
 
 export interface WidgetStyle {
@@ -33,6 +33,9 @@ export interface WidgetData {
   days?: Record<string, string>;
   /** Library item ids shown by the shortcuts widget. */
   items?: string[];
+  /** The component a custom widget draws, and the values it keeps. */
+  def?: string;
+  vars?: Record<string, number | string | boolean>;
 }
 
 export interface Widget {
@@ -94,6 +97,9 @@ function cleanData(raw: unknown): WidgetData {
   if (Array.isArray(d.todos))
     out.todos = d.todos.slice(0, 100).map(object).filter((t) => typeof t.id === 'string' && typeof t.text === 'string').map((t) => ({ id: String(t.id), text: words(t.text, 200), done: t.done === true }));
   if (d.days) out.days = Object.fromEntries(Object.entries(object(d.days)).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string').slice(0, 1000).map(([k, v]) => [k, words(v, 500)]));
+  if (typeof d.def === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(d.def)) out.def = d.def;
+  if (d.vars)
+    out.vars = Object.fromEntries(Object.entries(object(d.vars)).filter(([k, v]) => /^[\w/-]{1,80}$/.test(k) && k !== '__proto__' && (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 200))).slice(0, 100)) as WidgetData['vars'];
   if (Array.isArray(d.items)) out.items = d.items.filter((i): i is string => typeof i === 'string').slice(0, 24);
   return out;
 }
@@ -114,6 +120,10 @@ function cleanOne(raw: unknown): Widget | null {
     data: cleanData(w.data),
   };
 }
+
+/** Widgets from a file, held to the same rules as the saved ones. */
+export const cleanWidgets = (raw: unknown[]): Widget[] =>
+  raw.map(cleanOne).filter((w): w is Widget => !!w).filter((w, i, all) => all.findIndex((o) => o.id === w.id) === i);
 
 function read(key: string): unknown[] {
   try {
@@ -171,7 +181,7 @@ export function redo(): void {
   publish(forward);
 }
 
-export function add(type: WidgetType, size: { w: number; h: number }, at: { x: number; y: number }, from?: SavedWidget): string | null {
+export function add(type: WidgetType, size: { w: number; h: number }, at: { x: number; y: number }, from?: { style?: WidgetStyle; data?: WidgetData }): string | null {
   if (current.length >= LIMITS.count) return null;
   const made = cleanOne({ id: `wg-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, type, ...size, ...at, style: from?.style, data: from?.data })!;
   change((list) => [...list, made]);
@@ -194,7 +204,7 @@ export function savedWidgets(): SavedWidget[] {
 
 /** Keeps the look, size and settings of a widget; what was written in it is not copied. */
 export function keepWidget(name: string, w: Widget): boolean {
-  const { text, todos, days, ...settings } = w.data;
+  const { text, todos, days, vars, ...settings } = w.data;
   const list = [...savedWidgets().filter((s) => s.name !== name), { name: name.slice(0, 30), type: w.type, w: w.w, h: w.h, style: w.style, data: settings }];
   try {
     localStorage.setItem(SAVED, JSON.stringify(list.slice(-20)));

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Copy, Eye, EyeOff, Power, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import { DEFAULT_STYLE, LIMITS, TYPES, add, change, edit, forgetWidget, keepWidget, redo, savedWidgets, undo, useWidgets, type Widget, type WidgetStyle, type WidgetType } from './store';
 import { KINDS } from './views';
+import { useComponents } from '../studio/library';
 import { DRAG_WIDGET, freeSpot } from './WidgetLayer';
 
 /** The one place widgets are added and changed. Every change shows at once and can be undone. */
@@ -16,6 +17,7 @@ export function WidgetEditor({ selected, onSelect, onClose, onNotify, t, lang }:
   const { widgets, canUndo, canRedo } = useWidgets();
   const [saved, setSaved] = useState(savedWidgets);
   const [name, setName] = useState('');
+  const made = useComponents();
   const one = widgets.find((w) => w.id === selected);
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function WidgetEditor({ selected, onSelect, onClose, onNotify, t, lang }:
   const button = 'vyron-inner-surface vyron-inner-hover vyron-text-primary h-8 cursor-pointer rounded-full px-3 text-[11.5px] disabled:cursor-default disabled:opacity-40';
   const icon = `${button} grid w-8 place-items-center !px-0`;
   const chip = (on: boolean) => `${button} ${on ? 'vyron-accent-soft vyron-accent-ring' : ''}`;
-  const title = (w: Widget) => t(KINDS[w.type].en, KINDS[w.type].ar);
+  const title = (w: Widget) => made.find((c) => c.def.id === w.data.def)?.def.name ?? t(KINDS[w.type].en, KINDS[w.type].ar);
   const style = (patch: Partial<WidgetStyle>) => one && edit(one.id, { style: { ...one.style, ...patch } }, `style-${one.id}-${Object.keys(patch)[0]}`);
 
   const slider = (label: string, value: number, min: number, max: number, use: (n: number) => void) => (
@@ -80,12 +82,23 @@ export function WidgetEditor({ selected, onSelect, onClose, onNotify, t, lang }:
 
       <p className="text-[11px] opacity-70">{t('Click to add, or drag onto the desktop.', 'انقر للإضافة، أو اسحب إلى سطح المكتب.')}</p>
       <div className="flex flex-wrap gap-1.5">
-        {TYPES.map((type) => (
+        {TYPES.filter((type) => type !== 'custom').map((type) => (
           <button key={type} type="button" draggable onDragStart={(e) => e.dataTransfer.setData(DRAG_WIDGET, type)} onClick={() => put(type)} className={button}>
             {t(KINDS[type].en, KINDS[type].ar)}
           </button>
         ))}
       </div>
+      {made.some((c) => c.enabled) && group(t('My Studio widgets', 'أدوات الاستوديو'), (
+        <div className="flex flex-wrap gap-1.5">
+          {made.filter((c) => c.enabled).map(({ def }) => (
+            <button key={def.id} type="button" className={button} data-no-translate onClick={() => {
+              const id = add('custom', { w: def.width, h: def.height }, freeSpot(widgets, def.width, def.height), { data: { def: def.id } });
+              if (id) onSelect(id);
+              else onNotify(t('That is as many widgets as fit.', 'وصلت إلى الحد الأقصى من الأدوات.'));
+            }}>{def.name}</button>
+          ))}
+        </div>
+      ))}
       {saved.length > 0 && group(t('My saved widgets', 'أدواتي المحفوظة'), (
         <div className="flex flex-wrap gap-1.5">
           {saved.map((s) => (

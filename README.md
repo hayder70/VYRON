@@ -8,7 +8,7 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
-> **VYRON 1.16.1:** desktop widgets (clocks, calendar, weather, notes, to-dos, system monitors, music keys, shortcuts) with one editor, undo and redo, and a set for each workspace.
+> **VYRON 1.17.0:** VYRON Studio (right-click the desktop): build widgets by dragging parts, write them in developer mode with live errors, create and export themes, manage components, and share `.vyronpkg` packages. Widgets are data only and ask for permissions; see [the widget API](docs/STUDIO-API.md).
 
 ## Download
 
