@@ -115,6 +115,8 @@ export interface DockAppItem {
   label: string;
   /** This circle's own colour. */
   color?: string;
+  /** The person's own small picture for this circle. */
+  image?: string;
   /** Name written under the circle when names are shown. */
   short?: string;
   active?: boolean;
@@ -181,6 +183,10 @@ export interface VyronTheme {
   clockPosition: ClockPosition;
   clockCustomPos?: WindowPosition;
   clockTimezone?: string;
+  /** Open a section by resting the mouse on its circle, not only by clicking. */
+  sectionHover?: boolean;
+  appearance?: 'dark' | 'light';
+  uiFont?: 'default' | 'system' | 'serif' | 'mono';
   alarmEnabled: boolean;
   alarmTime: string;
   alarmTone: AlarmToneType;
@@ -1592,6 +1598,9 @@ const BASE_EXTRA_THEME = {
   dockRotation: 0,
   dockCurve: 100,
   clockTimezone: 'auto',
+  sectionHover: false,
+  appearance: 'dark' as const,
+  uiFont: 'default' as const,
 };
 
 /** The look a new installation starts with. */

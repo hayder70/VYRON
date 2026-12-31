@@ -116,6 +116,14 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
     setSelected([]);
   };
 
+  /** The name VYRON shows. The file or program itself keeps its own. */
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const only = selected.length === 1 ? library.items.find((i) => i.id === selected[0]) : undefined;
+  const saveName = () => {
+    const name = renaming?.trim().slice(0, 120);
+    if (only && name) onChange({ ...library, items: library.items.map((i) => (i.id === only.id ? { ...i, name } : i)) });
+    setRenaming(null);
+  };
   const removeSelected = () => {
     const before = library;
     onChange({ ...library, items: library.items.filter((i) => !selected.includes(i.id)) });
@@ -440,6 +448,17 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
                   </option>
                 ))}
             </select>
+            {only && renaming === null && (
+              <button type="button" onClick={() => setRenaming(only.name)} className={toolButton}>
+                {t('Rename', 'تغيير الاسم')}
+              </button>
+            )}
+            {only && renaming !== null && (
+              <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
+                <input autoFocus value={renaming} maxLength={120} onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setRenaming(null))} aria-label={t('New name', 'الاسم الجديد')} className="vyron-inner-surface vyron-text-primary h-8 w-40 rounded-lg px-3 text-[11.5px] outline-none" />
+                <button type="submit" className={toolButton}>{t('Save', 'حفظ')}</button>
+              </form>
+            )}
             <button type="button" onClick={removeSelected} className={toolButton}>
               <Trash2 className="h-3.5 w-3.5" />
               {t('Remove', 'إزالة')}

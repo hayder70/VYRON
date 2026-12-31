@@ -45,6 +45,7 @@ interface CustomDockProps {
   sectionMode?: boolean;
   onActivate: (app: DockAppItem) => void;
   onDropItems?: (app: DockAppItem, ids: string[]) => void;
+  onHoverOpen?: (app: DockAppItem) => void;
   onReorder: (fromId: string, toId: string) => void;
   showNames?: boolean;
   onPickColor: (app: DockAppItem) => void;
@@ -197,6 +198,13 @@ function sampleRail(
  * - All 4 arrangements (Straight, Smile, Arch, Crescent) + precision equilateral triangles
  *   aligned flush to the local tangent with upright counter-rotated glyphs.
  */
+/** The circle's drawing: the person's own picture when there is one. */
+function DockGlyph({ image, ...icon }: React.ComponentProps<typeof SquircleAppIcon> & { image?: string }) {
+  if (!image) return <SquircleAppIcon {...icon} />;
+  const size = icon.size ?? 40;
+  return <img src={image} alt="" draggable={false} style={{ width: size, height: size }} className={`object-cover ${icon.shape === 'circle' ? 'rounded-full' : 'rounded-[22%]'}`} />;
+}
+
 export function CustomDock({
   visible,
   dockApps,
@@ -226,6 +234,7 @@ export function CustomDock({
   onActivate,
   onDropItems,
   onReorder,
+  onHoverOpen,
   showNames = false,
   onPickColor,
   onWeb,
@@ -258,11 +267,22 @@ export function CustomDock({
 
   const suppressClickRef = useRef(false);
 
+  // Resting on a circle for a moment opens it; passing over does nothing.
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+
   if (!visible) return null;
 
   // A circle can be dragged onto another to trade places; library items can be dropped on a section.
   const dropProps = (app: DockAppItem) => ({
     'data-dock-item': true,
+    onMouseEnter: (e: React.MouseEvent) => {
+      window.clearTimeout(hoverTimer.current);
+      // Not while a button is held: that is a drag on its way past.
+      if (onHoverOpen && !e.buttons) hoverTimer.current = window.setTimeout(() => onHoverOpen(app), 450);
+    },
+    onMouseLeave: () => window.clearTimeout(hoverTimer.current),
+    onMouseDown: () => window.clearTimeout(hoverTimer.current),
     onContextMenu: (e: React.MouseEvent) => {
       e.preventDefault();
       onPickColor(app);
@@ -554,7 +574,8 @@ export function CustomDock({
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
               >
-                <SquircleAppIcon
+                <DockGlyph
+                  image={app.image}
                   id={app.icon}
                   size={iconSize}
                   style={iconStyle}
@@ -863,7 +884,8 @@ export function CustomDock({
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
               >
-                <SquircleAppIcon
+                <DockGlyph
+                  image={app.image}
                   id={app.icon}
                   size={iconSize}
                   style={iconStyle}
@@ -1071,7 +1093,8 @@ export function CustomDock({
                 style={{ width: orbBoxSize, height: orbBoxSize }}
                 className="vyron-arc-lens relative grid cursor-pointer place-items-center"
               >
-                <SquircleAppIcon
+                <DockGlyph
+                  image={app.image}
                   id={app.icon}
                   size={iconSize}
                   style={iconStyle}

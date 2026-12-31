@@ -1,3 +1,4 @@
+import './utils/workspaceBoot';
 import { applyTransparency, loadTransparency } from './utils/panelTransparency';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';

@@ -15,6 +15,7 @@ import { DesktopMenu } from './components/DesktopMenu';
 import { HelpDrawer, HelpTip } from './components/Help';
 import { LooksGallery } from './components/LooksGallery';
 import { loadZone, switchMode } from './utils/modes';
+import { Workspaces } from './components/Workspaces';
 import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
@@ -236,6 +237,7 @@ export default function App() {
   const scene = useScene();
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>(loadZone);
+  const [workspacesOpen, setWorkspacesOpen] = useState(false);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -365,6 +367,20 @@ export default function App() {
     root.style.setProperty('--vyron-radius', `${activeTheme.radius}px`);
     root.style.setProperty('--vyron-dock-scale', String(activeTheme.dockScale / 100));
     root.style.setProperty('--vyron-dock-gap', `${activeTheme.dockGap}px`);
+
+    // Light panels: the same glass with a pale ground and dark words. The wallpaper is not touched.
+    if (activeTheme.appearance === 'light') {
+      const ink = '#1b1d26';
+      for (const [name, value] of Object.entries({
+        '--vyron-bg-rgb': '244, 243, 240', '--vyron-elev-rgb': '20, 24, 40', '--vyron-elev-alpha': '0.06', '--vyron-border-rgb': '40, 44, 64',
+        '--vyron-text': ink, '--vyron-muted': fade(ink, 94), '--vyron-subtle': fade(ink, 84),
+        '--vyron-opacity': String(Math.max(0.82, activeTheme.opacity / 100)), '--vyron-shadow-alpha': '0.3',
+      }))
+        root.style.setProperty(name, value);
+    }
+    const letters = { system: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace' }[activeTheme.uiFont as 'system' | 'serif' | 'mono'];
+    if (letters) root.style.setProperty('--font-sans', letters);
+    else root.style.removeProperty('--font-sans');
 
     if (activeTheme.showBackground) {
       root.style.backgroundColor = '#050608';
@@ -1147,6 +1163,7 @@ export default function App() {
         label: `${studioLang === 'ar' ? s.titleAr : s.title} · ${library.items.filter((i) => i.section === s.id).length}`,
         active: s.id === openSection,
         color: library.iconColors[s.id],
+        image: library.iconImages?.[s.id],
       })),
     [library, openSection, studioLang],
   );
@@ -1178,7 +1195,7 @@ export default function App() {
   const closeColorPicker = useCallback(() => setColorTarget(null), []);
   const dockItems = sectionMode
     ? sectionDockApps
-    : dockApps.map((a) => ({ ...a, color: library.iconColors[a.id] }));
+    : dockApps.map((a) => ({ ...a, color: library.iconColors[a.id], image: library.iconImages?.[a.id] }));
   const setIconColors = (next: Record<string, string>) => setLibrary((prev) => ({ ...prev, iconColors: next }));
   const colorItem = dockItems.find((a) => a.id === colorTarget);
 
@@ -1913,6 +1930,7 @@ export default function App() {
         dockApps={dockItems}
         onPickColor={(app) => setColorTarget(app.id)}
         sectionMode={sectionMode}
+        onHoverOpen={sectionMode && activeTheme.sectionHover ? (app) => setOpenSection(app.id) : undefined}
         onReorder={handleReorderDock}
         showNames={library.showLabels}
         onActivate={(app) => {
@@ -1975,6 +1993,13 @@ export default function App() {
         <IconColorPicker
           name={colorItem.short ?? colorItem.label}
           value={colorItem.color}
+          image={colorItem.image}
+          onImage={(image) => {
+            const next = { ...library.iconImages };
+            if (image) next[colorItem.id] = image;
+            else delete next[colorItem.id];
+            setLibrary((prev) => ({ ...prev, iconImages: next }));
+          }}
           lang={studioLang}
           onPick={(color) => {
             const next = { ...library.iconColors };
@@ -2198,6 +2223,7 @@ export default function App() {
       )}
 
       {/* Pinterest & Any-Website Wallpaper Hub */}
+      {workspacesOpen && <Workspaces theme={theme} lang={studioLang === 'ar' ? 'ar' : 'en'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setWorkspacesOpen(false)} />}
       <DesktopMenu
         lang={studioLang}
         accent={activeTheme.accent}
@@ -2226,6 +2252,7 @@ export default function App() {
                 { label: 'Personalize', labelAr: 'تخصيص', run: () => void desktop!.desk('personalize', studioLang) },
               ]
             : []),
+          { label: 'Workspaces', labelAr: 'مساحات العمل', run: () => setWorkspacesOpen(true) },
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),
         ]}

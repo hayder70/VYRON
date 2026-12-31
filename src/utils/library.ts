@@ -35,6 +35,8 @@ export interface Library {
   showLabels: boolean;
   /** A colour of its own for a dock circle, by section or app id. */
   iconColors: Record<string, string>;
+  /** The person's own pictures for dock circles. */
+  iconImages?: Record<string, string>;
   /** How a section's items are shown; unset is the order they were added or dragged into. */
   sort?: Record<string, SortBy>;
 }
@@ -163,6 +165,11 @@ export function loadLibrary(): Library {
       custom,
       order: (Array.isArray(raw.order) ? raw.order : []).filter((s: unknown) => typeof s === 'string'),
       showLabels: raw.showLabels === true,
+      iconImages: Object.fromEntries(
+        Object.entries((raw.iconImages ?? {}) as Record<string, unknown>).filter(
+          (e): e is [string, string] => typeof e[1] === 'string' && e[1].length < 80_000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(e[1]),
+        ),
+      ),
       sort: Object.fromEntries(Object.entries((raw.sort ?? {}) as Record<string, unknown>).filter((e): e is [string, SortBy] => e[1] === 'name' || e[1] === 'type')),
       iconColors: Object.fromEntries(
         Object.entries((raw.iconColors ?? {}) as Record<string, unknown>).filter(

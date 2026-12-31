@@ -4,9 +4,32 @@ import { X } from 'lucide-react';
 export const ICON_COLORS = ['#2563eb', '#0891b2', '#059669', '#65a30d', '#ca8a04', '#ea580c', '#dc2626', '#db2777', '#9333ea', '#4f46e5', '#475569', '#111827'];
 
 /** Colour of one dock circle; the others keep theirs. */
-export function IconColorPicker({ name, value, lang, onPick, onEachDifferent, onResetAll, onClose }: {
+/** A chosen picture, cut square and made small enough to keep. */
+function shrink(file: File): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    const done = (result?: string) => {
+      URL.revokeObjectURL(url);
+      resolve(result);
+    };
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 96;
+      const side = Math.min(img.width, img.height);
+      canvas.getContext('2d')?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+      done(side ? canvas.toDataURL('image/png') : undefined);
+    };
+    img.onerror = () => done();
+    img.src = url;
+  });
+}
+
+export function IconColorPicker({ name, value, image, onImage, lang, onPick, onEachDifferent, onResetAll, onClose }: {
   name: string;
   value: string | undefined;
+  image: string | undefined;
+  onImage: (image: string | undefined) => void;
   lang: 'en' | 'ar';
   onPick: (color: string | undefined) => void;
   onEachDifferent: () => void;
@@ -51,6 +74,22 @@ export function IconColorPicker({ name, value, lang, onPick, onEachDifferent, on
         {t('Any colour', 'أي لون')}
         <input type="color" value={value ?? '#2563eb'} onChange={(e) => onPick(e.target.value)} className="h-7 w-10 cursor-pointer border-0 bg-transparent p-0" />
       </label>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label className={`${button} flex items-center`}>
+          {t('Own picture…', 'صورة من عندك…')}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/x-icon"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file && file.size <= 8 * 1024 * 1024) void shrink(file).then((made) => made && onImage(made));
+            }}
+          />
+        </label>
+        {image && <button type="button" onClick={() => onImage(undefined)} className={button}>{t('Remove picture', 'إزالة الصورة')}</button>}
+      </div>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={() => onPick(undefined)} className={button}>{t('Default', 'الافتراضي')}</button>
         <button type="button" onClick={onEachDifferent} className={button}>{t('A colour each', 'لون لكل واحدة')}</button>
