@@ -1,5 +1,11 @@
 /** Arabic for every label the interface shows. Keys are the English originals. */
 export const ARABIC: Record<string, string> = {
+  'Some settings were damaged and set aside. Restore a backup from System.': 'تلفت بعض الإعدادات فأُبعدت. استعد نسخة من «النظام».',
+  'That file is too large.': 'الملف أكبر من المسموح.',
+  'That file is not a VYRON workspace.': 'هذا ليس ملف مساحة عمل لـ VYRON.',
+  'There is no room for another workspace.': 'لا مكان لمساحة عمل أخرى.',
+  'The sections in that file are damaged.': 'الأقسام في ذلك الملف تالفة.',
+  'That file is damaged.': 'الملف تالف.',
   'The signature does not match this file.': 'التوقيع لا يطابق هذا الملف.',
   'This package has no id and version. Import it from the Studio instead.': 'هذه الحزمة بلا معرّف وإصدار. استوردها من الاستوديو.',
   'That id belongs to an official package.': 'هذا المعرّف يخص حزمة رسمية.',

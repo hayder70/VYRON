@@ -8,6 +8,7 @@ const picker = require('./picker.cjs');
 const tray = require('./shell.cjs');
 const capture = require('./capture.cjs');
 const system = require('./system.cjs');
+const care = require('./care.cjs');
 
 const ROOT = path.join(__dirname, 'ui');
 const HOME = 'app://vyron/index.html';
@@ -63,7 +64,7 @@ let quitting = false; // only "Exit" (or Windows shutting down) really ends VYRO
 
 /* The screen without the taskbar: VYRON is an ordinary window, it never replaces the desktop. */
 function area() {
-  const { workArea, bounds } = screen.getPrimaryDisplay();
+  const { workArea, bounds } = care.chosenDisplay();
   // A hidden (auto-hide) taskbar only comes up if no window covers the very bottom of the screen.
   if (process.platform === 'win32' && workArea.height >= bounds.height) return { ...workArea, height: bounds.height - 2 };
   return workArea;
@@ -180,6 +181,12 @@ function register() {
   handle('vyron:sky', [HOME], online.sky);
   handle('vyron:system', [HOME], system.read);
   handle('vyron:media', [HOME], system.media);
+  handle('vyron:backup-save', [HOME], care.backupSave);
+  handle('vyron:backup-list', [HOME], care.backupList);
+  handle('vyron:backup-read', [HOME], care.backupRead);
+  handle('vyron:update', [HOME], care.update);
+  handle('vyron:displays', [HOME], care.displays);
+  handle('vyron:awareness', [HOME], care.awareness);
   handle('vyron:hide', [HOME], () => void hideAway());
   ipcMain.handle('vyron:show', (event) => {
     const from = event.senderFrame?.url ?? '';
@@ -258,6 +265,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     quitting = true;
     system.stop();
+    care.stop();
     tray.save();
     session.defaultSession.flushStorageData();
   });
@@ -279,6 +287,9 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     main.on('closed', () => picker.close()); // closing VYRON closes its web window too
     const fit = () => main && !eye && !sliding && main.setBounds(area());
+    care.start({ display: fit, full: tray.setBusy });
+    main.setBounds(area());
+    screen.on('display-added', fit);
     screen.on('display-metrics-changed', fit);
     screen.on('display-removed', fit);
     powerMonitor.on('resume', fit); // monitors can change while the computer sleeps

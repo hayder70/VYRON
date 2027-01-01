@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 
 /* A File made by a script has no path, so only real drops from the system register anything. */
 // A plain object with a "path" of its own must never count: only the system's File objects do.
@@ -41,4 +41,11 @@ contextBridge.exposeInMainWorld('vyronDesktop', {
   media: (action) => ipcRenderer.invoke('vyron:media', action),
   cities: (name) => ipcRenderer.invoke('vyron:cities', name),
   sky: (lat, lon) => ipcRenderer.invoke('vyron:sky', lat, lon),
+  backupSave: (text, kind) => ipcRenderer.invoke('vyron:backup-save', text, kind),
+  backupList: () => ipcRenderer.invoke('vyron:backup-list'),
+  backupRead: (name) => ipcRenderer.invoke('vyron:backup-read', name),
+  update: (action, version) => ipcRenderer.invoke('vyron:update', action, version),
+  displays: (choice) => ipcRenderer.invoke('vyron:displays', choice),
+  awareness: (on) => ipcRenderer.invoke('vyron:awareness', on),
+  zoom: (factor) => webFrame.setZoomFactor(Math.min(1.5, Math.max(1, Number(factor) || 1))),
 });

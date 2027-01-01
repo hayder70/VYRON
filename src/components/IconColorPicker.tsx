@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
@@ -37,11 +38,7 @@ export function IconColorPicker({ name, value, image, onImage, lang, onPick, onE
   onClose: () => void;
 }) {
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : en);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useKeyDown((e) => e.key === 'Escape' && onClose());
   const button = 'vyron-inner-surface vyron-inner-hover vyron-text-primary h-8 cursor-pointer rounded-full px-3 text-[11.5px]';
 
   return (

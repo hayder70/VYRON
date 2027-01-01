@@ -8,6 +8,8 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
+> **VYRON 1.19.0:** **System & Backup** (right-click the desktop): one-press experiences with Undo, automatic and manual backups, Safe Mode, workspace files, screen choice, an update check you start yourself, language files and accessibility settings, plus an [SDK](sdk/README.md). What was tested and what was not is in the [report](docs/PHASE5-REPORT.md).
+>
 > **VYRON 1.18.0:** VYRON Marketplace (right-click the desktop): 19 official widgets, themes, dock and icon designs, layouts and complete desktops that work offline, plus install from signed `.vyronpkg` files with updates, going back and safe removal. No account, no server, no invented ratings; see [the marketplace design](docs/MARKETPLACE.md).
 >
 > **VYRON  1.17.0:** VYRON Studio (right-click the desktop): build widgets by dragging parts, write them in developer mode with live errors, create and export themes, manage components, and share `.vyronpkg` packages. Widgets are data only and ask for permissions; see [the widget API](docs/STUDIO-API.md).
@@ -140,6 +142,8 @@ The earlier Rust version is in the [rust-version](https://github.com/hayder70/VY
 VYRON works offline. It goes online only when you ask it to.
 
 **VYRON Web** (**Images & Web → Browse**) opens a window on the websites you choose. Those sites see you as any browser would. A chosen picture is fetched into memory to show the choices; a file is kept only if you pick **wallpaper** (saved in Pictures\VYRON) or **Save**. A floating picture is not saved and is gone when VYRON exits. The wallpaper choice changes the Windows desktop background (with **Undo**) as well as VYRON’s. This works inside VYRON Web, not in Chrome or Edge. Pictures belong to their owners, so use them for yourself.
+
+**Check for updates** (System → Updates), only when you press it: GitHub sees your internet address; nothing about you or your settings is sent. A download is kept only if it matches the release's SHA-256 list. The installers are not code-signed.
 
 **Live weather**, off by default: the city name you search and that city's position are sent to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use; weather data CC BY 4.0).
 

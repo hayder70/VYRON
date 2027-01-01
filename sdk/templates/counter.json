@@ -1,0 +1,73 @@
+{
+  "format": "vyron.widget",
+  "version": 1,
+  "id": "counter",
+  "name": "Counter",
+  "author": "VYRON",
+  "license": "CC0-1.0",
+  "description": "Count glasses of water, laps or anything.",
+  "width": 220,
+  "height": 150,
+  "permissions": [],
+  "vars": {
+    "count": 0
+  },
+  "elements": [
+    {
+      "id": "value",
+      "type": "text",
+      "x": 0,
+      "y": 12,
+      "w": 220,
+      "h": 70,
+      "text": "{var.count}",
+      "size": 52,
+      "align": "center"
+    },
+    {
+      "id": "less",
+      "type": "button",
+      "x": 30,
+      "y": 100,
+      "w": 60,
+      "h": 34,
+      "text": "−",
+      "size": 20,
+      "action": {
+        "do": "add",
+        "var": "count",
+        "by": -1
+      }
+    },
+    {
+      "id": "zero",
+      "type": "button",
+      "x": 98,
+      "y": 100,
+      "w": 24,
+      "h": 34,
+      "text": "0",
+      "size": 12,
+      "action": {
+        "do": "set",
+        "var": "count",
+        "value": "0"
+      }
+    },
+    {
+      "id": "more",
+      "type": "button",
+      "x": 130,
+      "y": 100,
+      "w": 60,
+      "h": 34,
+      "text": "+",
+      "size": 20,
+      "action": {
+        "do": "add",
+        "var": "count",
+        "by": 1
+      }
+    }
+  ]
+}

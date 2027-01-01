@@ -1,0 +1,62 @@
+{
+  "format": "vyron.widget",
+  "version": 1,
+  "id": "pulse",
+  "name": "Computer pulse",
+  "author": "VYRON",
+  "license": "CC0-1.0",
+  "description": "Processor history and memory in use.",
+  "width": 280,
+  "height": 180,
+  "permissions": [
+    "system.cpu",
+    "system.ram"
+  ],
+  "vars": {},
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "x": 14,
+      "y": 12,
+      "w": 160,
+      "h": 20,
+      "text": "CPU {cpu}%",
+      "size": 14,
+      "bold": true
+    },
+    {
+      "id": "g",
+      "type": "graph",
+      "x": 14,
+      "y": 36,
+      "w": 252,
+      "h": 70,
+      "value": "cpu",
+      "max": 100,
+      "color": "#8ec5ff"
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "x": 14,
+      "y": 118,
+      "w": 160,
+      "h": 20,
+      "text": "Memory {ram}%",
+      "size": 14,
+      "bold": true
+    },
+    {
+      "id": "p",
+      "type": "progress",
+      "x": 14,
+      "y": 144,
+      "w": 252,
+      "h": 12,
+      "value": "ram",
+      "max": 100,
+      "color": "#ffc4d8"
+    }
+  ]
+}

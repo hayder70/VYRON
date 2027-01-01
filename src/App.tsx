@@ -20,6 +20,9 @@ import { WidgetLayer } from './widgets/WidgetLayer';
 import { WidgetEditor } from './widgets/WidgetEditor';
 import { Studio } from './studio/Studio';
 import { Market } from './market/Market';
+import { SystemPanel } from './system/SystemPanel';
+import { useAccess } from './system/access';
+import { damaged } from './system/boot';
 import { exportPreset, hasBackup, importPreset, importSettled, restoreBackup } from './utils/preset';
 import { WeatherLayer } from './components/WeatherLayer';
 import { WeatherPanel } from './components/WeatherPanel';
@@ -246,6 +249,11 @@ export default function App() {
   const [widgetPicked, setWidgetPicked] = useState<string | null>(null);
   const [makerOpen, setMakerOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
+  const [systemOpen, setSystemOpen] = useState(false);
+  const { motion: lessMotion } = useAccess();
+  useEffect(() => {
+    if (damaged.length) showToast('Some settings were damaged and set aside. Restore a backup from System.');
+  }, []);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [modal, setModal] = useState<PickerModalState>({ type: 'closed' });
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -1658,7 +1666,7 @@ export default function App() {
           />
         )}
         </div>
-        {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' || paused ? { ...scene, effect: 'none' } : scene} />}
+        {activeTheme.showBackground && <SceneLayer scene={zone === 'focus' || paused || lessMotion ? { ...scene, effect: 'none' } : scene} />}
         {/* A chosen picture and VYRON's own paintings are shown as they are, with no shade over them. */}
         {activeTheme.showBackground && !(activeTheme.bgMode === 'wallpaper' && (activeTheme.customWallpaperUrl || /^(calm|anime)-/.test(activeTheme.wallpaperId))) && (
           <div
@@ -1832,7 +1840,7 @@ export default function App() {
         onHide={desktop ? () => void desktop?.hide() : undefined}
       />
 
-      {falling && !paused && <WeatherLayer sky={falling.sky} strength={falling.strength} lightning={weather.lightning} />}
+      {falling && !paused && !lessMotion && <WeatherLayer sky={falling.sky} strength={falling.strength} lightning={weather.lightning} />}
       {weatherOpen && <WeatherPanel lang={studioLang} accent={activeTheme.accent} onClose={() => setWeatherOpen(false)} />}
       {addingSite && (
         <AddSite
@@ -2258,6 +2266,7 @@ export default function App() {
       />}
       {makerOpen && !homeOpen && <Studio theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMakerOpen(false)} />}
       {marketOpen && !homeOpen && <Market theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMarketOpen(false)} />}
+      {systemOpen && !homeOpen && <SystemPanel theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} onLang={setStudioLang} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setSystemOpen(false)} />}
       {workspacesOpen && <Workspaces theme={theme} lang={studioLang === 'ar' ? 'ar' : 'en'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setWorkspacesOpen(false)} />}
       <DesktopMenu
         lang={studioLang}
@@ -2291,6 +2300,7 @@ export default function App() {
           { label: 'VYRON Studio', labelAr: 'استوديو VYRON', run: () => setMakerOpen(true) },
           { label: 'Marketplace', labelAr: 'المتجر', run: () => setMarketOpen(true) },
           { label: 'Workspaces', labelAr: 'مساحات العمل', run: () => setWorkspacesOpen(true) },
+          { label: 'System & Backup', labelAr: 'النظام والنسخ', run: () => setSystemOpen(true) },
           { label: 'Settings', labelAr: 'الإعدادات', run: () => setStudioOpen(true) },
           ...(desktop ? [{ label: 'Show Windows desktop', labelAr: 'إظهار سطح مكتب ويندوز', run: () => void desktop!.hide() }, { label: 'Close (keep in tray)', labelAr: 'إغلاق (يبقى بجانب الساعة)', run: () => void desktop!.close() }] : []),
         ]}

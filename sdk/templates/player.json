@@ -1,0 +1,56 @@
+{
+  "format": "vyron.widget",
+  "version": 1,
+  "id": "player",
+  "name": "Media buttons",
+  "author": "VYRON",
+  "license": "CC0-1.0",
+  "description": "Three keys for whatever is playing.",
+  "width": 240,
+  "height": 110,
+  "permissions": [
+    "media"
+  ],
+  "vars": {},
+  "elements": [
+    {
+      "id": "prev",
+      "type": "icon",
+      "x": 30,
+      "y": 34,
+      "w": 40,
+      "h": 40,
+      "icon": "prev",
+      "action": {
+        "do": "media",
+        "key": "prev"
+      }
+    },
+    {
+      "id": "play",
+      "type": "icon",
+      "x": 100,
+      "y": 34,
+      "w": 40,
+      "h": 40,
+      "icon": "play",
+      "action": {
+        "do": "media",
+        "key": "play"
+      }
+    },
+    {
+      "id": "next",
+      "type": "icon",
+      "x": 170,
+      "y": 34,
+      "w": 40,
+      "h": 40,
+      "icon": "next",
+      "action": {
+        "do": "media",
+        "key": "next"
+      }
+    }
+  ]
+}

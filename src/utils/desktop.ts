@@ -12,6 +12,17 @@ export interface DesktopEntry {
   image?: string;
 }
 
+export interface UpdateAnswer {
+  ok?: boolean;
+  problem?: string;
+  current?: string;
+  latest?: string | null;
+  newer?: boolean;
+  version?: string;
+  back?: boolean;
+  kept?: string[];
+}
+
 interface Bridge {
   pick: (kind: 'program' | 'file' | 'folder') => Promise<DesktopEntry[]>;
   add: (files: File[]) => Promise<DesktopEntry[]>;
@@ -37,6 +48,13 @@ interface Bridge {
   system: (wanted: string[]) => Promise<Record<string, unknown> | null>;
   media: (action: 'prev' | 'play' | 'next') => Promise<boolean>;
   cities: (name: string) => Promise<{ name: string; country: string; lat: number; lon: number }[] | null>;
+  backupSave?: (text: string, kind: 'auto' | 'point' | 'manual') => Promise<string | null>;
+  backupList?: () => Promise<{ name: string; kind: 'auto' | 'point' | 'manual'; at: number; bytes: number }[] | null>;
+  backupRead?: (name: string) => Promise<string | null>;
+  update?: (action: 'kept' | 'check' | 'download' | 'install', version?: string) => Promise<UpdateAnswer | null>;
+  displays?: (choice?: number | null) => Promise<{ chosen: number | null; list: { id: number; width: number; height: number; scale: number; primary: boolean }[] } | null>;
+  awareness?: (on?: boolean) => Promise<{ possible: boolean; on: boolean; full: boolean } | null>;
+  zoom?: (factor: number) => void;
   sky: (lat: number, lon: number) => Promise<{ temp: number; code: number; wind: number; isDay: boolean } | null>;
 }
 

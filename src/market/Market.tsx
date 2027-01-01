@@ -1,4 +1,5 @@
 /** The Marketplace window: discover, preview, install and manage, all on this computer. */
+import { useEscape } from '../utils/useEscape';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ArrowLeft, Star, X } from 'lucide-react';
 import { WALLPAPERS, type VyronTheme } from '../types/vyron';
@@ -64,13 +65,7 @@ export function Market({ onClose, theme, onUpdateTheme, lang, ...props }: Props)
   const [undoLook, setUndoLook] = useState<{ theme: ThemeLook; panel: typeof panel } | null>(null);
   const [fileInfo, setFileInfo] = useState<Record<string, Package>>({});
 
-  useEffect(() => {
-    const keys = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !(e.target as HTMLElement).closest('input, textarea, select')) onClose();
-    };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
-  }, [onClose]);
+  useEscape(onClose);
 
   // Packages that came from files are read again, under the same checks, before anything is shown.
   useEffect(() => {

@@ -1,4 +1,5 @@
 /** VYRON Studio: one window over the desktop for making widgets and themes. */
+import { useEscape } from '../utils/useEscape';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import type { VyronTheme } from '../types/vyron';
@@ -54,13 +55,7 @@ export function Studio({ onClose, theme, onUpdateTheme, lang, ...props }: Omit<S
       // Kept while the window is open.
     }
   }, [draft]);
-  useEffect(() => {
-    const keys = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !(e.target as HTMLElement).closest('input, textarea, select')) onClose();
-    };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
-  }, [onClose]);
+  useEscape(onClose);
 
   return (
     <section role="dialog" aria-label="VYRON Studio" dir={lang === 'ar' ? 'rtl' : 'ltr'} className="vyron-glass vyron-text-primary fixed inset-2 z-[60] flex flex-col gap-3 rounded-3xl p-4" style={{ '--vyron-solid': '0.97' } as React.CSSProperties}>

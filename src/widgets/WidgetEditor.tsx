@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Copy, Eye, EyeOff, Power, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import { DEFAULT_STYLE, LIMITS, TYPES, add, change, edit, forgetWidget, keepWidget, redo, savedWidgets, undo, useWidgets, type Widget, type WidgetStyle, type WidgetType } from './store';
@@ -20,18 +21,14 @@ export function WidgetEditor({ selected, onSelect, onClose, onNotify, t, lang }:
   const made = useComponents();
   const one = widgets.find((w) => w.id === selected);
 
-  useEffect(() => {
-    const keys = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea')) return;
-      if (e.key === 'Escape') onClose();
-      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') (e.shiftKey ? redo : undo)();
-      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') redo();
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
-  }, [onClose]);
+  useKeyDown((e) => {
+    if ((e.target as HTMLElement).closest('input, textarea')) return;
+    if (e.key === 'Escape') onClose();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') (e.shiftKey ? redo : undo)();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') redo();
+    else return;
+    e.preventDefault();
+  });
 
   const put = (type: WidgetType, from?: (typeof saved)[number]) => {
     const size = from ?? KINDS[type];

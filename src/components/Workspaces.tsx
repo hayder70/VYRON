@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { useEffect, useState } from 'react';
 import { Check, Pencil, Trash2, X } from 'lucide-react';
 import type { VyronTheme } from '../types/vyron';
@@ -18,11 +19,7 @@ export function Workspaces({ theme, lang, onUpdateTheme, onNotify, onClose }: {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useKeyDown((e) => e.key === 'Escape' && onClose());
 
   const done = (ok: boolean) => {
     if (!ok) onNotify(t('There is not enough room for that.', 'لا توجد مساحة كافية لذلك.'));

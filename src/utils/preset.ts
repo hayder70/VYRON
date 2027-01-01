@@ -94,7 +94,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const text = (v: unknown) => typeof v === 'string';
 const KINDS = ['apps', 'files', 'folders', 'tools', 'companion'];
 
-function soundGroups(v: unknown): boolean {
+export function soundGroups(v: unknown): boolean {
   const lists: [string, string[]][] = [['apps', ['id', 'label', 'icon']], ['files', ['id', 'name']], ['folders', ['id', 'name']], ['tools', ['name', 'icon']]];
   return (
     Array.isArray(v) &&

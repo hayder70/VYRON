@@ -1,0 +1,56 @@
+{
+  "format": "vyron.widget",
+  "version": 1,
+  "id": "water",
+  "name": "Daily goal",
+  "author": "VYRON",
+  "license": "CC0-1.0",
+  "description": "A ring that fills as you go.",
+  "width": 220,
+  "height": 220,
+  "permissions": [],
+  "vars": {
+    "done": 0,
+    "goal": 8
+  },
+  "elements": [
+    {
+      "id": "ring",
+      "type": "progress",
+      "x": 35,
+      "y": 14,
+      "w": 150,
+      "h": 150,
+      "value": "var.done",
+      "max": 8,
+      "style": "ring",
+      "color": "#8ec5ff"
+    },
+    {
+      "id": "n",
+      "type": "text",
+      "x": 35,
+      "y": 68,
+      "w": 150,
+      "h": 40,
+      "text": "{var.done}/{var.goal}",
+      "size": 28,
+      "align": "center"
+    },
+    {
+      "id": "add",
+      "type": "button",
+      "x": 60,
+      "y": 176,
+      "w": 100,
+      "h": 32,
+      "text": "Add one",
+      "size": 13,
+      "action": {
+        "do": "set",
+        "var": "done",
+        "value": "min(var.done + 1, var.goal)"
+      }
+    }
+  ]
+}

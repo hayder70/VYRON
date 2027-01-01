@@ -153,6 +153,8 @@ function publish(next: Widget[]) {
 }
 
 /** Changes made one after another under the same step name (a slider, typing) undo together. */
+export const loadWidgets = () => current;
+
 export function change(make: (list: Widget[]) => Widget[], step = ''): void {
   const now = Date.now();
   const same = step !== '' && step === lastStep.key && now - lastStep.at < 1200;

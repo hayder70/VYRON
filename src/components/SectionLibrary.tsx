@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { desktop, openTarget, type DesktopEntry } from '../utils/desktop';
 import { useEffect, useRef, useState } from 'react';
 import { AppWindow, Check, ChevronLeft, ChevronRight, CloudDownload, Eye, Film, File as FileIcon, Folder as FolderIcon, FolderPlus, Image as ImageIcon, Music2, Sparkles, Trash2, Upload, Wand2, X } from 'lucide-react';
@@ -72,23 +73,21 @@ export function SectionLibrary({ library, sectionId, lang, accent: themeAccent, 
     setConfirming(false);
   }, [section.id]);
 
+  useKeyDown((e) => {
+    if (e.key !== 'Escape') return;
+    if (preview) setPreview(null);
+    else onClose();
+  });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (preview) setPreview(null);
-      else onClose();
-    };
     // A file dropped beside the panel must not navigate away from the app.
     const block = (e: DragEvent) => e.preventDefault();
-    window.addEventListener('keydown', onKey);
     window.addEventListener('dragover', block);
     window.addEventListener('drop', block);
     return () => {
-      window.removeEventListener('keydown', onKey);
       window.removeEventListener('dragover', block);
       window.removeEventListener('drop', block);
     };
-  }, [preview, onClose]);
+  }, []);
 
   const addFiles = async (files: File[]) => {
     const added: LibraryItem[] = [];

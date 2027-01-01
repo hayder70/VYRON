@@ -10,6 +10,7 @@ const SIZE = { width: 250, height: 100 };
 
 let tray = null;
 let widget = null;
+let busy = false; // a game or film has the screen
 let act = null; // what the menu can do, given by main.cjs
 const state = { lang: 'en', zone: 'overview', accent: '#d8bc8a', timeZone: '', paused: false, x: null, y: null };
 
@@ -50,7 +51,7 @@ function place() {
 const widgetAddress = () => `${WIDGET}#${new URLSearchParams({ lang: state.lang, accent: state.accent, tz: state.timeZone })}`;
 
 function showWidget() {
-  if (widget || state.paused) return;
+  if (widget || state.paused || busy) return;
   widget = new BrowserWindow({
     ...SIZE,
     ...place(),
@@ -125,6 +126,15 @@ function setPaused(paused) {
   refresh();
 }
 
+/* While something else has the whole screen VYRON rests, and comes back as it was. The person's own
+ * pause is left as it is. */
+function setBusy(next) {
+  busy = next;
+  if (next) hideWidget();
+  else if (act.away()) showWidget();
+  act.paused(next || state.paused);
+}
+
 /* One picture per Windows scaling step, so the icon stays sharp beside the clock. */
 function trayImage() {
   const whole = nativeImage.createFromPath(path.join(__dirname, 'icon.png'));
@@ -166,4 +176,4 @@ function update(next) {
   return { paused: state.paused };
 }
 
-module.exports = { WIDGET, start, update, setPaused, showWidget, hideWidget, startsWithSystem, setStartsWithSystem, save };
+module.exports = { setBusy, WIDGET, start, update, setPaused, showWidget, hideWidget, startsWithSystem, setStartsWithSystem, save };

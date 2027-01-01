@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { AlarmClock, Bell, FolderOpen, Home, Hourglass, LayoutGrid, Palette, Play, Plus, Settings, SlidersHorizontal, Timer, Wallpaper, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { dateText, greeting, timeParts, useNow } from '../utils/clockFace';
@@ -49,11 +50,7 @@ export function HomeDashboard(p: HomeProps) {
   const say = (en: string, ar: string) => (lang === 'ar' ? ar : en);
   const { prefs, onPrefs, onClose } = p;
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+  useKeyDown((e) => e.key === 'Escape' && onClose());
 
   const layoutName = say(...(LAYOUTS.find(([id]) => id === p.zone)!.slice(1) as [string, string]));
   const card = 'vyron-inner-surface rounded-2xl p-3';

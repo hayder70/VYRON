@@ -42,7 +42,7 @@ export function moodScene(mood: MoodId): Scene {
   return { mood, ...MOODS[mood].values };
 }
 
-function load(): Scene {
+export function loadScene(): Scene {
   const base = moodScene('original');
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -60,7 +60,7 @@ function load(): Scene {
   }
 }
 
-let current = load();
+let current = loadScene();
 const listeners = new Set<() => void>();
 
 export function setScene(next: Scene): void {

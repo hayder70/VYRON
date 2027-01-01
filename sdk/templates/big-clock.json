@@ -1,0 +1,36 @@
+{
+  "format": "vyron.widget",
+  "version": 1,
+  "id": "big-clock",
+  "name": "Big clock",
+  "author": "VYRON",
+  "license": "CC0-1.0",
+  "description": "The time and the day.",
+  "width": 280,
+  "height": 140,
+  "permissions": [],
+  "vars": {},
+  "elements": [
+    {
+      "id": "time",
+      "type": "clock",
+      "x": 10,
+      "y": 10,
+      "w": 260,
+      "h": 80,
+      "size": 56,
+      "hour24": true
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 10,
+      "y": 96,
+      "w": 260,
+      "h": 24,
+      "text": "{weekday} {day}/{month}",
+      "align": "center",
+      "size": 14
+    }
+  ]
+}

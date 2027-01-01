@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -86,11 +87,7 @@ export function PictureEditor({ data, windows, lang, accent, onUse, onClose }: {
     finish(ctx, el.width, el.height, tone.sharpness, tone.warmth);
   }, [image, turn, flip, tone, gray]);
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+  useKeyDown((e) => e.key === 'Escape' && onClose());
 
   // Turning what is seen: a sideways flip becomes an upside-down one, and the other way round.
   const turnBy = (quarters: number) => {

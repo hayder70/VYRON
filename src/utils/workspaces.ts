@@ -142,3 +142,21 @@ export function applyPendingSwitch(): void {
     // Storage is off: the desktop stays as it is.
   }
 }
+
+/** The settings of one workspace, the one in use read from where it lives now. */
+export function exportData(id: string): { name: string; data: Record<string, string | null>; thumbs: Record<string, string> } | null {
+  const all = loadWorkspaces();
+  const found = all.list.find((w) => w.id === id);
+  if (!found) return null;
+  const data = id === all.active ? snapshot(all.thumbs) : found.data;
+  return data ? { name: found.name, data, thumbs: all.thumbs } : null;
+}
+
+/** Adds a workspace read from a file beside the others. */
+export function addImported(name: string, data: Record<string, string | null>, thumbs: Record<string, string>): boolean {
+  const all = loadWorkspaces();
+  if (all.list.length >= MAX_WORKSPACES) return false;
+  all.thumbs = { ...thumbs, ...all.thumbs };
+  all.list.push({ id: `w${Date.now().toString(36)}`, name, data });
+  return save(all);
+}

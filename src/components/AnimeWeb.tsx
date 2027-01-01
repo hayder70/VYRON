@@ -1,3 +1,4 @@
+import { useKeyDown } from '../utils/useEscape';
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { desktop } from '../utils/desktop';
@@ -20,15 +21,13 @@ export function AnimeWeb({ lang, onNote, onClose }: { lang: 'en' | 'ar'; onNote:
   const box = useRef<HTMLDivElement>(null);
   const say = (en: string, ar: string) => (lang === 'ar' ? ar : en);
 
+  useKeyDown((e) => e.key === 'Escape' && onClose());
   useEffect(() => {
     // A press on the globe is left to the globe, which closes the list itself.
     const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[data-vyron-web]') && onClose();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('pointerdown', away);
-    window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('pointerdown', away);
-      window.removeEventListener('keydown', key);
     };
   }, [onClose]);
 
