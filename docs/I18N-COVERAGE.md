@@ -8,14 +8,14 @@ Written by `npm run audit:i18n`. English is the source language. A missing label
 | العربية (ar) | 1226/1277 (96.0%) | 51 | 2 |
 | Español (es) | 1277/1277 (100.0%) | 0 | 4 |
 | Français (fr) | 1277/1277 (100.0%) | 0 | 7 |
-| Deutsch (de) | not translated | | |
+| Deutsch (de) | 1277/1277 (100.0%) | 0 | 1 |
 | 简体中文 (zh-CN) | not translated | | |
 | 日本語 (ja) | not translated | | |
 | 한국어 (ko) | not translated | | |
 | Português (Brasil) (pt-BR) | not translated | | |
 | Русский (ru) | not translated | | |
 | हिन्दी (hi) | not translated | | |
-| Italiano (it) | not translated | | |
+| Italiano (it) | 1277/1277 (100.0%) | 0 | 1 |
 | Türkçe (tr) | not translated | | |
 | Nederlands (nl) | not translated | | |
 | Polski (pl) | not translated | | |

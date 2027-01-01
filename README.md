@@ -8,6 +8,8 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
+> **VYRON 1.21.0:** **German** and **Italian** added (not yet reviewed by native speakers).
+>
 > **VYRON 1.20.0:** sections start with the programs installed on your computer and your folders, and **Spanish** and **French** join English and Arabic (not yet reviewed by native speakers; [coverage](docs/I18N-COVERAGE.md)).
 >
 > **VYRON 1.19.0:** **System & Backup** (right-click the desktop): one-press experiences with Undo, automatic and manual backups, Safe Mode, workspace files, screen choice, an update check you start yourself, language files and accessibility settings, plus an [SDK](sdk/README.md). What was tested and what was not is in the [report](docs/PHASE5-REPORT.md).
