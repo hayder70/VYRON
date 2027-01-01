@@ -8,6 +8,8 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
+> **VYRON 1.22.0:** **Brazilian Portuguese** and **Russian** added (not yet reviewed by native speakers).
+>
 > **VYRON 1.21.0:** **German** and **Italian** added (not yet reviewed by native speakers).
 >
 > **VYRON 1.20.0:** sections start with the programs installed on your computer and your folders, and **Spanish** and **French** join English and Arabic (not yet reviewed by native speakers; [coverage](docs/I18N-COVERAGE.md)).
