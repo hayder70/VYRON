@@ -1,4 +1,5 @@
 /** VYRON Studio: one window over the desktop for making widgets and themes. */
+import { uiLocale } from '../i18n/runtime';
 import { useEscape } from '../utils/useEscape';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -36,7 +37,7 @@ export function Studio({ onClose, theme, onUpdateTheme, lang, ...props }: Omit<S
   const [tab, setTab] = useState<Tab>('build');
   const [history, setHistory] = useState(() => ({ past: [] as WidgetDef[], now: loadDraft(), future: [] as WidgetDef[], step: '', at: 0 }));
   const draft = history.now;
-  const shared: StudioProps = { ...props, t: (en, ar) => (lang === 'ar' ? ar : en), locale: lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB' };
+  const shared: StudioProps = { ...props, t: (en, ar) => (lang === 'ar' ? ar : en), locale: uiLocale() };
   const t = shared.t;
 
   /** Changes under one step name in quick succession undo together. */

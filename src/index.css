@@ -478,3 +478,13 @@ html[data-motion='reduced'] *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* Each writing system is given fonts that have it; Windows and Linux names, nothing is downloaded. */
+:root:lang(zh) { --font-sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+:root:lang(ja) { --font-sans: "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+:root:lang(ko) { --font-sans: "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:root:lang(hi) { --font-sans: "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", sans-serif; }
+:root:lang(th) { --font-sans: "Segoe UI", "Leelawadee UI", "Noto Sans Thai", "Loma", sans-serif; }
+/* Letter spacing pulls apart scripts whose letters join or stack, and capitals do not exist in them. */
+:root:lang(zh) *, :root:lang(ja) *, :root:lang(ko) *, :root:lang(hi) *, :root:lang(th) * { letter-spacing: normal !important; }
+:root:lang(zh) .font-mono, :root:lang(ja) .font-mono, :root:lang(ko) .font-mono, :root:lang(hi) .font-mono, :root:lang(th) .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }

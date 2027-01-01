@@ -1,4 +1,5 @@
 /* The clock's time and date logic, apart from how it looks. */
+import { uiLocale } from '../i18n/runtime';
 import { useEffect, useState } from 'react';
 
 export type ClockDateStyle = 'full' | 'long' | 'short' | 'numeric' | 'off';
@@ -18,7 +19,6 @@ const DATES: Record<Exclude<ClockDateStyle, 'off'>, Intl.DateTimeFormatOptions> 
   numeric: { day: '2-digit', month: '2-digit', year: 'numeric' },
 };
 
-const locale = (lang: 'en' | 'ar') => (lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB');
 const zoneOf = (timeZone?: string) => {
   try {
     if (timeZone) new Intl.DateTimeFormat('en', { timeZone });
@@ -42,7 +42,7 @@ export function timeParts(now: Date, timeZone: string | undefined, hour24: boole
 }
 
 export const dateText = (now: Date, timeZone: string | undefined, style: ClockDateStyle, lang: 'en' | 'ar') =>
-  style === 'off' ? '' : new Intl.DateTimeFormat(locale(lang), { ...(DATES[style] ?? DATES.long), timeZone: zoneOf(timeZone) }).format(now);
+  style === 'off' ? '' : new Intl.DateTimeFormat(uiLocale(), { ...(DATES[style] ?? DATES.long), timeZone: zoneOf(timeZone) }).format(now);
 
 export const greeting = (hour: number, lang: 'en' | 'ar') =>
   hour >= 5 && hour < 12 ? (lang === 'ar' ? 'صباح الخير' : 'Good morning') : hour >= 12 && hour < 18 ? (lang === 'ar' ? 'طاب يومك' : 'Good afternoon') : lang === 'ar' ? 'مساء الخير' : 'Good evening';

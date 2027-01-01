@@ -1,3 +1,4 @@
+import { uiLocale } from '../i18n/runtime';
 import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, SkipBack, SkipForward, Trash2 } from 'lucide-react';
 import { desktop } from '../utils/desktop';
@@ -75,7 +76,7 @@ function Clock({ widget, active, locale }: ViewProps) {
   return (
     <Center>
       <span dir="ltr" role="timer" className="font-light tabular-nums whitespace-nowrap" style={unit(seconds ? 22 : 30, 18)}>
-        {now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(seconds && { second: '2-digit' }), hour12: !widget.data.hour24 })}
+        {now.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', ...(seconds && { second: '2-digit' }), hour12: !widget.data.hour24 })}
       </span>
       <span className={soft}>{now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
     </Center>

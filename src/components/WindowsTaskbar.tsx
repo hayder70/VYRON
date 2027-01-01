@@ -1,3 +1,4 @@
+import { uiLocale } from '../i18n/runtime';
 import { useEffect, useState } from 'react';
 import { BatteryFull, Volume2, Wifi } from 'lucide-react';
 import { VyronMark } from './AppIcons';
@@ -40,7 +41,7 @@ export function WindowsTaskbar({
       hour12: true,
       ...tzOpt,
     });
-    dateLabel = now.toLocaleDateString([], tzOpt);
+    dateLabel = now.toLocaleDateString(uiLocale(), tzOpt);
   } catch {
     timeLabel = now.toLocaleTimeString([], {
       hour: '2-digit',

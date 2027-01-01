@@ -28,6 +28,7 @@ interface Bridge {
   add: (files: File[]) => Promise<DesktopEntry[]>;
   open: (id: string) => Promise<string>;
   scan: () => Promise<DesktopEntry[] | null>;
+  installed?: () => Promise<{ programs: DesktopEntry[]; folders: DesktopEntry[] } | null>;
   hide: () => Promise<void>;
   quit: () => Promise<void>;
   close: () => Promise<void>;
@@ -135,6 +136,34 @@ function without(groups: DesktopGroup[], drop: (item: { target?: string; auto?: 
 
 /** Takes what came from the desktop out of VYRON again. The desktop itself was never touched. */
 export const removeAuto = (groups: DesktopGroup[]) => without(groups, (i) => !!i.auto);
+
+/* Puts installed programs and the person's folders into sections that have nothing yet, and hides a section
+ * that still has nothing. The items are ordinary ones: they can be removed, and removed ones stay removed. */
+export function fillEmpty(groups: DesktopGroup[], programs: DesktopEntry[], folders: DesktopEntry[], place: (n: number) => { x: number; y: number }): DesktopGroup[] {
+  const empty = new Set(groups.filter((g) => !everything(g).length).map((g) => g.id));
+  const has = new Set(groups.flatMap(everything).map((i) => i.target));
+  let next = groups;
+  for (const e of [...programs, ...folders]) {
+    if (has.has(e.id)) continue;
+    const section = sectionFor(e.isFolder ? e : { ...e, ext: 'lnk' });
+    let group = next.find((g) => g.id === section.id) ?? next.find((g) => g.kind === section.kind && g.id !== 'grp-web');
+    if (!group) {
+      group = { ...section, visible: true, position: place(next.length), width: 316 };
+      next = [...next, group];
+      empty.add(group.id);
+    }
+    if (!empty.has(group.id)) continue; // what the person already arranged is left as it is
+    const id = group.id;
+    next = next.map((g) => {
+      if (g.id !== id) return g;
+      const filled = withEntry(g, e);
+      const plain = <T extends { auto?: boolean }>(list?: T[]) => list?.map(({ auto: _auto, ...item }) => item as T);
+      return { ...filled, visible: true, ...(filled.apps && { apps: plain(filled.apps) }), ...(filled.folders && { folders: plain(filled.folders) }), ...(filled.tools && { tools: plain(filled.tools) }) };
+    });
+    has.add(e.id);
+  }
+  return next.map((g) => (g.kind !== 'companion' && g.id !== 'grp-web' && empty.has(g.id) && !everything(g).length ? { ...g, visible: false } : g));
+}
 
 /* Brings the sections up to date with the desktop. `seen` remembers what was already
  * listed, so something the person removed from a section does not come back. */

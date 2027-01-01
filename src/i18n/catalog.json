@@ -1,0 +1,5170 @@
+{
+ "? Its items move to Files.": {
+  "ar": "؟ تنتقل عناصره إلى الملفات.",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "@username or profile URL": {
+  "ar": "@username أو رابط حسابك",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "+ Add items": {
+  "ar": "+ أضف عناصر",
+  "at": "src/utils/arabic.ts"
+ },
+ "⬇ Use the big picture": {
+  "ar": "⬇ الصورة الكبيرة",
+  "at": "desktop/picker.cjs"
+ },
+ "⬇ Use this picture": {
+  "ar": "⬇ استخدم الصورة",
+  "at": "desktop/picker-preload.cjs"
+ },
+ "0.9% CPU": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "1.1% GPU": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "24-hour time": {
+  "ar": "نظام 24 ساعة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "42 MB": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "7 AM": {
+  "ar": "7:00 ص",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "8 PM": {
+  "ar": "8:00 م",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "A 25 minute work timer: start, pause or reset it.": {
+  "ar": "مؤقت عمل 25 دقيقة: ابدأه أو أوقفه أو صفّره.",
+  "at": "src/utils/guide.ts"
+ },
+ "A calm blue gradient. Draws no pictures, so it is very light.": {
+  "ar": "المحيط العميق",
+  "at": "src/market/catalog.ts"
+ },
+ "A clear desktop: no widgets, no effects.": {
+  "ar": "سطح مكتب صافٍ بلا أدوات ولا تأثيرات.",
+  "at": "src/system/profiles.ts"
+ },
+ "A clock, a to-do list and a note on the left.": {
+  "ar": "تركيز",
+  "at": "src/market/catalog.ts"
+ },
+ "A colour each": {
+  "ar": "لون لكل واحدة",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "A colour for this section's circle.": {
+  "ar": "لون لدائرة هذا القسم.",
+  "at": "src/utils/guide.ts"
+ },
+ "A dial with hands.": {
+  "ar": "ساعة بعقارب.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "A key is not a verified identity.": {
+  "ar": "المفتاح ليس هوية موثّقة.",
+  "at": "src/market/Market.tsx"
+ },
+ "A label without a translation is shown in English. The added languages have not been reviewed by native speakers.": {
+  "ar": "النص الذي لا ترجمة له يظهر بالإنجليزية. اللغات المضافة لم يراجعها متحدثون أصليون.",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "A ring that fills as you go.": {
+  "ar": "هدف اليوم",
+  "at": "src/market/catalog.ts"
+ },
+ "A straight, compact rail on the left.": {
+  "ar": "شريط جانبي",
+  "at": "src/market/catalog.ts"
+ },
+ "A theme holds looks only: no sections, files or notes.": {
+  "ar": "الثيم يحمل الشكل فقط: لا أقسام ولا ملفات ولا ملاحظات.",
+  "at": "src/studio/Themes.tsx"
+ },
+ "A warm purple gradient.": {
+  "ar": "غسق البرقوق",
+  "at": "src/market/catalog.ts"
+ },
+ "A web window opens. Click any picture, then Yes. No link to copy.": {
+  "ar": "تفتح نافذة ويب. انقر أي صورة، ثم «نعم». لا حاجة لنسخ الرابط.",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "A website, or words to search": {
+  "ar": "موقع أو كلمة بحث",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "A workspace file holds that desktop, with its notes and the names of its items. The files themselves are not inside.": {
+  "ar": "ملف المساحة يحوي سطح المكتب وملاحظاته وأسماء عناصره. الملفات نفسها ليست بداخله.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Accent": {
+  "ar": "لون التمييز",
+  "at": "src/types/vyron.ts"
+ },
+ "Active": {
+  "ar": "مفعّلة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Active Projects": {
+  "ar": "المشاريع النشطة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Active widgets": {
+  "ar": "الأدوات النشطة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Add": {
+  "ar": "إضافة قسم",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Add (+)": {
+  "ar": "إضافة (+)",
+  "at": "src/utils/guide.ts"
+ },
+ "Add File": {
+  "ar": "إضافة الملف",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Add files": {
+  "ar": "إضافة ملفات",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Add folder": {
+  "ar": "إضافة مجلد",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Add Folder": {
+  "ar": "إنشاء المجلد",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Add Group": {
+  "ar": "إضافة عقدة",
+  "at": "src/types/vyron.ts"
+ },
+ "Add items": {
+  "ar": "أضف عناصر",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Add items to {0}": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Add New Desktop Group": {
+  "ar": "إضافة مجموعة جديدة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Add New Group": {
+  "ar": "إضافة مجموعة جديدة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Add or choose items": {
+  "ar": "إضافة أو اختيار عناصر",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Add Orbital Group": {
+  "ar": "إضافة مجموعة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Add programs": {
+  "ar": "إضافة برامج",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Add the file again to preview it": {
+  "ar": "أضف الملف مرة أخرى لمعاينته",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Add to desktop workspace": {
+  "ar": "أضفها على سطح المكتب",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Add Tool": {
+  "ar": "إضافة الأداة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Add website": {
+  "ar": "إضافة موقع",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Add widget": {
+  "ar": "أضف أداة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Added {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Added {0} and sorted by type": {
+  "ar": "تمت إضافة {0} وفرزها حسب النوع",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Added to the desktop": {
+  "ar": "أُضيفت إلى سطح المكتب",
+  "at": "src/studio/Components.tsx"
+ },
+ "Added tool: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Added. Switch to it from Workspaces.": {
+  "ar": "أُضيفت. انتقل إليها من «مساحات العمل».",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Adjust the picture": {
+  "ar": "تعديل الصورة",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "AI": {
+  "ar": "الذكاء الاصطناعي",
+  "at": "src/utils/library.ts"
+ },
+ "AI & Utility Tools": {
+  "ar": "أدوات AI ومساعدة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "AI Tools": {
+  "ar": "أدوات الذكاء",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Alarm": {
+  "ar": "المنبه",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Alarm Active": {
+  "ar": "تفعيل المنبّه",
+  "at": "src/types/vyron.ts"
+ },
+ "Alarm at": {
+  "ar": "المنبه عند",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Alarm Chime": {
+  "ar": "المنبّه والرنين",
+  "at": "src/types/vyron.ts"
+ },
+ "Alarm stopped": {
+  "ar": "تم إيقاف المنبّه",
+  "at": "src/App.tsx"
+ },
+ "Alarm Time": {
+  "ar": "وقت المنبّه",
+  "at": "src/types/vyron.ts"
+ },
+ "Alarm, Timer and Stopwatch live in one box: press one to open it.": {
+  "ar": "المنبه والمؤقت وساعة الإيقاف في مربع واحد: اضغط أحدها لفتحه.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Alerts": {
+  "ar": "التنبيهات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Algeria — Algiers": {
+  "ar": "الجزائر",
+  "at": "src/utils/timezone.ts"
+ },
+ "All": {
+  "ar": "الكل",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "All positions pinned": {
+  "ar": "تم تثبيت جميع العناصر",
+  "at": "src/App.tsx"
+ },
+ "All your sections, pictures, programs and files in one window.": {
+  "ar": "كل أقسامك وصورك وبرامجك وملفاتك في نافذة واحدة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Alloy Tint": {
+  "ar": "درجة المعدن",
+  "at": "src/types/vyron.ts"
+ },
+ "Already working on it.": {
+  "ar": "",
+  "at": "desktop/care.cjs"
+ },
+ "Alt + Space": {
+  "ar": "",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "AM": {
+  "ar": "صباحاً (AM)",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Analog": {
+  "ar": "عقارب",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Analog clock": {
+  "ar": "ساعة عقارب",
+  "at": "src/components/OrbitalCore.tsx"
+ },
+ "Anime · Neon Rain": {
+  "ar": "أنمي · مطر النيون",
+  "at": "src/types/vyron.ts"
+ },
+ "Anime · Sakura Night": {
+  "ar": "أنمي · ليلة الساكورا",
+  "at": "src/types/vyron.ts"
+ },
+ "Anime · Summer Sky": {
+  "ar": "أنمي · سماء الصيف",
+  "at": "src/types/vyron.ts"
+ },
+ "Anime · Torii Sunset": {
+  "ar": "أنمي · غروب التوري",
+  "at": "src/types/vyron.ts"
+ },
+ "Anime picture sites": {
+  "ar": "مواقع صور الأنمي",
+  "at": "src/components/AnimeWeb.tsx"
+ },
+ "Another name": {
+  "ar": "اسم آخر",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "any colour": {
+  "ar": "أي لون",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Any colour": {
+  "ar": "أي لون",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Any Website": {
+  "ar": "أي موقع / رابط",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Apex Platinum": {
+  "ar": "أبيكس بلاتين",
+  "at": "src/types/vyron.ts"
+ },
+ "Apex Ring": {
+  "ar": "حلقة البلاتين",
+  "at": "src/types/vyron.ts"
+ },
+ "API reference": {
+  "ar": "مرجع الواجهة البرمجية",
+  "at": "src/studio/Code.tsx"
+ },
+ "App name": {
+  "ar": "اسم البرنامج",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "App removed": {
+  "ar": "أُزيل البرنامج",
+  "at": "src/App.tsx"
+ },
+ "Applications": {
+  "ar": "تطبيقات",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Applied": {
+  "ar": "تم التطبيق",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Apply": {
+  "ar": "تطبيق",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Apply Apex Platinum Theme": {
+  "ar": "تطبيق ثيم البلاتين",
+  "at": "src/utils/arabic.ts"
+ },
+ "Apply Champagne Blades Theme": {
+  "ar": "تطبيق ثيم الشمباني",
+  "at": "src/utils/arabic.ts"
+ },
+ "Apply Eclipse 2050 Theme": {
+  "ar": "تطبيق ثيم الكسوف",
+  "at": "src/utils/arabic.ts"
+ },
+ "Apply Porcelain Daylight Theme": {
+  "ar": "تطبيق ثيم النهار",
+  "at": "src/utils/arabic.ts"
+ },
+ "Apply to my desktop": {
+  "ar": "طبّقه على سطح مكتبي",
+  "at": "src/studio/Themes.tsx"
+ },
+ "apps": {
+  "ar": "برامج",
+  "at": "src/utils/arabic.ts"
+ },
+ "Apps": {
+  "ar": "البرامج",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Arc Browser": {
+  "ar": "المتصفح",
+  "at": "src/utils/arabic.ts"
+ },
+ "Arc Depth": {
+  "ar": "شدة الانحناء / الهلال",
+  "at": "src/types/vyron.ts"
+ },
+ "Arch": {
+  "ar": "قوس",
+  "at": "src/types/vyron.ts"
+ },
+ "Arch dock": {
+  "ar": "شريط مقوّس",
+  "at": "src/market/catalog.ts"
+ },
+ "Arctic Sapphire": {
+  "ar": "ياقوت جليدي",
+  "at": "src/types/vyron.ts"
+ },
+ "Arrange": {
+  "ar": "ترتيب",
+  "at": "src/App.tsx"
+ },
+ "Arrange Desktop Grid": {
+  "ar": "ترتيب المجموعات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Arrange it for your project: open the folders you need and they come back with it.": {
+  "ar": "رتّبه لمشروعك: افتح مجلداتك وتعود معه كل مرة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Arrange, clocks, pictures, presets, help and settings.": {
+  "ar": "الترتيب والساعات والصور والإعدادات المحفوظة والمساعدة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Arrangement": {
+  "ar": "ترتيب الأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Arrows to navigate · Enter to run": {
+  "ar": "الأسهم للتنقل · Enter للتشغيل",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "Ask or jump": {
+  "ar": "اسأل أو انتقل",
+  "at": "src/utils/guide.ts"
+ },
+ "Ask or jump...": {
+  "ar": "‏اسأل أو انتقل...‏",
+  "at": "src/components/OrbitalCore.tsx"
+ },
+ "Atmosphere": {
+  "ar": "الأجواء",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Audio": {
+  "ar": "النغمات",
+  "at": "src/utils/library.ts"
+ },
+ "Aurora": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Author": {
+  "ar": "المؤلف",
+  "at": "src/market/Market.tsx"
+ },
+ "Auto": {
+  "ar": "تلقائي",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Auto (My Country)": {
+  "ar": "تلقائي (حسب دولتي)",
+  "at": "src/utils/timezone.ts"
+ },
+ "Auto local time:": {
+  "ar": "التوقيت التلقائي:",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Auto shows the full brand at first, then the emblem.": {
+  "ar": "التلقائي يعرض الشعار كاملاً أولاً ثم الرمز فقط.",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Auto-sort": {
+  "ar": "فرز تلقائي",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Automatic colours": {
+  "ar": "ألوان تلقائية",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Automatic colours from the desktop": {
+  "ar": "ألوان تلقائية من خلفية سطح المكتب",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Automatically saved to your wallpaper library for anytime switching": {
+  "ar": "يتم حفظها تلقائياً في مكتبة الخلفيات لتعود إليها في أي وقت",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Available in the installed program on Windows.": {
+  "ar": "متاح في البرنامج المثبّت على ويندوز.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Available in the installed program.": {
+  "ar": "متاح في البرنامج المثبّت.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Back": {
+  "ar": "رجوع",
+  "at": "src/market/Market.tsx"
+ },
+ "Back to a circle": {
+  "ar": "",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Back to the desktop": {
+  "ar": "العودة إلى سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Back up now": {
+  "ar": "انسخ الآن",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Background": {
+  "ar": "الخلفية",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Background blur": {
+  "ar": "ضبابية الخلفية",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Background Color": {
+  "ar": "لون الخلفية",
+  "at": "src/types/vyron.ts"
+ },
+ "Background hidden — only floating tools remain.": {
+  "ar": "تم إخفاء الخلفية — تبقى الأدوات العائمة فقط.",
+  "at": "src/types/vyron.ts"
+ },
+ "Background strength": {
+  "ar": "كثافة الخلفية",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Background Type": {
+  "ar": "نوع الخلفية",
+  "at": "src/types/vyron.ts"
+ },
+ "Backgrounds": {
+  "ar": "الخلفيات",
+  "at": "src/market/catalog.ts"
+ },
+ "Backup": {
+  "ar": "النسخ الاحتياطي",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Backup made": {
+  "ar": "تمت النسخة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Backups": {
+  "ar": "النسخ",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Bahrain — Manama": {
+  "ar": "البحرين — المنامة",
+  "at": "src/utils/timezone.ts"
+ },
+ "Balanced": {
+  "ar": "متوازن",
+  "at": "src/components/PerformanceControl.tsx"
+ },
+ "Bar": {
+  "ar": "شريط",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Battery": {
+  "ar": "البطارية",
+  "at": "src/widgets/views.tsx"
+ },
+ "Before a change": {
+  "ar": "قبل تغيير",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Big clock": {
+  "ar": "ساعة كبيرة",
+  "at": "src/market/catalog.ts"
+ },
+ "Blur": {
+  "ar": "الضبابية",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Board name (optional)": {
+  "ar": "اسم اللوحة (اختياري)",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Bold": {
+  "ar": "عريض",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Border": {
+  "ar": "الإطار",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Border colour": {
+  "ar": "لون الإطار",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Bot-L": {
+  "ar": "أسفل يسار",
+  "at": "src/types/vyron.ts"
+ },
+ "Bot-R": {
+  "ar": "أسفل يمين",
+  "at": "src/types/vyron.ts"
+ },
+ "Bottom": {
+  "ar": "أسفل",
+  "at": "src/types/vyron.ts"
+ },
+ "Bottom circles": {
+  "ar": "دوائر الأسفل",
+  "at": "src/utils/guide.ts"
+ },
+ "Box": {
+  "ar": "مستطيل",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Braces show a live value: {time}, {cpu}%": {
+  "ar": "الأقواس تعرض قيمة حية: {time} و {cpu}%",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Brightness": {
+  "ar": "السطوع",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Broken values": {
+  "ar": "قيم تالفة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Browse": {
+  "ar": "تصفّح",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "Brushed Bronze": {
+  "ar": "برونز مصقول",
+  "at": "src/utils/arabic.ts"
+ },
+ "Build": {
+  "ar": "البناء",
+  "at": "src/studio/Studio.tsx"
+ },
+ "Build package": {
+  "ar": "بناء حزمة",
+  "at": "src/studio/Code.tsx"
+ },
+ "Build your orbital space freely.": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Builder": {
+  "ar": "إنشاء",
+  "at": "src/utils/arabic.ts"
+ },
+ "Button": {
+  "ar": "زر",
+  "at": "src/studio/Builder.tsx"
+ },
+ "By": {
+  "ar": "بمقدار",
+  "at": "src/studio/Builder.tsx"
+ },
+ "By name": {
+  "ar": "بالاسم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "By type": {
+  "ar": "بالنوع",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "by URUK ARC-7": {
+  "ar": "",
+  "at": "src/components/BrandLogo.tsx"
+ },
+ "Calendar": {
+  "ar": "تقويم",
+  "at": "src/widgets/views.tsx"
+ },
+ "Calm · Aurora Forest": {
+  "ar": "هادئ · غابة الشفق",
+  "at": "src/types/vyron.ts"
+ },
+ "Calm · Moon Lake": {
+  "ar": "هادئ · بحيرة القمر",
+  "at": "src/types/vyron.ts"
+ },
+ "Calm · Sakura Dusk": {
+  "ar": "هادئ · غروب الساكورا",
+  "at": "src/types/vyron.ts"
+ },
+ "Calm · Sea of Clouds": {
+  "ar": "هادئ · بحر الغيوم",
+  "at": "src/types/vyron.ts"
+ },
+ "Calm · Starry Hill": {
+  "ar": "هادئ · تل النجوم",
+  "at": "src/types/vyron.ts"
+ },
+ "Calm blue, a clock, a calendar and tasks.": {
+  "ar": "أزرق هادئ مع ساعة وتقويم ومهام.",
+  "at": "src/system/profiles.ts"
+ },
+ "Calm desk": {
+  "ar": "مكتب هادئ",
+  "at": "src/market/catalog.ts"
+ },
+ "Cancel": {
+  "ar": "إلغاء",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Canvas height": {
+  "ar": "ارتفاع اللوحة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Canvas width": {
+  "ar": "عرض اللوحة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Capsule": {
+  "ar": "كبسولة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Carbon": {
+  "ar": "كاربون",
+  "at": "src/types/vyron.ts"
+ },
+ "Celestial": {
+  "ar": "سماوية",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Center": {
+  "ar": "توسيط",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Champagne": {
+  "ar": "شمباني",
+  "at": "src/utils/arabic.ts"
+ },
+ "Champagne Blades": {
+  "ar": "تيتانيوم شامبانيا",
+  "at": "src/types/vyron.ts"
+ },
+ "Change colours": {
+  "ar": "تغيير الألوان",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Change layout": {
+  "ar": "غيّر الترتيب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Change wallpaper": {
+  "ar": "تغيير الخلفية",
+  "at": "src/App.tsx"
+ },
+ "Check for updates": {
+  "ar": "ابحث عن تحديث",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Check this translation": {
+  "ar": "افحص هذه الترجمة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Checkbox": {
+  "ar": "مربع اختيار",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Choose": {
+  "ar": "اختيار",
+  "at": "src/widgets/views.tsx"
+ },
+ "Choose a marketplace package": {
+  "ar": "اختر حزمة المتجر",
+  "at": "src/market/Market.tsx"
+ },
+ "Choose a package": {
+  "ar": "اختر حزمة",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Choose a section. Drag items onto a tab to move them.": {
+  "ar": "اختر قسماً. اسحب العناصر إلى تبويب لنقلها.",
+  "at": "src/utils/guide.ts"
+ },
+ "Choose Apps": {
+  "ar": "اختيار البرامج",
+  "at": "src/utils/arabic.ts"
+ },
+ "Choose Dock Applications": {
+  "ar": "تخصيص أيقونات الشريط السفلي",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Choose programs and files from your library.": {
+  "ar": "اختر برامج وملفات من مكتبتك.",
+  "at": "src/widgets/views.tsx"
+ },
+ "Choose Tools": {
+  "ar": "اختيار الأدوات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Choose what the centre shows: time, alarm, timer or stopwatch.": {
+  "ar": "اختر ما يظهر في الوسط: الوقت أو المنبه أو المؤقت.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Choose what to publish": {
+  "ar": "اختر ما تنشره",
+  "at": "src/market/Market.tsx"
+ },
+ "Choose which widgets stay visible inside this companion panel:": {
+  "ar": "اختر الأجزاء التي تريد إظهارها داخل لوحة المرافق:",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Chronos Console": {
+  "ar": "وحدة الساعة الذكية",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Cinema": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Circle": {
+  "ar": "دائرة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "City": {
+  "ar": "المدينة",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Clarity": {
+  "ar": "الوضوح",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Clean": {
+  "ar": "نظيف",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Clean screen": {
+  "ar": "شاشة نظيفة",
+  "at": "src/App.tsx"
+ },
+ "Clean screen (clock and bottom icons only)": {
+  "ar": "شاشة نظيفة (الساعة وأيقونات الأسفل فقط)",
+  "at": "src/components/LooksGallery.tsx"
+ },
+ "Clean View": {
+  "ar": "إخفاء اللوحة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clear": {
+  "ar": "الشفافية",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Click": {
+  "ar": "النقر",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Click a part to change it. Drag parts to move them.": {
+  "ar": "انقر على عنصر لتعديله. اسحب العناصر لتحريكها.",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Click and write…": {
+  "ar": "انقر واكتب…",
+  "at": "src/widgets/views.tsx"
+ },
+ "Click any app to pin or remove it from your bottom dock.": {
+  "ar": "اضغط على أي برنامج لإضافته أو حذفه من الشريط السفلي فوراً.",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Click any orbital node to bloom its contents.": {
+  "ar": "انقر أي مجموعة لعرض محتواها.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Click or drop any image from your device": {
+  "ar": "اضغط هنا أو اسحب أي صورة من جهازك",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Click to add, or drag onto the desktop.": {
+  "ar": "انقر للإضافة، أو اسحب إلى سطح المكتب.",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Click to open; the dot marks the active one. Drag to swap, right-click for colour.": {
+  "ar": "انقر للفتح، والنقطة تدل على النشط. اسحب للتبديل، والزر الأيمن للون.",
+  "at": "src/utils/guide.ts"
+ },
+ "Clipboard unavailable": {
+  "ar": "الحافظة غير متاحة",
+  "at": "src/App.tsx"
+ },
+ "Clock": {
+  "ar": "الساعة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Clock and place": {
+  "ar": "الساعة والمكان",
+  "at": "src/utils/guide.ts"
+ },
+ "Clock Background": {
+  "ar": "لون خلفية الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock Color": {
+  "ar": "لون الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock designs": {
+  "ar": "تصاميم الساعة",
+  "at": "src/market/catalog.ts"
+ },
+ "Clock Mode": {
+  "ar": "نمط الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock on this page": {
+  "ar": "الساعة في هذه الصفحة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Clock Opacity": {
+  "ar": "شفافية الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock Position": {
+  "ar": "مكان الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock settings": {
+  "ar": "إعدادات الساعة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Clock Shape": {
+  "ar": "شكل الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock Size": {
+  "ar": "حجم الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clock Themes": {
+  "ar": "ثيمات الساعة",
+  "at": "src/types/vyron.ts"
+ },
+ "Clocks": {
+  "ar": "الساعات",
+  "at": "src/App.tsx"
+ },
+ "Close": {
+  "ar": "إغلاق",
+  "at": "src/components/Help.tsx"
+ },
+ "Close (keep in tray)": {
+  "ar": "إغلاق (يبقى بجانب الساعة)",
+  "at": "src/App.tsx"
+ },
+ "Close {0}": {
+  "ar": "",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Close all sections": {
+  "ar": "إغلاق كل الأقسام",
+  "at": "src/App.tsx"
+ },
+ "Close clocks": {
+  "ar": "إغلاق الساعات",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Close Marketplace": {
+  "ar": "إغلاق المتجر",
+  "at": "src/market/Market.tsx"
+ },
+ "Close preview": {
+  "ar": "إغلاق المعاينة",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Close Studio": {
+  "ar": "إغلاق الاستوديو",
+  "at": "src/studio/Studio.tsx"
+ },
+ "Close System": {
+  "ar": "إغلاق النظام",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Closes open sections and panels, stops rain and snow, and readies the timer.": {
+  "ar": "يغلق الأقسام والنوافذ ويوقف المطر والثلج ويجهّز المؤقت.",
+  "at": "src/utils/guide.ts"
+ },
+ "Cloudy": {
+  "ar": "غائم",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Code": {
+  "ar": "الكود",
+  "at": "src/studio/Studio.tsx"
+ },
+ "Code Assist": {
+  "ar": "مساعد البرمجة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Collapse": {
+  "ar": "طي",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Collapse panel": {
+  "ar": "طي اللوحة",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Color": {
+  "ar": "لون",
+  "at": "src/types/vyron.ts"
+ },
+ "Colour": {
+  "ar": "اللون",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Colour of": {
+  "ar": "لون",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Colour squares": {
+  "ar": "مربعات ملونة",
+  "at": "src/market/catalog.ts"
+ },
+ "Colour strength": {
+  "ar": "قوة الألوان",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Colour, transparency and blur of this section only.": {
+  "ar": "لون هذا القسم وحده وشفافيته وضبابيته.",
+  "at": "src/utils/guide.ts"
+ },
+ "Colours": {
+  "ar": "الألوان",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Colours and transparency": {
+  "ar": "الألوان والشفافية",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Compact": {
+  "ar": "صغيرة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "companion": {
+  "ar": "مرافق",
+  "at": "src/utils/arabic.ts"
+ },
+ "Complete desktops": {
+  "ar": "أسطح مكتب كاملة",
+  "at": "src/market/catalog.ts"
+ },
+ "Component": {
+  "ar": "المكوّن",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Components": {
+  "ar": "المكوّنات",
+  "at": "src/studio/Studio.tsx"
+ },
+ "Computer pulse": {
+  "ar": "نبض الحاسوب",
+  "at": "src/market/catalog.ts"
+ },
+ "Computer pulse with memory, storage and network.": {
+  "ar": "مراقبة",
+  "at": "src/market/catalog.ts"
+ },
+ "Configuration copied": {
+  "ar": "نُسخت الإعدادات",
+  "at": "src/App.tsx"
+ },
+ "Configure PINTEREST_CLIENT_ID in Settings > Secrets for private account login": {
+  "ar": "الدخول الخاص للحساب يحتاج إعداد مفاتيح Pinterest من المطور",
+  "at": "src/utils/arabic.ts"
+ },
+ "Connect Pinterest OAuth": {
+  "ar": "ربط حساب Pinterest رسمي",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Connect Pinterest, extract images from any site, or upload your own wallpaper": {
+  "ar": "ادخل باسم حسابك في بنترست أو الصق رابط أي صورة/موقع لتعيينها خلفية فوراً",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Connected": {
+  "ar": "متصل",
+  "at": "src/widgets/views.tsx"
+ },
+ "Content": {
+  "ar": "المحتوى",
+  "at": "src/market/Market.tsx"
+ },
+ "Contrast": {
+  "ar": "التباين",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Controls what is already playing": {
+  "ar": "تتحكم بما يعمل الآن",
+  "at": "src/widgets/views.tsx"
+ },
+ "Copy": {
+  "ar": "نسخ",
+  "at": "src/utils/arabic.ts"
+ },
+ "Copy Config": {
+  "ar": "نسخ الإعدادات",
+  "at": "src/types/vyron.ts"
+ },
+ "Copy part": {
+  "ar": "نسخ العنصر",
+  "at": "src/studio/Builder.tsx"
+ },
+ "cores": {
+  "ar": "نواة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Corner Controls": {
+  "ar": "أدوات الزاوية",
+  "at": "src/types/vyron.ts"
+ },
+ "Corners": {
+  "ar": "الزوايا",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Could not auto-extract from {0} — open it, copy any image link, and paste it above.": {
+  "ar": "تعذر سحب الصور تلقائياً من {0} — افتح الموقع وانسخ رابط أي صورة ثم الصقه هنا!",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Could not fetch account pins": {
+  "ar": "تعذر جلب الصور من الحساب",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Could not initiate Pinterest login": {
+  "ar": "تعذر بدء ربط Pinterest",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Could not open it.": {
+  "ar": "تعذّر فتحه.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Could not process image": {
+  "ar": "تعذر معالجة الصورة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Could not start it.": {
+  "ar": "تعذّر تشغيله.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Count glasses of water, laps or anything.": {
+  "ar": "عدّاد",
+  "at": "src/market/catalog.ts"
+ },
+ "Count up or down": {
+  "ar": "عدّ للأعلى أو الأسفل",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Countdown Timer": {
+  "ar": "المؤقت التنازلي",
+  "at": "src/types/vyron.ts"
+ },
+ "Counter": {
+  "ar": "عدّاد",
+  "at": "src/market/catalog.ts"
+ },
+ "Country Timezone": {
+  "ar": "توقيت الدولة (تلقائي)",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Counts down, then rings.": {
+  "ar": "يعد تنازلياً ثم يرن.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Create": {
+  "ar": "إنشاء",
+  "at": "src/utils/arabic.ts"
+ },
+ "Create Group": {
+  "ar": "إنشاء المجموعة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Created folder: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Created group: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Creative": {
+  "ar": "إبداعي",
+  "at": "src/system/profiles.ts"
+ },
+ "Crescent": {
+  "ar": "هلال",
+  "at": "src/types/vyron.ts"
+ },
+ "Crimson": {
+  "ar": "قرمزي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Crystal": {
+  "ar": "كريستال",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Ctrl+Y": {
+  "ar": "",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Ctrl+Z": {
+  "ar": "",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Custom": {
+  "ar": "خاص بي",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Custom wallpaper": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Customize": {
+  "ar": "التخصيص",
+  "at": "src/types/vyron.ts"
+ },
+ "Customize 2050 Space": {
+  "ar": "تخصيص المساحة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Customize Appearance": {
+  "ar": "تخصيص المظهر",
+  "at": "src/utils/arabic.ts"
+ },
+ "Customize desktop": {
+  "ar": "خصّص سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Customize this page": {
+  "ar": "خصّص هذه الصفحة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Cyan Accent": {
+  "ar": "",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Daily": {
+  "ar": "يومية",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Daily goal": {
+  "ar": "هدف اليوم",
+  "at": "src/market/catalog.ts"
+ },
+ "Dark": {
+  "ar": "داكنة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Dark edges": {
+  "ar": "تعتيم الحواف",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Dark panels with a fresh green highlight.": {
+  "ar": "ليل النعناع",
+  "at": "src/market/catalog.ts"
+ },
+ "Date": {
+  "ar": "التاريخ",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Day and date": {
+  "ar": "اليوم والتاريخ",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Day, date and year": {
+  "ar": "اليوم والتاريخ والسنة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Decrease {0}": {
+  "ar": "",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Deep Ink": {
+  "ar": "حبر داكن",
+  "at": "src/utils/arabic.ts"
+ },
+ "Deep ocean": {
+  "ar": "المحيط العميق",
+  "at": "src/market/catalog.ts"
+ },
+ "Deep Slate": {
+  "ar": "إردوازي داكن",
+  "at": "src/utils/arabic.ts"
+ },
+ "Default": {
+  "ar": "الافتراضي",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Default 2050 orbital space restored": {
+  "ar": "استُعيد الوضع الافتراضي",
+  "at": "src/App.tsx"
+ },
+ "Default look": {
+  "ar": "الشكل الأصلي",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Delete": {
+  "ar": "حذف",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Delete {0}": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Delete group": {
+  "ar": "حذف المجموعة",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Delete part": {
+  "ar": "حذف العنصر",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Delete section": {
+  "ar": "حذف القسم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Delete?": {
+  "ar": "حذف؟",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Deleted \"{0}\"": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Deliverables": {
+  "ar": "التسليمات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Description": {
+  "ar": "الوصف",
+  "at": "src/market/Market.tsx"
+ },
+ "Design Assets": {
+  "ar": "ملفات التصميم",
+  "at": "src/utils/arabic.ts"
+ },
+ "Desktop clock": {
+  "ar": "ساعة سطح المكتب",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Desktop files hidden from VYRON. They stay where they are.": {
+  "ar": "أُخفيت ملفات سطح المكتب من VYRON. بقيت في مكانها.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Desktop Groups": {
+  "ar": "العقد المدارية",
+  "at": "src/types/vyron.ts"
+ },
+ "Desktop layouts": {
+  "ar": "ترتيبات سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Desktop preview": {
+  "ar": "معاينة سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Desktop view": {
+  "ar": "وضع سطح المكتب",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Developer extensions": {
+  "ar": "إضافات المطوّر",
+  "at": "src/market/catalog.ts"
+ },
+ "Diffusion Blur": {
+  "ar": "الانتشار الزجاجي",
+  "at": "src/types/vyron.ts"
+ },
+ "Digital": {
+  "ar": "رقمية",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Digits": {
+  "ar": "الأرقام",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Disconnect": {
+  "ar": "خروج",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Discover": {
+  "ar": "اكتشف",
+  "at": "src/market/Market.tsx"
+ },
+ "Display settings": {
+  "ar": "إعدادات الشاشة",
+  "at": "src/App.tsx"
+ },
+ "Dock": {
+  "ar": "الشريط",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Dock circles show": {
+  "ar": "دوائر الشريط تعرض",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Dock designs": {
+  "ar": "تصاميم الشريط",
+  "at": "src/market/catalog.ts"
+ },
+ "Docs, sheets, and designs": {
+  "ar": "مستندات وتصاميم وملفات",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Documents": {
+  "ar": "المستندات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Done": {
+  "ar": "تم",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Done Editing": {
+  "ar": "تم التعديل",
+  "at": "src/utils/arabic.ts"
+ },
+ "Done. A restore point was kept.": {
+  "ar": "تم، وحُفظت نقطة استعادة.",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "Download": {
+  "ar": "تنزيل",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Download and set as wallpaper": {
+  "ar": "نزّلها واجعلها خلفية",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Download and verify": {
+  "ar": "نزّل وتحقّق",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Download failed — try opening the dev URL in a new tab": {
+  "ar": "فشل التنزيل",
+  "at": "src/App.tsx"
+ },
+ "Download Project (.zip)": {
+  "ar": "تحميل المشروع (.zip)",
+  "at": "src/types/vyron.ts"
+ },
+ "Download Project ZIP": {
+  "ar": "تنزيل المشروع ZIP",
+  "at": "src/utils/arabic.ts"
+ },
+ "Downloaded and verified. The present version’s installer could not be fetched.": {
+  "ar": "نُزّل وتُحقق منه، وتعذّر جلب مثبّت النسخة الحالية.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Downloaded and verified. The present version’s installer is kept as the way back.": {
+  "ar": "نُزّل وتُحقق منه، وحُفظ مثبّت النسخة الحالية للرجوع.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Drag clock anywhere": {
+  "ar": "اسحب الساعة إلى أي مكان",
+  "at": "src/components/OrbitalCore.tsx"
+ },
+ "Drag Free": {
+  "ar": "سحب حر",
+  "at": "src/types/vyron.ts"
+ },
+ "Drag it anywhere while the layout is unlocked.": {
+  "ar": "اسحبه إلى أي مكان ما دامت الأماكن غير مثبتة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Drag logo anywhere": {
+  "ar": "اسحب الشعار إلى أي مكان",
+  "at": "src/utils/arabic.ts"
+ },
+ "Drag on the picture to crop it.": {
+  "ar": "اسحب على الصورة لقصها.",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Drag this handle to move the whole dock": {
+  "ar": "اسحب المقبض لنقل الشريط كله",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "Drag to resize": {
+  "ar": "",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Dream": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Drop area": {
+  "ar": "منطقة الإفلات",
+  "at": "src/utils/guide.ts"
+ },
+ "Drop files here. Drag an item to put it in a new place.": {
+  "ar": "أفلت الملفات هنا. اسحب عنصراً لتغيير مكانه.",
+  "at": "src/utils/guide.ts"
+ },
+ "Dubai": {
+  "ar": "دبي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Duplicate": {
+  "ar": "تكرار",
+  "at": "src/studio/Components.tsx"
+ },
+ "Duration": {
+  "ar": "المدة الزمنية",
+  "at": "src/types/vyron.ts"
+ },
+ "e.g., Client Vault": {
+  "ar": "مثال: مشاريع 2027",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "e.g., Design Suite, Daily Work...": {
+  "ar": "مثال: برامج التصميم، عملاء جدد...",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "e.g., Proposal_2026": {
+  "ar": "",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Each layout remembers which sections are open.": {
+  "ar": "كل ترتيب يتذكر الأقسام المفتوحة فيه.",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Each one keeps its own sections, dock and looks.": {
+  "ar": "كل مساحة تحفظ أقسامها وشريطها وشكلها.",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Earlier version restored": {
+  "ar": "أُعيد الإصدار السابق",
+  "at": "src/market/Market.tsx"
+ },
+ "Eclipse 2050": {
+  "ar": "كسوف 2050",
+  "at": "src/types/vyron.ts"
+ },
+ "Eclipse Champagne": {
+  "ar": "كسوف شمباني",
+  "at": "src/utils/arabic.ts"
+ },
+ "Eclipse Halo": {
+  "ar": "هالة الكسوف",
+  "at": "src/types/vyron.ts"
+ },
+ "Edit": {
+  "ar": "تعديل",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Edit Orbits": {
+  "ar": "تعديل المجموعات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Edit pinned apps": {
+  "ar": "تعديل البرامج المثبتة",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "Editions": {
+  "ar": "الإصدارات والثيمات",
+  "at": "src/types/vyron.ts"
+ },
+ "Editorial": {
+  "ar": "الصحيفة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Egypt — Cairo": {
+  "ar": "مصر — القاهرة",
+  "at": "src/utils/timezone.ts"
+ },
+ "Elevation": {
+  "ar": "الارتفاع والظل",
+  "at": "src/types/vyron.ts"
+ },
+ "Emblem only": {
+  "ar": "الرمز فقط",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Emerald Obsidian": {
+  "ar": "زمرد أوبسيديان",
+  "at": "src/types/vyron.ts"
+ },
+ "Empty": {
+  "ar": "فارغ",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Empty. Drop files here or drag items onto this section.": {
+  "ar": "القسم فارغ. أفلت ملفات هنا أو اسحب عناصر إليه.",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "End": {
+  "ar": "النهاية",
+  "at": "src/studio/Builder.tsx"
+ },
+ "ENG": {
+  "ar": "عربي",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Enter a Pinterest username above to browse your pins here": {
+  "ar": "اكتب اسمك في بنترست أعلاه واضغط «جلب الصور» لتظهر لوحاتك وصورك هنا فوراً",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Enter any public Pinterest username (and optional board) to browse pins instantly, or paste any Pin link inside \"Any Website\".": {
+  "ar": "اكتب اسم مستخدم بنترست العام لعرض صوره مباشرة وتعيين أي صورة كخلفية بضغطة واحدة، أو الصق رابط أي Pin في تبويب «أي موقع».",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Enter your Pinterest username (e.g. @username)": {
+  "ar": "اكتب اسم المستخدم في بنترست مثل @username أو رابط الحساب",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Environment": {
+  "ar": "البيئة البصرية",
+  "at": "src/types/vyron.ts"
+ },
+ "Errors": {
+  "ar": "أخطاء",
+  "at": "src/studio/Code.tsx"
+ },
+ "Esc": {
+  "ar": "خروج",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "Exit": {
+  "ar": "خروج",
+  "at": "desktop/shell.cjs"
+ },
+ "Exit VYRON": {
+  "ar": "إغلاق VYRON",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Experiences": {
+  "ar": "الأوضاع",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Export": {
+  "ar": "تصدير",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Export chosen widgets": {
+  "ar": "تصدير الأدوات المختارة",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Export preset": {
+  "ar": "حفظ الترتيب في ملف",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Export the list to translate": {
+  "ar": "صدّر قائمة الترجمة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Export this desktop layout": {
+  "ar": "تصدير تخطيط سطح المكتب",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Extract Images": {
+  "ar": "استخراج الصور",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Failed to load image": {
+  "ar": "تعذر قراءة ملف الصورة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Failed to reach site": {
+  "ar": "تعذر الاتصال بالموقع",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Failed to read file": {
+  "ar": "تعذر قراءة الملف",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Featured": {
+  "ar": "مختارات",
+  "at": "src/market/Market.tsx"
+ },
+ "File Explorer": {
+  "ar": "مستكشف الملفات",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "File name": {
+  "ar": "اسم الملف",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "File removed": {
+  "ar": "أُزيل الملف",
+  "at": "src/App.tsx"
+ },
+ "files": {
+  "ar": "ملفات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Files": {
+  "ar": "الملفات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Files and apps": {
+  "ar": "الملفات والبرامج",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Files List": {
+  "ar": "قائمة ملفات",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Fill": {
+  "ar": "ملء",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Fireflies": {
+  "ar": "يراعات",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Fit": {
+  "ar": "احتواء",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Flagship": {
+  "ar": "مميز",
+  "at": "src/utils/arabic.ts"
+ },
+ "Flip": {
+  "ar": "بطاقات",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Flip sideways": {
+  "ar": "قلب أفقي",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Flip upside down": {
+  "ar": "قلب عمودي",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Focus": {
+  "ar": "التركيز",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Focus & System": {
+  "ar": "التركيز والنظام",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Focus 25:00": {
+  "ar": "مؤقت التركيز",
+  "at": "src/utils/guide.ts"
+ },
+ "Focus Timer & Audio": {
+  "ar": "مؤقت التركيز والصوت",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Folder": {
+  "ar": "المجلد",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Folder name": {
+  "ar": "اسم المجلد",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Folder removed": {
+  "ar": "أُزيل المجلد",
+  "at": "src/App.tsx"
+ },
+ "folders": {
+  "ar": "مجلدات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Folders": {
+  "ar": "المجلدات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Forget": {
+  "ar": "حذف المحفوظ",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Forward": {
+  "ar": "للأمام",
+  "at": "src/studio/Builder.tsx"
+ },
+ "France — Paris": {
+  "ar": "فرنسا — باريس",
+  "at": "src/utils/timezone.ts"
+ },
+ "free": {
+  "ar": "متاح",
+  "at": "src/widgets/views.tsx"
+ },
+ "Free": {
+  "ar": "حرة",
+  "at": "src/types/vyron.ts"
+ },
+ "free of": {
+  "ar": "متاح من",
+  "at": "src/widgets/views.tsx"
+ },
+ "From a file, not signed. The author is not verified.": {
+  "ar": "من ملف وغير موقّع. المؤلف غير موثّق.",
+  "at": "src/market/Market.tsx"
+ },
+ "Full brand": {
+  "ar": "كامل",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Games and full screen": {
+  "ar": "الألعاب وملء الشاشة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Gaming": {
+  "ar": "الألعاب",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Gap": {
+  "ar": "التباعد",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Gauge parts": {
+  "ar": "أجزاء المقاييس",
+  "at": "src/market/catalog.ts"
+ },
+ "Germany — Berlin": {
+  "ar": "ألمانيا — برلين",
+  "at": "src/utils/timezone.ts"
+ },
+ "Glacier Silver": {
+  "ar": "فضة جليدية",
+  "at": "src/utils/arabic.ts"
+ },
+ "Golden dusk": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Good afternoon": {
+  "ar": "طاب يومك",
+  "at": "src/utils/clockFace.ts"
+ },
+ "Good evening": {
+  "ar": "مساء الخير",
+  "at": "src/utils/clockFace.ts"
+ },
+ "Good morning": {
+  "ar": "صباح الخير",
+  "at": "src/utils/clockFace.ts"
+ },
+ "Google does not allow signing in inside other programs": {
+  "ar": "Google لا تسمح بتسجيل الدخول من داخل البرامج",
+  "at": "desktop/picker.cjs"
+ },
+ "google.com": {
+  "ar": "",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Grab an Image from Pinterest or Any Website": {
+  "ar": "اجلب أي صورة من بنترست أو أي موقع آخر",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Gradient": {
+  "ar": "تدرج",
+  "at": "src/types/vyron.ts"
+ },
+ "Graph": {
+  "ar": "رسم بياني",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Graphics": {
+  "ar": "كرت الشاشة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Graphics (3D)": {
+  "ar": "كرت الشاشة (3D)",
+  "at": "src/widgets/views.tsx"
+ },
+ "Grayscale": {
+  "ar": "أبيض وأسود",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Ground": {
+  "ar": "الخلفية",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Group Name": {
+  "ar": "اسم المجموعة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Groups": {
+  "ar": "المجموعات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Hands inside a ring that fills each minute.": {
+  "ar": "ساعة المدار",
+  "at": "src/market/catalog.ts"
+ },
+ "Height": {
+  "ar": "الارتفاع",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Hexagon": {
+  "ar": "سداسي",
+  "at": "src/types/vyron.ts"
+ },
+ "Hexagon icons": {
+  "ar": "أيقونات سداسية",
+  "at": "src/market/catalog.ts"
+ },
+ "HH:MM": {
+  "ar": "عادي",
+  "at": "src/types/vyron.ts"
+ },
+ "Hidden": {
+  "ar": "مخفي",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Hide": {
+  "ar": "إخفاء",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Hide Quick Notes": {
+  "ar": "إخفاء الملاحظات",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Hide System Footprint": {
+  "ar": "إخفاء استهلاك الموارد",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Hide the clock": {
+  "ar": "إخفاء الساعة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "High": {
+  "ar": "عالي",
+  "at": "src/components/PerformanceControl.tsx"
+ },
+ "High contrast": {
+  "ar": "تباين عالٍ",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Highest": {
+  "ar": "الأعلى",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Highlight": {
+  "ar": "لون التمييز",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Home": {
+  "ar": "الرئيسية",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Home dashboard": {
+  "ar": "الواجهة الرئيسية",
+  "at": "src/App.tsx"
+ },
+ "Horizon": {
+  "ar": "الأفق",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Horizon App Arc": {
+  "ar": "قوس التطبيقات",
+  "at": "src/types/vyron.ts"
+ },
+ "Horizon Clock": {
+  "ar": "ساعة الأفق",
+  "at": "src/types/vyron.ts"
+ },
+ "Horizon Navy": {
+  "ar": "أفق كحلي",
+  "at": "src/types/vyron.ts"
+ },
+ "HOUR": {
+  "ar": "ساعة",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Hours and minutes.": {
+  "ar": "الساعة والدقائق.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Hover to try a mood, click to keep it.": {
+  "ar": "مرر الماوس للتجربة وانقر للتثبيت.",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "https://www.pinterest.com/pin/... or https://...": {
+  "ar": "",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Hurricane": {
+  "ar": "إعصار",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Ice Platinum": {
+  "ar": "بلاتين ثلجي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Icon": {
+  "ar": "أيقونة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Icon Angle": {
+  "ar": "اتجاه وزاوية الأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Icon color": {
+  "ar": "لون الأيقونة",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Icon Color": {
+  "ar": "لون الرمز",
+  "at": "src/types/vyron.ts"
+ },
+ "Icon colour": {
+  "ar": "لون الأيقونة",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Icon colours follow the background": {
+  "ar": "ألوان الأيقونات تتبع الخلفية",
+  "at": "src/components/LooksGallery.tsx"
+ },
+ "Icon Finish": {
+  "ar": "نمط الأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Icon Opacity": {
+  "ar": "شفافية الأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Icon packs": {
+  "ar": "أنماط الأيقونات",
+  "at": "src/market/catalog.ts"
+ },
+ "Icon Shape": {
+  "ar": "شكل الأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Icons": {
+  "ar": "الأيقونات",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Ids beginning with vy- are kept for official packages.": {
+  "ar": "المعرّفات التي تبدأ بـ vy- محجوزة للحزم الرسمية.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Image Enhance": {
+  "ar": "تحسين الصور",
+  "at": "src/utils/arabic.ts"
+ },
+ "Image unavailable": {
+  "ar": "",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Images": {
+  "ar": "الصور",
+  "at": "src/utils/arabic.ts"
+ },
+ "Images & Web": {
+  "ar": "صور وويب",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Images & Web / Upload Image": {
+  "ar": "بنترست وأي موقع / رفع صورة",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Import": {
+  "ar": "استيراد",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Import a language": {
+  "ar": "استيراد لغة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Import a workspace": {
+  "ar": "استيراد مساحة عمل",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Import preset": {
+  "ar": "فتح ملف ترتيب",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "In the middle": {
+  "ar": "في الوسط",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "In use": {
+  "ar": "مستخدمة الآن",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "In use right now": {
+  "ar": "المستخدم الآن",
+  "at": "src/widgets/views.tsx"
+ },
+ "Increase {0}": {
+  "ar": "",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Install": {
+  "ar": "تثبيت",
+  "at": "src/market/Market.tsx"
+ },
+ "Install from a file": {
+  "ar": "تثبيت من ملف",
+  "at": "src/market/Market.tsx"
+ },
+ "Installed": {
+  "ar": "المثبّت",
+  "at": "src/market/Market.tsx"
+ },
+ "Installed now": {
+  "ar": "المثبّت الآن",
+  "at": "src/market/Market.tsx"
+ },
+ "Instrument": {
+  "ar": "الآلة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Internet speed": {
+  "ar": "سرعة الإنترنت",
+  "at": "src/widgets/views.tsx"
+ },
+ "Iraq — Baghdad": {
+  "ar": "العراق — بغداد",
+  "at": "src/utils/timezone.ts"
+ },
+ "It asks to": {
+  "ar": "يطلب",
+  "at": "src/market/Market.tsx"
+ },
+ "It is on your desktop; those will say it was removed.": {
+  "ar": "هي على سطح مكتبك، وستظهر هناك كأداة مُزالة.",
+  "at": "src/studio/Components.tsx"
+ },
+ "Item count": {
+  "ar": "عدد العناصر",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "items": {
+  "ar": "عنصر",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Jade Porcelain": {
+  "ar": "يشم بورسلان",
+  "at": "src/types/vyron.ts"
+ },
+ "Jordan — Amman": {
+  "ar": "الأردن — عمّان",
+  "at": "src/utils/timezone.ts"
+ },
+ "Keep {0} open": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Keep open": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Keeps in": {
+  "ar": "يحفظ في",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Kept on this computer. Public ratings need an online store, which does not exist yet.": {
+  "ar": "تبقى على هذا الحاسوب. التقييمات العامة تحتاج متجراً على الإنترنت وهو غير موجود بعد.",
+  "at": "src/market/Market.tsx"
+ },
+ "Kept values": {
+  "ar": "القيم المحفوظة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Key": {
+  "ar": "الزر",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Kind": {
+  "ar": "النوع",
+  "at": "src/studio/Themes.tsx"
+ },
+ "km/h · Open-Meteo": {
+  "ar": "",
+  "at": "src/widgets/views.tsx"
+ },
+ "Kuwait": {
+  "ar": "الكويت",
+  "at": "src/utils/timezone.ts"
+ },
+ "Language": {
+  "ar": "اللغة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Language & access": {
+  "ar": "اللغة وسهولة الوصول",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Language Center": {
+  "ar": "مركز اللغة",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Lap": {
+  "ar": "لفة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Large": {
+  "ar": "كبيرة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Large digits with the day under them.": {
+  "ar": "ساعة كبيرة",
+  "at": "src/market/catalog.ts"
+ },
+ "Launch VYRON when the computer starts": {
+  "ar": "تشغيل VYRON عند بدء تشغيل الحاسوب",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Launched: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Launching programs needs the desktop version": {
+  "ar": "تشغيل البرامج يحتاج نسخة سطح المكتب",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Layout": {
+  "ar": "الترتيب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Layout placed. Undo is in Widgets.": {
+  "ar": "وُضع التخطيط. التراجع من «الأدوات».",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Layouts": {
+  "ar": "الترتيبات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Lebanon — Beirut": {
+  "ar": "لبنان — بيروت",
+  "at": "src/utils/timezone.ts"
+ },
+ "Left": {
+  "ar": "يسار",
+  "at": "src/types/vyron.ts"
+ },
+ "Left side": {
+  "ar": "اليسار",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Lens Fill Color": {
+  "ar": "لون خلفية الأيقونة",
+  "at": "src/types/vyron.ts"
+ },
+ "Lenses": {
+  "ar": "عدسات",
+  "at": "src/types/vyron.ts"
+ },
+ "Less movement": {
+  "ar": "حركة أقل",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Letter size": {
+  "ar": "حجم الخط",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Letters": {
+  "ar": "الخط",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Library": {
+  "ar": "المكتبة",
+  "at": "src/App.tsx"
+ },
+ "Libya — Tripoli": {
+  "ar": "ليبيا — طرابلس",
+  "at": "src/utils/timezone.ts"
+ },
+ "License": {
+  "ar": "الرخصة",
+  "at": "src/market/Market.tsx"
+ },
+ "License, for example MIT": {
+  "ar": "الرخصة مثل MIT",
+  "at": "src/market/Market.tsx"
+ },
+ "Light": {
+  "ar": "فاتحة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Light panels for a bright room.": {
+  "ar": "ورق النهار",
+  "at": "src/market/catalog.ts"
+ },
+ "Lightning with rain (flashing light)": {
+  "ar": "برق مع المطر (ضوء وامض)",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Line": {
+  "ar": "خط",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Line up": {
+  "ar": "المحاذاة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Liquid Platinum": {
+  "ar": "بلاتين سائل",
+  "at": "src/utils/arabic.ts"
+ },
+ "Live": {
+  "ar": "طقس حي",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Live weather of your city. It uses the internet: the name you search and the city position go to Open-Meteo.": {
+  "ar": "الطقس الحي لمدينتك. يستخدم الإنترنت: يُرسل اسم المدينة وموقعها إلى Open-Meteo.",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Living sky": {
+  "ar": "سماء متحركة",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Load Pins": {
+  "ar": "جلب الصور",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Lock layout": {
+  "ar": "تثبيت الأماكن",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Lock positions": {
+  "ar": "تثبيت الأماكن",
+  "at": "src/App.tsx"
+ },
+ "Logo": {
+  "ar": "الشعار",
+  "at": "src/components/BrandingControl.tsx"
+ },
+ "Look": {
+  "ar": "المظهر",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Look applied": {
+  "ar": "تم تطبيق المظهر",
+  "at": "src/App.tsx"
+ },
+ "Look of": {
+  "ar": "شكل",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Look of {0}": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Looks": {
+  "ar": "المظاهر",
+  "at": "src/App.tsx"
+ },
+ "Low power": {
+  "ar": "توفير الطاقة",
+  "at": "src/components/PerformanceControl.tsx"
+ },
+ "Low power draws fewer drops, less often, and turns background blur off.": {
+  "ar": "توفير الطاقة يقلل القطرات وسرعة الرسم ويلغي ضبابية الخلفية.",
+  "at": "src/components/PerformanceControl.tsx"
+ },
+ "Made-up numbers for testing only.": {
+  "ar": "أرقام مصطنعة للاختبار فقط.",
+  "at": "src/studio/Preview.tsx"
+ },
+ "Mail": {
+  "ar": "البريد",
+  "at": "src/utils/arabic.ts"
+ },
+ "Main screen": {
+  "ar": "الشاشة الرئيسية",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Makes a section of your own.": {
+  "ar": "ينشئ قسماً خاصاً بك.",
+  "at": "src/utils/guide.ts"
+ },
+ "Manage appearance": {
+  "ar": "إدارة المظهر",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Manage Widgets": {
+  "ar": "إدارة الأدوات",
+  "at": "desktop/shell.cjs"
+ },
+ "Manage: {0}": {
+  "ar": "تعديل عناصر: {0}",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Marimba": {
+  "ar": "ماريمبا",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Marketplace": {
+  "ar": "المتجر",
+  "at": "src/App.tsx"
+ },
+ "Material & Icons": {
+  "ar": "الخامة والأيقونات",
+  "at": "src/types/vyron.ts"
+ },
+ "Measures how long something takes.": {
+  "ar": "يقيس المدة التي يستغرقها شيء.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Media buttons": {
+  "ar": "أزرار الوسائط",
+  "at": "src/market/catalog.ts"
+ },
+ "Media key": {
+  "ar": "زر وسائط",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Media keys are not available here.": {
+  "ar": "أزرار الوسائط غير متاحة هنا.",
+  "at": "src/widgets/views.tsx"
+ },
+ "Melody": {
+  "ar": "نغمة المنبّه",
+  "at": "src/types/vyron.ts"
+ },
+ "Memory": {
+  "ar": "الذاكرة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Memory in use": {
+  "ar": "الذاكرة المستخدمة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Middle": {
+  "ar": "الوسط",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "MIN": {
+  "ar": "دقيقة",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Minimal": {
+  "ar": "بسيط",
+  "at": "src/system/profiles.ts"
+ },
+ "Mint colours, a clock, a calendar and a note.": {
+  "ar": "مكتب هادئ",
+  "at": "src/market/catalog.ts"
+ },
+ "Mint Night": {
+  "ar": "ليل النعناع",
+  "at": "src/market/catalog.ts"
+ },
+ "Missing": {
+  "ar": "مفقود",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Mode: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Monitor": {
+  "ar": "مراقبة",
+  "at": "src/market/catalog.ts"
+ },
+ "mono": {
+  "ar": "الآلة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Mono": {
+  "ar": "ثابت العرض",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Monolith Chamber": {
+  "ar": "مونوليث",
+  "at": "src/types/vyron.ts"
+ },
+ "Monospace": {
+  "ar": "متساوي العرض",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Moonlight": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "More": {
+  "ar": "المزيد",
+  "at": "src/components/MoreMenu.tsx"
+ },
+ "Morocco — Casablanca": {
+  "ar": "المغرب — الدار البيضاء",
+  "at": "src/utils/timezone.ts"
+ },
+ "Mouse Move & Pin": {
+  "ar": "التحريك والتثبيت بالماوس",
+  "at": "src/types/vyron.ts"
+ },
+ "Move earlier": {
+  "ar": "تقديم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Move later": {
+  "ar": "تأخير",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Move to": {
+  "ar": "نقل إلى",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Move to…": {
+  "ar": "نقل إلى…",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Move widget": {
+  "ar": "تحريك الأداة",
+  "at": "src/widgets/WidgetLayer.tsx"
+ },
+ "Moved to {0}": {
+  "ar": "تم النقل إلى {0}",
+  "at": "src/App.tsx"
+ },
+ "Moves this section earlier or later in the dock.": {
+  "ar": "يقدّم هذا القسم أو يؤخره في الشريط.",
+  "at": "src/utils/guide.ts"
+ },
+ "Moves VYRON down. Press the small button to bring it back.": {
+  "ar": "ينزل VYRON. اضغط الزر الصغير لإعادته.",
+  "at": "src/utils/guide.ts"
+ },
+ "Music": {
+  "ar": "الموسيقى",
+  "at": "src/utils/arabic.ts"
+ },
+ "Music controls": {
+  "ar": "التحكم بالموسيقى",
+  "at": "src/widgets/views.tsx"
+ },
+ "My Account Pins": {
+  "ar": "جلب صوري الخاصة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "My component": {
+  "ar": "مكوّن من صنعي",
+  "at": "src/studio/Builder.tsx"
+ },
+ "My files": {
+  "ar": "ملفاتي",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "My note": {
+  "ar": "ملاحظتي",
+  "at": "src/market/Market.tsx"
+ },
+ "My review": {
+  "ar": "رأيي",
+  "at": "src/market/Market.tsx"
+ },
+ "My saved widgets": {
+  "ar": "أدواتي المحفوظة",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "My stars": {
+  "ar": "نجومي",
+  "at": "src/market/Market.tsx"
+ },
+ "My Studio widgets": {
+  "ar": "أدوات الاستوديو",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "My widget": {
+  "ar": "أداتي",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Name": {
+  "ar": "الاسم",
+  "at": "src/market/Market.tsx"
+ },
+ "Name (optional)": {
+  "ar": "الاسم (اختياري)",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Name to save it as": {
+  "ar": "اسم للحفظ",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Name, author, license and content are all needed.": {
+  "ar": "الاسم والمؤلف والرخصة والمحتوى كلها مطلوبة.",
+  "at": "src/market/Market.tsx"
+ },
+ "Names under icons": {
+  "ar": "الأسماء تحت الأيقونات",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Native": {
+  "ar": "أصلي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Native File Explorer": {
+  "ar": "مستكشف الملفات الأصلي",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Native Windows File Explorer": {
+  "ar": "مستكشف ملفات ويندوز الأصلي",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "Native Windows Start Menu remains untouched": {
+  "ar": "قائمة ابدأ في ويندوز لا تتغير",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Navy Glass": {
+  "ar": "كحلي زجاجي",
+  "at": "src/types/vyron.ts"
+ },
+ "Navy Optical": {
+  "ar": "كحلي بصري",
+  "at": "src/types/vyron.ts"
+ },
+ "Needs": {
+  "ar": "يحتاج",
+  "at": "src/market/Market.tsx"
+ },
+ "Neon": {
+  "ar": "نيون",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Neon colours and computer figures, drawn lightly.": {
+  "ar": "ألوان نيون وقياسات الجهاز برسم خفيف.",
+  "at": "src/system/profiles.ts"
+ },
+ "Neon night": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Network": {
+  "ar": "الشبكة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Network error loading pins": {
+  "ar": "حدث خطأ أثناء الاتصال ببنترست",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Network now": {
+  "ar": "الشبكة الآن",
+  "at": "src/widgets/views.tsx"
+ },
+ "New": {
+  "ar": "الجديد",
+  "at": "src/market/Market.tsx"
+ },
+ "New folder": {
+  "ar": "مجلد جديد",
+  "at": "src/App.tsx"
+ },
+ "New name": {
+  "ar": "الاسم الجديد",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "New section": {
+  "ar": "قسم جديد",
+  "at": "src/App.tsx"
+ },
+ "New task": {
+  "ar": "مهمة جديدة",
+  "at": "src/widgets/views.tsx"
+ },
+ "New task, then Enter": {
+  "ar": "مهمة جديدة ثم Enter",
+  "at": "src/widgets/views.tsx"
+ },
+ "New value name": {
+  "ar": "اسم قيمة جديدة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "New workspace name": {
+  "ar": "اسم المساحة الجديدة",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Newest": {
+  "ar": "الأحدث",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Next": {
+  "ar": "التالي",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Next month": {
+  "ar": "الشهر التالي",
+  "at": "src/widgets/views.tsx"
+ },
+ "Next track": {
+  "ar": "التالي",
+  "at": "src/widgets/views.tsx"
+ },
+ "Night": {
+  "ar": "ليل",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "No answer. Check the internet connection.": {
+  "ar": "لا يوجد رد. تأكد من الإنترنت.",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "No apps yet": {
+  "ar": "لا توجد برامج بعد",
+  "at": "src/utils/arabic.ts"
+ },
+ "No backups yet.": {
+  "ar": "لا توجد نسخ بعد.",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "No city found.": {
+  "ar": "لم يتم العثور على المدينة.",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "No date": {
+  "ar": "بدون تاريخ",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "No errors": {
+  "ar": "لا أخطاء",
+  "at": "src/studio/Code.tsx"
+ },
+ "No files yet": {
+  "ar": "لا توجد ملفات بعد",
+  "at": "src/utils/arabic.ts"
+ },
+ "No folders yet": {
+  "ar": "لا توجد مجلدات بعد",
+  "at": "src/utils/arabic.ts"
+ },
+ "No images found at that URL.": {
+  "ar": "لم يتم العثور على صور مناسبة في هذا الرابط. جرب رابط الصورة المباشر.",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "No matching commands found.": {
+  "ar": "لا توجد نتائج مطابقة.",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "No orbital groups yet. Click Add Group.": {
+  "ar": "لا توجد عقد حالياً. اضغط إضافة عقدة.",
+  "at": "src/types/vyron.ts"
+ },
+ "No public pins found for that account.": {
+  "ar": "لم يتم العثور على صور عامة لهذا الحساب. تأكد أن الحساب أو اللوحة عامة (Public) أو الصق رابط الصورة مباشرة في تبويب «أي موقع».",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "No saved wallpapers yet — add images from Pinterest, any website, or your device": {
+  "ar": "لا توجد خلفيات محفوظة بعد — أضف صوراً من بنترست أو أي موقع أو من جهازك",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "No stars": {
+  "ar": "بلا نجوم",
+  "at": "src/market/Market.tsx"
+ },
+ "No tools selected": {
+  "ar": "لم تُختر أدوات",
+  "at": "src/utils/arabic.ts"
+ },
+ "No widgets on the desktop yet.": {
+  "ar": "لا توجد أدوات على سطح المكتب.",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Noir": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "None": {
+  "ar": "بدون",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "None yet": {
+  "ar": "لا توجد بعد",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Not a web address.": {
+  "ar": "ليس عنوان موقع.",
+  "at": "src/utils/arabic.ts"
+ },
+ "not available": {
+  "ar": "غير متاح",
+  "at": "src/studio/Preview.tsx"
+ },
+ "Not connected": {
+  "ar": "غير متصل",
+  "at": "src/widgets/views.tsx"
+ },
+ "Not found. It was moved or removed.": {
+  "ar": "غير موجود. تم نقله أو حذفه.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Not shown": {
+  "ar": "غير ظاهرة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Not signed. The author is not verified.": {
+  "ar": "غير موقّع. المؤلف غير موثّق.",
+  "at": "src/market/Market.tsx"
+ },
+ "Note": {
+  "ar": "ملاحظة",
+  "at": "src/widgets/views.tsx"
+ },
+ "Notes": {
+  "ar": "ملاحظات",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Nothing": {
+  "ar": "لا شيء",
+  "at": "src/market/Market.tsx"
+ },
+ "Nothing here yet. Make a widget in Build and save it.": {
+  "ar": "لا شيء بعد. اصنع أداة في «البناء» واحفظها.",
+  "at": "src/studio/Components.tsx"
+ },
+ "Nothing is scheduled.": {
+  "ar": "لا يوجد شيء مجدول.",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Nothing is sent until you choose a city and turn on live weather.": {
+  "ar": "لا يُرسل شيء حتى تختار مدينة وتشغّل الطقس المباشر.",
+  "at": "src/widgets/views.tsx"
+ },
+ "Nothing matches.": {
+  "ar": "لا توجد نتائج.",
+  "at": "src/market/Market.tsx"
+ },
+ "Numbers": {
+  "ar": "أرقام",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Obsidian": {
+  "ar": "أوبسيديان",
+  "at": "src/types/vyron.ts"
+ },
+ "Obsidian Black": {
+  "ar": "أسود سبجي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Obsidian Cube": {
+  "ar": "مربع أوبسيديان",
+  "at": "src/types/vyron.ts"
+ },
+ "Octagon": {
+  "ar": "ثماني",
+  "at": "src/types/vyron.ts"
+ },
+ "Off": {
+  "ar": "إيقاف",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Official Pinterest sign-in needs developer keys. You can use your public @username below for now.": {
+  "ar": "تسجيل الدخول الرسمي بـ Pinterest يحتاج إعداد مفاتيح المطور في Settings > Secrets. يمكنك الآن استخدام اسم المستخدم أدناه.",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Official: ships inside VYRON.": {
+  "ar": "رسمي: يأتي داخل VYRON.",
+  "at": "src/market/Market.tsx"
+ },
+ "OK": {
+  "ar": "حسناً",
+  "at": "src/studio/Components.tsx"
+ },
+ "Oman — Muscat": {
+  "ar": "عُمان — مسقط",
+  "at": "src/utils/timezone.ts"
+ },
+ "On battery": {
+  "ar": "على البطارية",
+  "at": "src/widgets/views.tsx"
+ },
+ "On for": {
+  "ar": "يعمل منذ",
+  "at": "src/widgets/views.tsx"
+ },
+ "On the desktop": {
+  "ar": "على سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "On this desktop": {
+  "ar": "على سطح المكتب",
+  "at": "src/studio/Components.tsx"
+ },
+ "One": {
+  "ar": "واحدة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "One is made each day and before big changes. It holds VYRON’s settings, including your notes. Your files are not in it.": {
+  "ar": "تُصنع نسخة كل يوم وقبل التغييرات الكبيرة. تحوي إعدادات VYRON وملاحظاتك، ولا تحوي ملفاتك.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "One press changes colours, movement and widgets. Sections and files are not touched, and nothing with writing in it is deleted.": {
+  "ar": "ضغطة واحدة تغيّر الألوان والحركة والأدوات. الأقسام والملفات لا تُمس، ولا يُحذف شيء كتبت فيه.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Opacity": {
+  "ar": "العتامة",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "open": {
+  "ar": "مفتوحة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Open": {
+  "ar": "فتح",
+  "at": "src/components/DesktopMenu.tsx"
+ },
+ "Open {0}": {
+  "ar": "فتح {0}",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Open a section by": {
+  "ar": "فتح القسم بـ",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Open Dashboard": {
+  "ar": "فتح الواجهة",
+  "at": "desktop/shell.cjs"
+ },
+ "Open desktop folder": {
+  "ar": "فتح مجلد سطح المكتب",
+  "at": "src/App.tsx"
+ },
+ "Open files": {
+  "ar": "افتح الملفات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Open Safe Mode": {
+  "ar": "افتح الوضع الآمن",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Open settings": {
+  "ar": "افتح الإعدادات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Open the library": {
+  "ar": "فتح المكتبة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Open the widget library": {
+  "ar": "افتح مكتبة الأدوات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Opened the VYRON download page": {
+  "ar": "فُتحت صفحة تنزيل VYRON",
+  "at": "src/utils/arabic.ts"
+ },
+ "Optical Cyan": {
+  "ar": "سيان ضوئي",
+  "at": "src/types/vyron.ts"
+ },
+ "Optical Depth": {
+  "ar": "العمق البصري",
+  "at": "src/types/vyron.ts"
+ },
+ "Or add a custom app:": {
+  "ar": "أو أضف برنامجاً مخصصاً:",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Or add a custom tool:": {
+  "ar": "أو أضف أداة مخصصة:",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Orbit clock": {
+  "ar": "ساعة المدار",
+  "at": "src/market/catalog.ts"
+ },
+ "Orbital constellation aligned": {
+  "ar": "رُتبت المجموعات",
+  "at": "src/App.tsx"
+ },
+ "Orbital Dock": {
+  "ar": "قوس التطبيقات",
+  "at": "src/types/vyron.ts"
+ },
+ "Order": {
+  "ar": "الترتيب",
+  "at": "src/market/Market.tsx"
+ },
+ "Organized project zones": {
+  "ar": "مجلدات ومشاريع منظمة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Original": {
+  "ar": "",
+  "at": "src/utils/scene.ts"
+ },
+ "Original order": {
+  "ar": "الترتيب الأصلي",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Original, by name or by type. Only the view changes.": {
+  "ar": "الأصلي أو بالاسم أو بالنوع. العرض فقط يتغير.",
+  "at": "src/utils/guide.ts"
+ },
+ "Other": {
+  "ar": "أخرى",
+  "at": "src/market/Market.tsx"
+ },
+ "Other components are built from it, so it stays.": {
+  "ar": "مكوّنات أخرى مبنية عليه، لذلك يبقى.",
+  "at": "src/studio/Components.tsx"
+ },
+ "Own picture…": {
+  "ar": "صورة من عندك…",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Package built": {
+  "ar": "تم بناء الحزمة",
+  "at": "src/studio/Code.tsx"
+ },
+ "Package id": {
+  "ar": "معرّف الحزمة",
+  "at": "src/market/Market.tsx"
+ },
+ "Package name": {
+  "ar": "اسم الحزمة",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Packages": {
+  "ar": "الحزم",
+  "at": "src/studio/Studio.tsx"
+ },
+ "Palestine": {
+  "ar": "فلسطين",
+  "at": "src/utils/timezone.ts"
+ },
+ "Panel": {
+  "ar": "لوحة",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Panel colour": {
+  "ar": "لون اللوحة",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Panel colours as the theme": {
+  "ar": "ألوان اللوحة حسب الثيم",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Panel highlight": {
+  "ar": "تمييز اللوحة",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Panel transparency": {
+  "ar": "شفافية اللوحات",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Panels": {
+  "ar": "النوافذ",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Panels and transparency": {
+  "ar": "اللوحات والشفافية",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Paper Day": {
+  "ar": "ورق النهار",
+  "at": "src/market/catalog.ts"
+ },
+ "Parts a widget needs go with it. Notes, tasks and chosen files are never included. Themes are exported from the Themes tab.": {
+  "ar": "الأجزاء التي تحتاجها الأداة تُرفق معها. الملاحظات والمهام والملفات المختارة لا تُرفق أبداً. الثيمات تُصدَّر من تبويب «الثيمات».",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Paste any webpage or image URL above to preview and apply it as your wallpaper": {
+  "ar": "الصق رابط أي موقع أو صورة أعلاه لاستعراض الصور وتعيينها خلفية لسطح المكتب",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Pause": {
+  "ar": "إيقاف مؤقت",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Pause Widgets": {
+  "ar": "إيقاف الأدوات مؤقتاً",
+  "at": "desktop/shell.cjs"
+ },
+ "Paused": {
+  "ar": "متوقفة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Performance": {
+  "ar": "الأداء",
+  "at": "src/components/PerformanceControl.tsx"
+ },
+ "Personal": {
+  "ar": "شخصي",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Personalize": {
+  "ar": "تخصيص",
+  "at": "src/App.tsx"
+ },
+ "Photo": {
+  "ar": "صورة",
+  "at": "src/types/vyron.ts"
+ },
+ "Pick a folder to open from here.": {
+  "ar": "اختر مجلداً لفتحه من هنا.",
+  "at": "src/utils/guide.ts"
+ },
+ "Pick a picture from the web": {
+  "ar": "اختر صورة من الويب",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "Pick files to list here. They stay where they are.": {
+  "ar": "اختر ملفات لعرضها هنا، وتبقى في مكانها.",
+  "at": "src/utils/guide.ts"
+ },
+ "Pick from the web": {
+  "ar": "اختر من الويب",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "Picking pictures from the web needs Windows 10 or newer, or Linux.": {
+  "ar": "اختيار الصور من الويب يحتاج ويندوز 10 أو أحدث، أو لينكس.",
+  "at": "src/components/WebPickBar.tsx"
+ },
+ "Picture": {
+  "ar": "صورة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Picture saved": {
+  "ar": "تم حفظ الصورة",
+  "at": "src/App.tsx"
+ },
+ "Pictures belong to their owners.": {
+  "ar": "الصور ملك أصحابها.",
+  "at": "src/components/AnimeWeb.tsx"
+ },
+ "Pin / Lock All": {
+  "ar": "تثبيت الكل",
+  "at": "src/types/vyron.ts"
+ },
+ "Pin / Lock all positions": {
+  "ar": "تثبيت كل الأماكن",
+  "at": "src/utils/arabic.ts"
+ },
+ "Pin Layout": {
+  "ar": "تثبيت الترتيب",
+  "at": "src/utils/arabic.ts"
+ },
+ "Pin or remove horizon apps": {
+  "ar": "تثبيت البرامج أو إزالتها",
+  "at": "src/utils/arabic.ts"
+ },
+ "Pinned": {
+  "ar": "مثبّت",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Pinned — All items locked in place": {
+  "ar": "مثبّت — جميع العناصر مقفلة بمكانها",
+  "at": "src/types/vyron.ts"
+ },
+ "Pinned app icons grid": {
+  "ar": "شبكة أيقونات البرامج",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Pinned apps": {
+  "ar": "البرامج المثبتة",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Pins another program to the circles.": {
+  "ar": "يثبّت برنامجاً آخر في الدوائر.",
+  "at": "src/utils/guide.ts"
+ },
+ "Pinterest": {
+  "ar": "بنترست",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Pinterest connection failed": {
+  "ar": "تعذر ربط حساب بنترست",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Place": {
+  "ar": "المكان",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Place on desktop": {
+  "ar": "ضعه على سطح المكتب",
+  "at": "src/market/Market.tsx"
+ },
+ "Placed on the desktop. Undo is in Widgets.": {
+  "ar": "وُضع على سطح المكتب. التراجع من «الأدوات».",
+  "at": "src/market/Market.tsx"
+ },
+ "Places swapped": {
+  "ar": "تم تبديل المكانين",
+  "at": "src/App.tsx"
+ },
+ "Platinum": {
+  "ar": "بلاتينيوم",
+  "at": "src/types/vyron.ts"
+ },
+ "Play or pause": {
+  "ar": "تشغيل أو إيقاف",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Play tone": {
+  "ar": "تشغيل النغمة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Please choose a valid image file": {
+  "ar": "الرجاء اختيار ملف صورة صالح",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Plugged in": {
+  "ar": "موصول بالكهرباء",
+  "at": "src/widgets/views.tsx"
+ },
+ "Plum dusk": {
+  "ar": "غسق البرقوق",
+  "at": "src/market/catalog.ts"
+ },
+ "PM": {
+  "ar": "مساءً (PM)",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Popular Wallpaper Sites:": {
+  "ar": "مواقع جاهزة للخلفيات (اضغط لجلب الصور أو الفتح):",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Popup was blocked. Please allow popups and try again.": {
+  "ar": "المتصفح منع النافذة المنبثقة. الرجاء السماح بالنوافذ المنبثقة ثم إعادة المحاولة.",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Porcelain": {
+  "ar": "فاتح مصنفر",
+  "at": "src/types/vyron.ts"
+ },
+ "Porcelain Card": {
+  "ar": "بورسلان فاتح",
+  "at": "src/types/vyron.ts"
+ },
+ "Porcelain Daylight": {
+  "ar": "نهاري مصنفر",
+  "at": "src/types/vyron.ts"
+ },
+ "Porcelain Mist": {
+  "ar": "ضباب البورسلان",
+  "at": "src/types/vyron.ts"
+ },
+ "Position": {
+  "ar": "المكان",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Preparing VYRON-project.zip...": {
+  "ar": "جارٍ تجهيز الملف...",
+  "at": "src/App.tsx"
+ },
+ "Press Ctrl+K and type to open a program, file or VYRON window.": {
+  "ar": "اضغط Ctrl+K واكتب لفتح برنامج أو ملف أو نافذة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Press the play, next and previous keys": {
+  "ar": "الضغط على أزرار التشغيل والتالي والسابق",
+  "at": "src/studio/format.ts"
+ },
+ "Preview: media key": {
+  "ar": "معاينة: زر وسائط",
+  "at": "src/studio/Preview.tsx"
+ },
+ "Previous": {
+  "ar": "السابق",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Previous month": {
+  "ar": "الشهر السابق",
+  "at": "src/widgets/views.tsx"
+ },
+ "Previous track": {
+  "ar": "السابق",
+  "at": "src/widgets/views.tsx"
+ },
+ "Previous, play and next for whatever is playing.": {
+  "ar": "أزرار الوسائط",
+  "at": "src/market/catalog.ts"
+ },
+ "Processor": {
+  "ar": "المعالج",
+  "at": "src/widgets/views.tsx"
+ },
+ "Processor history and memory in use.": {
+  "ar": "نبض الحاسوب",
+  "at": "src/market/catalog.ts"
+ },
+ "Processor in use": {
+  "ar": "استخدام المعالج",
+  "at": "src/widgets/views.tsx"
+ },
+ "Productivity": {
+  "ar": "إنتاجية",
+  "at": "src/system/profiles.ts"
+ },
+ "Professional": {
+  "ar": "احترافي",
+  "at": "src/system/profiles.ts"
+ },
+ "Programs": {
+  "ar": "البرامج",
+  "at": "src/utils/arabic.ts"
+ },
+ "Progress": {
+  "ar": "مؤشر تقدم",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Ps": {
+  "ar": "",
+  "at": "src/components/AppIcons.tsx"
+ },
+ "Publish": {
+  "ar": "انشر",
+  "at": "src/market/Market.tsx"
+ },
+ "Publish a package": {
+  "ar": "انشر حزمة",
+  "at": "src/market/Market.tsx"
+ },
+ "Pulse": {
+  "ar": "نبض",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Pure Air": {
+  "ar": "شفافة نقية",
+  "at": "src/types/vyron.ts"
+ },
+ "Pure Ivory": {
+  "ar": "عاجي",
+  "at": "src/utils/arabic.ts"
+ },
+ "Put back": {
+  "ar": "أُعيد كما كان",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Put on desktop": {
+  "ar": "ضعها على سطح المكتب",
+  "at": "src/studio/Components.tsx"
+ },
+ "Puts each item in the section for its type.": {
+  "ar": "يضع كل عنصر في القسم المناسب لنوعه.",
+  "at": "src/utils/guide.ts"
+ },
+ "Qatar — Doha": {
+  "ar": "قطر — الدوحة",
+  "at": "src/utils/timezone.ts"
+ },
+ "Quick action tool cards": {
+  "ar": "أدوات إنتاجية وذكاء اصطناعي",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Quick Notes": {
+  "ar": "الملاحظات السريعة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Race": {
+  "ar": "الجري",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "RACE TELEMETRY": {
+  "ar": "توقيت الجري والسباقات",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Radius": {
+  "ar": "انحناء الزوايا",
+  "at": "src/types/vyron.ts"
+ },
+ "Rain": {
+  "ar": "مطر",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Rain / snow": {
+  "ar": "شدة المطر والثلج",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Rain, snow and lightning on the screen; live weather is optional.": {
+  "ar": "مطر وثلج وبرق على الشاشة، والطقس المباشر اختياري.",
+  "at": "src/utils/guide.ts"
+ },
+ "Raw Titanium": {
+  "ar": "تيتانيوم خام",
+  "at": "src/utils/arabic.ts"
+ },
+ "Re-Orbit": {
+  "ar": "إعادة المدار",
+  "at": "src/types/vyron.ts"
+ },
+ "Read how busy the graphics card is": {
+  "ar": "قراءة انشغال كرت الشاشة",
+  "at": "src/studio/format.ts"
+ },
+ "Read how busy the processor is": {
+  "ar": "قراءة انشغال المعالج",
+  "at": "src/studio/format.ts"
+ },
+ "Read how full the drive is": {
+  "ar": "قراءة امتلاء القرص",
+  "at": "src/studio/format.ts"
+ },
+ "Read how much memory is in use": {
+  "ar": "قراءة استخدام الذاكرة",
+  "at": "src/studio/format.ts"
+ },
+ "Read network traffic totals": {
+  "ar": "قراءة حجم حركة الشبكة",
+  "at": "src/studio/format.ts"
+ },
+ "Read the battery level": {
+  "ar": "قراءة مستوى البطارية",
+  "at": "src/studio/format.ts"
+ },
+ "Ready-made looks, colours and wallpapers.": {
+  "ar": "مظاهر جاهزة وألوان وخلفيات.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Recently updated": {
+  "ar": "حُدّث مؤخراً",
+  "at": "src/market/Market.tsx"
+ },
+ "Recently used": {
+  "ar": "آخر أداة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Redo": {
+  "ar": "إعادة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Refresh": {
+  "ar": "تحديث",
+  "at": "src/App.tsx"
+ },
+ "Reinstall (way back)": {
+  "ar": "أعد التثبيت (للرجوع)",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Reload": {
+  "ar": "تحديث",
+  "at": "desktop/picker.cjs"
+ },
+ "Remove": {
+  "ar": "إزالة",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Remove {0}": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Remove it from your components?": {
+  "ar": "إزالته من مكوّناتك؟",
+  "at": "src/studio/Components.tsx"
+ },
+ "Remove picture": {
+  "ar": "إزالة الصورة",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Remove the imported language": {
+  "ar": "احذف اللغة المستوردة",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Remove widgets from the desktop": {
+  "ar": "أزل الأدوات من سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Removed from VYRON (your files are untouched)": {
+  "ar": "أُزيلت من VYRON (ملفاتك لم تُمس)",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Removes your section after you confirm. Its items go to Files.": {
+  "ar": "يحذف قسمك بعد التأكيد، وتنتقل عناصره إلى الملفات.",
+  "at": "src/utils/guide.ts"
+ },
+ "Rename": {
+  "ar": "تغيير الاسم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Rename {0}": {
+  "ar": "",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Rename a section you made.": {
+  "ar": "غيّر اسم قسم أنشأته.",
+  "at": "src/utils/guide.ts"
+ },
+ "Rename group": {
+  "ar": "تغيير اسم المجموعة",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Replace the present settings with this backup?": {
+  "ar": "استبدال الإعدادات الحالية بهذه النسخة؟",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Replaces the widgets on this desktop (can be undone).": {
+  "ar": "تستبدل أدوات سطح المكتب (يمكن التراجع).",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Replaces your own": {
+  "ar": "تستبدل نسختك من",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Reset": {
+  "ar": "تصفير",
+  "at": "src/components/OrbitalCore.tsx"
+ },
+ "Reset alarm": {
+  "ar": "إعادة المنبه",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Reset all": {
+  "ar": "إعادة الكل",
+  "at": "src/components/IconColorPicker.tsx"
+ },
+ "Reset Logo Spot": {
+  "ar": "إرجاع الشعار للأعلى",
+  "at": "src/types/vyron.ts"
+ },
+ "Reset looks only": {
+  "ar": "إعادة الشكل الأصلي",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "Reset places": {
+  "ar": "الأماكن الأصلية",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Reset stopwatch": {
+  "ar": "إعادة ساعة الإيقاف",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Reset timer": {
+  "ar": "إعادة المؤقت",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Resize {0}": {
+  "ar": "",
+  "at": "src/components/OpenSections.tsx"
+ },
+ "Rest while a game, film or presentation fills the screen": {
+  "ar": "استرح عند امتلاء الشاشة بلعبة أو فيلم أو عرض",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Restart": {
+  "ar": "إعادة تشغيل",
+  "at": "src/App.tsx"
+ },
+ "Resting the mouse": {
+  "ar": "تمرير الماوس",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Restore": {
+  "ar": "استعادة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Restore a backup": {
+  "ar": "استعادة نسخة",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "Restore from a file": {
+  "ar": "استعادة من ملف",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Restore points": {
+  "ar": "نقاط الاستعادة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Restore previous version": {
+  "ar": "استعادة الإصدار السابق",
+  "at": "src/market/Market.tsx"
+ },
+ "Restore the default page": {
+  "ar": "استعادة الصفحة الافتراضية",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Resume": {
+  "ar": "استئناف",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Resume Widgets": {
+  "ar": "استئناف الأدوات",
+  "at": "desktop/shell.cjs"
+ },
+ "Right": {
+  "ar": "يمين",
+  "at": "src/types/vyron.ts"
+ },
+ "Right side": {
+  "ar": "اليمين",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Right-click the screen for everything else": {
+  "ar": "انقر بالزر الأيمن على الشاشة لكل الخيارات",
+  "at": "src/App.tsx"
+ },
+ "Rim Edge": {
+  "ar": "لمعة الحافة",
+  "at": "src/types/vyron.ts"
+ },
+ "Ring": {
+  "ar": "حلقة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Rings at the time you set.": {
+  "ar": "يرن في الوقت الذي تحدده.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "rings in": {
+  "ar": "يرن بعد",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Ringtone": {
+  "ar": "النغمة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Rose Titanium": {
+  "ar": "تيتانيوم وردي",
+  "at": "src/types/vyron.ts"
+ },
+ "Rounded": {
+  "ar": "مدوّر",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Rounded squares with each icon in its own colour.": {
+  "ar": "مربعات ملونة",
+  "at": "src/market/catalog.ts"
+ },
+ "running": {
+  "ar": "تعمل",
+  "at": "src/components/MoreMenu.tsx"
+ },
+ "Running": {
+  "ar": "تعمل",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "sans": {
+  "ar": "الأفق",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Saturation": {
+  "ar": "التشبع",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Saudi Arabia — Riyadh": {
+  "ar": "السعودية — الرياض",
+  "at": "src/utils/timezone.ts"
+ },
+ "Save": {
+  "ar": "حفظ في المكتبة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Save a copy to a file": {
+  "ar": "احفظ نسخة في ملف",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Save a widget first.": {
+  "ar": "احفظ أداة أولاً.",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Save another component first.": {
+  "ar": "احفظ مكوّناً آخر أولاً.",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Save changes": {
+  "ar": "حفظ التغييرات",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Save image locally": {
+  "ar": "احفظها على الجهاز",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Save note": {
+  "ar": "حفظ الملاحظة",
+  "at": "src/market/Market.tsx"
+ },
+ "Save theme": {
+  "ar": "حفظ الثيم",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Save this desktop": {
+  "ar": "احفظ سطح المكتب هذا",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Save widget": {
+  "ar": "حفظ الأداة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Saved": {
+  "ar": "محفوظة",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Saved to your wallpaper library": {
+  "ar": "تم حفظ الخلفية في مكتبتك",
+  "at": "src/App.tsx"
+ },
+ "Saved. Add it from Widgets.": {
+  "ar": "تم الحفظ. أضفها من «الأدوات».",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Scale": {
+  "ar": "الحجم الكلي",
+  "at": "src/types/vyron.ts"
+ },
+ "Screen": {
+  "ar": "الشاشة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Screenshot (optional)": {
+  "ar": "لقطة (اختياري)",
+  "at": "src/market/Market.tsx"
+ },
+ "Search": {
+  "ar": "بحث",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Search apps, groups, or commands...": {
+  "ar": "ابحث عن برنامج أو مجموعة أو أمر...",
+  "at": "src/utils/arabic.ts"
+ },
+ "Search for your city first.": {
+  "ar": "ابحث عن مدينتك أولاً.",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Search the Marketplace": {
+  "ar": "ابحث في المتجر",
+  "at": "src/market/Market.tsx"
+ },
+ "Search your apps, files, folders and commands...": {
+  "ar": "ابحث في برامجك وملفاتك ومجلداتك والأوامر...",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "SEC": {
+  "ar": "ثانية",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Second colour": {
+  "ar": "اللون الثاني",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Second highlight": {
+  "ar": "اللون الثاني",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Secondary Glow": {
+  "ar": "لون الإضاءة",
+  "at": "src/types/vyron.ts"
+ },
+ "Seconds": {
+  "ar": "الثواني",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Section": {
+  "ar": "قسم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Section deleted; its items are in Files": {
+  "ar": "حُذف القسم ونُقلت عناصره إلى الملفات",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Section name": {
+  "ar": "اسم القسم",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Section tabs": {
+  "ar": "تبويبات الأقسام",
+  "at": "src/utils/guide.ts"
+ },
+ "Sections": {
+  "ar": "الأقسام",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Sections of VYRON": {
+  "ar": "أقسام VYRON",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Sections or pinned apps": {
+  "ar": "الأقسام أو المثبتة",
+  "at": "src/utils/guide.ts"
+ },
+ "Security Vault": {
+  "ar": "الخزنة الآمنة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Seeing and moving": {
+  "ar": "الرؤية والحركة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Select": {
+  "ar": "تحديد",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Select all": {
+  "ar": "تحديد الكل",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "selected": {
+  "ar": "محدد",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Send to Desktop Workspace": {
+  "ar": "أرسلها إلى سطح المكتب",
+  "at": "desktop/picker.cjs"
+ },
+ "serif": {
+  "ar": "الصحيفة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Serif": {
+  "ar": "كلاسيكي",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Set & Arm Alarm": {
+  "ar": "تثبيت وتفعيل المنبّه",
+  "at": "src/components/TimePicker2050.tsx"
+ },
+ "Set a value": {
+  "ar": "تعيين قيمة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Set an alarm": {
+  "ar": "اضبط منبهاً",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Set BG": {
+  "ar": "تعيين خلفية",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Set widgets and add-ons aside": {
+  "ar": "إبعاد الأدوات والإضافات",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "settings": {
+  "ar": "الإعدادات",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Settings": {
+  "ar": "الإعدادات",
+  "at": "src/App.tsx"
+ },
+ "Shape": {
+  "ar": "الشكل",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Shape Size": {
+  "ar": "حجم الأشكال",
+  "at": "src/types/vyron.ts"
+ },
+ "Shape, size and colour of the dock icons, and where the dock sits.": {
+  "ar": "شكل أيقونات الشريط وحجمها ولونها ومكانه.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Share file": {
+  "ar": "مشاركة الملف",
+  "at": "src/market/Market.tsx"
+ },
+ "Sharpness": {
+  "ar": "الوضوح (الحدة)",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Short": {
+  "ar": "مختصر",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Short description": {
+  "ar": "وصف قصير",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Shortcuts": {
+  "ar": "اختصارات",
+  "at": "src/widgets/views.tsx"
+ },
+ "Show": {
+  "ar": "إظهار",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Show all": {
+  "ar": "إظهار الكل",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Show all buttons": {
+  "ar": "إظهار كل الأزرار",
+  "at": "src/App.tsx"
+ },
+ "Show All Files": {
+  "ar": "عرض كل الملفات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Show all sections": {
+  "ar": "إظهار كل الأقسام",
+  "at": "src/App.tsx"
+ },
+ "Show background": {
+  "ar": "إظهار الخلفية",
+  "at": "src/utils/arabic.ts"
+ },
+ "Show Background": {
+  "ar": "إظهار الخلفية",
+  "at": "src/types/vyron.ts"
+ },
+ "Show if": {
+  "ar": "يظهر إذا",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Show in folder": {
+  "ar": "إظهار في المجلد",
+  "at": "src/components/DesktopMenu.tsx"
+ },
+ "Show seconds": {
+  "ar": "إظهار الثواني",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Show the desktop preview": {
+  "ar": "إظهار معاينة سطح المكتب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Show the real desktop": {
+  "ar": "إظهار سطح المكتب الحقيقي",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Show the status column": {
+  "ar": "إظهار عمود المعلومات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Show Windows desktop": {
+  "ar": "إظهار سطح مكتب ويندوز",
+  "at": "src/App.tsx"
+ },
+ "Show, hide and arrange what is on the desktop.": {
+  "ar": "أظهر ورتب ما على سطح المكتب أو أخفه.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Showing all recent files": {
+  "ar": "تعرض كل الملفات الأخيرة",
+  "at": "src/utils/arabic.ts"
+ },
+ "Showing the last version without errors.": {
+  "ar": "تُعرض آخر نسخة بلا أخطاء.",
+  "at": "src/studio/Code.tsx"
+ },
+ "Shows what is on your desktop, sorted into sections. Nothing is moved.": {
+  "ar": "يعرض ما على سطح مكتبك مرتباً في أقسام دون نقل أي شيء.",
+  "at": "src/utils/guide.ts"
+ },
+ "Side rail": {
+  "ar": "شريط جانبي",
+  "at": "src/market/catalog.ts"
+ },
+ "Sign": {
+  "ar": "الرمز",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Sign and save the file": {
+  "ar": "وقّع واحفظ الملف",
+  "at": "src/market/Market.tsx"
+ },
+ "Sign in to the site with your e-mail and password. If your account was made with Google, use the site's \"Forgot password\" to set one.": {
+  "ar": "ادخل إلى الموقع ببريدك وكلمة السر. إن كان حسابك مرتبطاً بـ Google فقط، فاختر «نسيت كلمة السر» في الموقع لتضع كلمة سر.",
+  "at": "desktop/picker.cjs"
+ },
+ "Sign in with Pinterest Username": {
+  "ar": "الدخول باسم حسابك في بنترست",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Signature": {
+  "ar": "المميزة",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Signature clock style": {
+  "ar": "طراز الساعة المميزة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Signed by key": {
+  "ar": "موقّع بالمفتاح",
+  "at": "src/market/Market.tsx"
+ },
+ "Signed package saved": {
+  "ar": "حُفظت الحزمة الموقّعة",
+  "at": "src/market/Market.tsx"
+ },
+ "Silver": {
+  "ar": "",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Since the computer started": {
+  "ar": "منذ تشغيل الحاسوب",
+  "at": "src/widgets/views.tsx"
+ },
+ "Sites": {
+  "ar": "المواقع",
+  "at": "desktop/picker.cjs"
+ },
+ "Six-sided icons in deep blue.": {
+  "ar": "أيقونات سداسية",
+  "at": "src/market/catalog.ts"
+ },
+ "Size": {
+  "ar": "الحجم",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Size %": {
+  "ar": "الحجم %",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Size of everything": {
+  "ar": "حجم كل شيء",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Slate Alloy": {
+  "ar": "سبيكة إردوازية",
+  "at": "src/utils/arabic.ts"
+ },
+ "Slider": {
+  "ar": "شريط تمرير",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Small components to build into your own widgets with “My component”.": {
+  "ar": "أجزاء المقاييس",
+  "at": "src/market/catalog.ts"
+ },
+ "Smart Folders": {
+  "ar": "مجلدات ذكية",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Smile": {
+  "ar": "مبتسم",
+  "at": "src/types/vyron.ts"
+ },
+ "Snap": {
+  "ar": "ترتيب",
+  "at": "src/utils/arabic.ts"
+ },
+ "Snap Dock to Edge": {
+  "ar": "إرجاع الشريط للحافة",
+  "at": "src/types/vyron.ts"
+ },
+ "Snooze 5m": {
+  "ar": "غفوة 5 د",
+  "at": "src/App.tsx"
+ },
+ "Snoozed until {0}": {
+  "ar": "غفوة حتى {0}",
+  "at": "src/App.tsx"
+ },
+ "Snow": {
+  "ar": "ثلج",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Soft": {
+  "ar": "ناعم",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Soft amber for evening work.": {
+  "ar": "كهرمان دافئ",
+  "at": "src/market/catalog.ts"
+ },
+ "Soft Violet": {
+  "ar": "بنفسجي هادئ",
+  "at": "src/utils/arabic.ts"
+ },
+ "Solar Obsidian": {
+  "ar": "عنبر ليلي",
+  "at": "src/types/vyron.ts"
+ },
+ "Solid": {
+  "ar": "الصلبة",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "Some settings were damaged and set aside. Restore a backup from System.": {
+  "ar": "تلفت بعض الإعدادات فأُبعدت. استعد نسخة من «النظام».",
+  "at": "src/App.tsx"
+ },
+ "Sort order": {
+  "ar": "ترتيب العناصر",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Sorted by type": {
+  "ar": "تم الفرز حسب النوع",
+  "at": "src/components/SectionLibrary.tsx"
+ },
+ "Sound": {
+  "ar": "الصوت",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Source": {
+  "ar": "كود",
+  "at": "src/utils/arabic.ts"
+ },
+ "Sovereign Gold": {
+  "ar": "ذهبي ملكي",
+  "at": "src/types/vyron.ts"
+ },
+ "Space": {
+  "ar": "المساحة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Spacing": {
+  "ar": "التقارب والتباعد",
+  "at": "src/types/vyron.ts"
+ },
+ "Span": {
+  "ar": "امتداد",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Square": {
+  "ar": "مربع",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Standard": {
+  "ar": "العادي",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Stars": {
+  "ar": "نجوم",
+  "at": "src/components/SceneControl.tsx"
+ },
+ "Start": {
+  "ar": "ابدأ",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Start a timer": {
+  "ar": "ابدأ مؤقتاً",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Start from": {
+  "ar": "ابدأ من",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Start from my desktop": {
+  "ar": "ابدأ من سطح مكتبي",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Start normally": {
+  "ar": "تشغيل عادي",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "Start with suggested items (freely add or delete later)": {
+  "ar": "تضمين عناصر مقترحة كبداية (يمكنك حذفها أو تعديلها لاحقاً)",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Status": {
+  "ar": "الحالة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Stop": {
+  "ar": "إيقاف",
+  "at": "src/App.tsx"
+ },
+ "Stopwatch": {
+  "ar": "ساعة الإيقاف",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "STOPWATCH": {
+  "ar": "ساعة الإيقاف",
+  "at": "src/components/OrbitalCore.tsx"
+ },
+ "Storage": {
+  "ar": "التخزين",
+  "at": "src/widgets/views.tsx"
+ },
+ "Storm": {
+  "ar": "عاصفة",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Straight": {
+  "ar": "مستقيم",
+  "at": "src/types/vyron.ts"
+ },
+ "Strength": {
+  "ar": "الكثافة",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Strength %": {
+  "ar": "الكثافة %",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Stretch": {
+  "ar": "تمديد",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Studio": {
+  "ar": "الاستوديو",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Studio Code": {
+  "ar": "محرر الأكواد",
+  "at": "src/utils/arabic.ts"
+ },
+ "Study": {
+  "ar": "الدراسة",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Style": {
+  "ar": "النمط",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Subtle Violet": {
+  "ar": "بنفسجي خافت",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Sudan — Khartoum": {
+  "ar": "السودان — الخرطوم",
+  "at": "src/utils/timezone.ts"
+ },
+ "Summarize": {
+  "ar": "تلخيص",
+  "at": "src/utils/arabic.ts"
+ },
+ "Sunny": {
+  "ar": "مشمس",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Surface": {
+  "ar": "السطح",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Switch": {
+  "ar": "انتقال",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Switch Layout": {
+  "ar": "تبديل الترتيب",
+  "at": "desktop/shell.cjs"
+ },
+ "Switch on and off": {
+  "ar": "تشغيل وإيقاف",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Syria — Damascus": {
+  "ar": "سوريا — دمشق",
+  "at": "src/utils/timezone.ts"
+ },
+ "System": {
+  "ar": "النظام",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "System & Backup": {
+  "ar": "النظام والنسخ",
+  "at": "src/App.tsx"
+ },
+ "System Footprint": {
+  "ar": "مؤشر استهلاك الموارد",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "System Layers": {
+  "ar": "طبقات النظام",
+  "at": "src/types/vyron.ts"
+ },
+ "Tasks, notes and the day in front of you.": {
+  "ar": "المهام والملاحظات ويومك أمامك.",
+  "at": "src/system/profiles.ts"
+ },
+ "Terminal": {
+  "ar": "الطرفية",
+  "at": "src/utils/arabic.ts"
+ },
+ "Test": {
+  "ar": "اختبار",
+  "at": "src/studio/Components.tsx"
+ },
+ "Test Chime": {
+  "ar": "تجربة المنبّه",
+  "at": "src/types/vyron.ts"
+ },
+ "Test Timer Tone": {
+  "ar": "تجربة نغمة المؤقت",
+  "at": "src/types/vyron.ts"
+ },
+ "Test values": {
+  "ar": "قيم تجريبية",
+  "at": "src/studio/Preview.tsx"
+ },
+ "Text": {
+  "ar": "نص",
+  "at": "src/studio/Builder.tsx"
+ },
+ "That backup is damaged or does not fit.": {
+  "ar": "النسخة تالفة أو لا تتسع.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "That backup is damaged.": {
+  "ar": "هذه النسخة تالفة.",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "That could not be done": {
+  "ar": "تعذّر ذلك",
+  "at": "src/App.tsx"
+ },
+ "That file is damaged.": {
+  "ar": "الملف تالف.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "That file is not a VYRON package.": {
+  "ar": "هذا الملف ليس حزمة VYRON.",
+  "at": "src/utils/arabic.ts"
+ },
+ "That file is not a VYRON preset.": {
+  "ar": "",
+  "at": "src/utils/preset.ts"
+ },
+ "That file is not a VYRON workspace.": {
+  "ar": "هذا ليس ملف مساحة عمل لـ VYRON.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "That file is too large to be a VYRON package.": {
+  "ar": "هذا الملف أكبر من أن يكون حزمة VYRON.",
+  "at": "src/market/Market.tsx"
+ },
+ "That file is too large to be a VYRON preset.": {
+  "ar": "",
+  "at": "src/utils/preset.ts"
+ },
+ "That file is too large.": {
+  "ar": "الملف أكبر من المسموح.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "That id belongs to an official package.": {
+  "ar": "هذا المعرّف يخص حزمة رسمية.",
+  "at": "src/utils/arabic.ts"
+ },
+ "That installer is not here.": {
+  "ar": "",
+  "at": "desktop/care.cjs"
+ },
+ "That is as many parts as fit.": {
+  "ar": "وصلت إلى الحد الأقصى من العناصر.",
+  "at": "src/studio/Builder.tsx"
+ },
+ "That is as many widgets as fit.": {
+  "ar": "وصلت إلى الحد الأقصى من الأدوات.",
+  "at": "src/studio/Components.tsx"
+ },
+ "That is not a language file.": {
+  "ar": "هذا ليس ملف لغة.",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "That link is not a picture": {
+  "ar": "هذا الرابط ليس صورة",
+  "at": "src/App.tsx"
+ },
+ "That package holds too many widgets.": {
+  "ar": "الحزمة تحتوي أدوات أكثر من المسموح.",
+  "at": "src/utils/arabic.ts"
+ },
+ "That package is empty.": {
+  "ar": "الحزمة فارغة.",
+  "at": "src/utils/arabic.ts"
+ },
+ "That picture cannot be used.": {
+  "ar": "لا يمكن استخدام هذه الصورة.",
+  "at": "src/market/Market.tsx"
+ },
+ "That picture could not be read.": {
+  "ar": "تعذّر قراءة هذه الصورة.",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "That picture could not be saved": {
+  "ar": "تعذّر حفظ الصورة",
+  "at": "src/utils/arabic.ts"
+ },
+ "That preset is empty.": {
+  "ar": "",
+  "at": "src/utils/preset.ts"
+ },
+ "The author’s name is not verified.": {
+  "ar": "اسم المؤلف غير موثَّق.",
+  "at": "src/studio/Packages.tsx"
+ },
+ "The circles rise in a gentle arch.": {
+  "ar": "شريط مقوّس",
+  "at": "src/market/catalog.ts"
+ },
+ "The desktop is not loaded. Nothing has been deleted.": {
+  "ar": "سطح المكتب غير محمّل، ولم يُحذف شيء.",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "The dock in that file is damaged.": {
+  "ar": "",
+  "at": "src/utils/preset.ts"
+ },
+ "The file holds the names of what you pinned, not the files": {
+  "ar": "الملف يحتوي أسماء ما ثبّته، لا الملفات نفسها",
+  "at": "src/App.tsx"
+ },
+ "The file is damaged or was changed after it was made.": {
+  "ar": "الملف تالف أو غُيّر بعد إنشائه.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "The folder could not be created": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "The id is small letters, numbers and dashes, and does not begin with vy-.": {
+  "ar": "المعرّف حروف صغيرة وأرقام وشرطات، ولا يبدأ بـ vy-.",
+  "at": "src/market/Market.tsx"
+ },
+ "The layout inside is not valid.": {
+  "ar": "التخطيط الذي بداخلها غير صالح.",
+  "at": "src/utils/arabic.ts"
+ },
+ "The package could not be signed here.": {
+  "ar": "تعذّر توقيع الحزمة هنا.",
+  "at": "src/market/Market.tsx"
+ },
+ "The sections in that file are damaged.": {
+  "ar": "الأقسام في ذلك الملف تالفة.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "The signature does not match this file.": {
+  "ar": "التوقيع لا يطابق هذا الملف.",
+  "at": "src/utils/arabic.ts"
+ },
+ "The theme inside is not valid.": {
+  "ar": "الثيم الذي بداخلها غير صالح.",
+  "at": "src/utils/arabic.ts"
+ },
+ "The time with seconds.": {
+  "ar": "الوقت مع الثواني.",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Theme": {
+  "ar": "ثيم",
+  "at": "src/market/Market.tsx"
+ },
+ "Theme applied": {
+  "ar": "تم تطبيق الثيم",
+  "at": "src/market/Market.tsx"
+ },
+ "Theme applied: {0}": {
+  "ar": "",
+  "at": "src/App.tsx"
+ },
+ "Theme name": {
+  "ar": "اسم الثيم",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Theme saved. Open Themes to apply it.": {
+  "ar": "حُفظ الثيم. افتح «الثيمات» لتطبيقه.",
+  "at": "src/studio/Packages.tsx"
+ },
+ "Themes": {
+  "ar": "الثيمات",
+  "at": "src/market/catalog.ts"
+ },
+ "Themes and appearance": {
+  "ar": "المظهر",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "There is no earlier version.": {
+  "ar": "لا يوجد إصدار سابق.",
+  "at": "src/utils/arabic.ts"
+ },
+ "There is no room for another workspace.": {
+  "ar": "لا مكان لمساحة عمل أخرى.",
+  "at": "src/system/workspaceFile.ts"
+ },
+ "There is not enough room for that.": {
+  "ar": "لا توجد مساحة كافية لذلك.",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "There is nothing newer.": {
+  "ar": "",
+  "at": "desktop/update.cjs"
+ },
+ "This computer": {
+  "ar": "هذا الحاسوب",
+  "at": "src/widgets/views.tsx"
+ },
+ "This computer does not report it.": {
+  "ar": "هذا الحاسوب لا يوفّر هذه المعلومة.",
+  "at": "src/widgets/views.tsx"
+ },
+ "This desktop layout": {
+  "ar": "تخطيط سطح المكتب هذا",
+  "at": "src/market/Market.tsx"
+ },
+ "this file is older": {
+  "ar": "هذا الملف أقدم",
+  "at": "src/market/Market.tsx"
+ },
+ "This is a page, not a picture. On the site, right-click the picture, choose \"Copy image address\" and paste it here.": {
+  "ar": "هذا رابط صفحة وليس صورة. في الموقع: انقر على الصورة بالزر الأيمن ثم «نسخ عنوان الصورة» والصقه هنا.",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "This is the newest version.": {
+  "ar": "هذه أحدث نسخة.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "This item is no longer known. Add it again.": {
+  "ar": "هذا العنصر لم يعد معروفاً. أضفه من جديد.",
+  "at": "src/utils/arabic.ts"
+ },
+ "This makes a signed file you can share. There is no online store to upload to yet. Keep the same id and raise the version to publish an update.": {
+  "ar": "يصنع هذا ملفاً موقّعاً تشاركه. لا يوجد متجر على الإنترنت للرفع بعد. أبقِ المعرّف نفسه وارفع رقم الإصدار لنشر تحديث.",
+  "at": "src/market/Market.tsx"
+ },
+ "This package has no id and version. Import it from the Studio instead.": {
+  "ar": "هذه الحزمة بلا معرّف وإصدار. استوردها من الاستوديو.",
+  "at": "src/utils/arabic.ts"
+ },
+ "This theme styles widgets": {
+  "ar": "هذا الثيم يغيّر شكل الأدوات",
+  "at": "src/studio/Themes.tsx"
+ },
+ "This update is not signed by the same publisher as the installed one.": {
+  "ar": "هذا التحديث غير موقّع من ناشر النسخة المثبّتة.",
+  "at": "src/utils/arabic.ts"
+ },
+ "This widget is turned off in Studio.": {
+  "ar": "هذه الأداة موقوفة في الاستوديو.",
+  "at": "src/widgets/views.tsx"
+ },
+ "This widget stopped. Try again": {
+  "ar": "توقفت هذه الأداة. أعد المحاولة",
+  "at": "src/widgets/WidgetLayer.tsx"
+ },
+ "This widget was removed.": {
+  "ar": "أُزيلت هذه الأداة.",
+  "at": "src/widgets/views.tsx"
+ },
+ "This widget will ask to": {
+  "ar": "ستطلب هذه الأداة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Tile": {
+  "ar": "تجانب",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Time is up": {
+  "ar": "حان الوقت الآن",
+  "at": "src/App.tsx"
+ },
+ "TIME UP": {
+  "ar": "انتهى الوقت",
+  "at": "src/utils/arabic.ts"
+ },
+ "Time, date and city. Double-click for clock settings.": {
+  "ar": "الوقت والتاريخ والمدينة. انقر مرتين لإعدادات الساعة.",
+  "at": "src/utils/guide.ts"
+ },
+ "Timer": {
+  "ar": "المؤقت",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "TIMER": {
+  "ar": "المؤقت",
+  "at": "src/utils/arabic.ts"
+ },
+ "Timer Finished": {
+  "ar": "انتهى المؤقت",
+  "at": "src/types/vyron.ts"
+ },
+ "Timer Finished!": {
+  "ar": "انتهى المؤقت!",
+  "at": "src/App.tsx"
+ },
+ "Timer Ringtone": {
+  "ar": "نغمة المؤقت",
+  "at": "src/types/vyron.ts"
+ },
+ "Timer running:": {
+  "ar": "المؤقت يعمل:",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Timer stopped": {
+  "ar": "تم إيقاف المؤقت",
+  "at": "src/App.tsx"
+ },
+ "Timer, footprint & notes": {
+  "ar": "مؤقت تركيز ومؤشرات وملاحظات",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Timezone": {
+  "ar": "المنطقة الزمنية",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Tint": {
+  "ar": "اللون",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Titanium": {
+  "ar": "تيتانيوم",
+  "at": "src/types/vyron.ts"
+ },
+ "Titanium Chrono": {
+  "ar": "تيتانيوم كرونو",
+  "at": "src/types/vyron.ts"
+ },
+ "To": {
+  "ar": "إلى",
+  "at": "src/studio/Builder.tsx"
+ },
+ "To the side": {
+  "ar": "إلى الجانب",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "To-do list": {
+  "ar": "المهام",
+  "at": "src/widgets/views.tsx"
+ },
+ "Today": {
+  "ar": "اليوم",
+  "at": "src/utils/arabic.ts"
+ },
+ "Toggle {0}": {
+  "ar": "",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Toggle dark/light UI contrast": {
+  "ar": "تبديل تباين الواجهة (داكن/فاتح)",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Toggle VYRON Containers": {
+  "ar": "إظهار أو إخفاء مجموعات VYRON",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Tool name": {
+  "ar": "اسم الأداة",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Tool removed": {
+  "ar": "أُزيلت الأداة",
+  "at": "src/App.tsx"
+ },
+ "tools": {
+  "ar": "أدوات",
+  "at": "src/utils/arabic.ts"
+ },
+ "Top": {
+  "ar": "أعلى",
+  "at": "src/types/vyron.ts"
+ },
+ "Top brand": {
+  "ar": "الشعار العلوي",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Top-L": {
+  "ar": "أعلى يسار",
+  "at": "src/types/vyron.ts"
+ },
+ "Top-R": {
+  "ar": "أعلى يمين",
+  "at": "src/types/vyron.ts"
+ },
+ "Translated": {
+  "ar": "المترجم",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Transparency": {
+  "ar": "الشفافية",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Triangle": {
+  "ar": "مثلث",
+  "at": "src/types/vyron.ts"
+ },
+ "Tunisia — Tunis": {
+  "ar": "تونس",
+  "at": "src/utils/timezone.ts"
+ },
+ "Turkey — Istanbul": {
+  "ar": "تركيا — إسطنبول",
+  "at": "src/utils/timezone.ts"
+ },
+ "Turn left": {
+  "ar": "تدوير لليسار",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Turn off": {
+  "ar": "إيقاف",
+  "at": "src/market/Market.tsx"
+ },
+ "Turn on": {
+  "ar": "تشغيل",
+  "at": "src/market/Market.tsx"
+ },
+ "Turn right": {
+  "ar": "تدوير لليمين",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Turned off": {
+  "ar": "موقوف",
+  "at": "src/market/Market.tsx"
+ },
+ "Two widgets inside have the same id.": {
+  "ar": "أداتان داخلها بنفس المعرّف.",
+  "at": "src/utils/arabic.ts"
+ },
+ "Type": {
+  "ar": "النوع",
+  "at": "src/components/ItemPickerModal.tsx"
+ },
+ "Typeface": {
+  "ar": "الخط",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "UAE — Dubai": {
+  "ar": "الإمارات — دبي",
+  "at": "src/utils/timezone.ts"
+ },
+ "UK — London": {
+  "ar": "بريطانيا — لندن",
+  "at": "src/utils/timezone.ts"
+ },
+ "Unable to fetch Pinterest right now.": {
+  "ar": "تعذر الاتصال ببنترست حالياً. جرب لصق رابط الصورة في تبويب «أي موقع».",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Undo": {
+  "ar": "تراجع",
+  "at": "src/App.tsx"
+ },
+ "Undo apply": {
+  "ar": "تراجع عن التطبيق",
+  "at": "src/market/Market.tsx"
+ },
+ "Undo import": {
+  "ar": "التراجع عن الاستيراد",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "Uninstall": {
+  "ar": "إلغاء التثبيت",
+  "at": "src/market/Market.tsx"
+ },
+ "Uninstalled": {
+  "ar": "أُلغي التثبيت",
+  "at": "src/market/Market.tsx"
+ },
+ "Unlock & Move": {
+  "ar": "فك التثبيت للتحريك",
+  "at": "src/types/vyron.ts"
+ },
+ "Unlock Layout": {
+  "ar": "فك التثبيت",
+  "at": "src/utils/arabic.ts"
+ },
+ "Unlock positions": {
+  "ar": "فك تثبيت الأماكن",
+  "at": "src/App.tsx"
+ },
+ "Unlock to move everything": {
+  "ar": "فك التثبيت لتحريك كل شيء",
+  "at": "src/utils/arabic.ts"
+ },
+ "Unlocked — drag anything freely": {
+  "ar": "يمكنك الآن تحريك كل شيء بالماوس",
+  "at": "src/App.tsx"
+ },
+ "Unlocked — Drag anything freely": {
+  "ar": "مفتوح — اسحب أي عنصر بحرية",
+  "at": "src/types/vyron.ts"
+ },
+ "Unpin {0}": {
+  "ar": "",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "Unpinned from dock": {
+  "ar": "أُزيل من الشريط",
+  "at": "src/App.tsx"
+ },
+ "Update": {
+  "ar": "تحديث",
+  "at": "src/market/Market.tsx"
+ },
+ "Update available": {
+  "ar": "يوجد تحديث",
+  "at": "src/market/Market.tsx"
+ },
+ "Updated": {
+  "ar": "تم التحديث",
+  "at": "src/market/Market.tsx"
+ },
+ "Updates": {
+  "ar": "التحديثات",
+  "at": "src/market/Market.tsx"
+ },
+ "Upload": {
+  "ar": "رفع من الجهاز",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "URUK Arc-7": {
+  "ar": "أوروك أزرق",
+  "at": "src/types/vyron.ts"
+ },
+ "USA — Los Angeles": {
+  "ar": "أمريكا — لوس أنجلوس",
+  "at": "src/utils/timezone.ts"
+ },
+ "USA — New York": {
+  "ar": "أمريكا — نيويورك",
+  "at": "src/utils/timezone.ts"
+ },
+ "Use": {
+  "ar": "استخدم",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Use on all": {
+  "ar": "تطبيق على الكل",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Used by": {
+  "ar": "يستخدمه",
+  "at": "src/studio/Components.tsx"
+ },
+ "Uses": {
+  "ar": "يستخدم",
+  "at": "src/studio/Components.tsx"
+ },
+ "Value": {
+  "ar": "القيمة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Velvet Amethyst": {
+  "ar": "جمشت مخملي",
+  "at": "src/types/vyron.ts"
+ },
+ "Version": {
+  "ar": "الإصدار",
+  "at": "src/market/Market.tsx"
+ },
+ "Very long": {
+  "ar": "طويلة جداً",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Video Studio": {
+  "ar": "استوديو الفيديو",
+  "at": "src/utils/arabic.ts"
+ },
+ "Videos": {
+  "ar": "الفيديوهات",
+  "at": "src/utils/library.ts"
+ },
+ "Voice Notes": {
+  "ar": "ملاحظات صوتية",
+  "at": "src/utils/arabic.ts"
+ },
+ "VYRON": {
+  "ar": "",
+  "at": "src/components/BrandLogo.tsx"
+ },
+ "VYRON (Pinned)": {
+  "ar": "VYRON (مثبّت)",
+  "at": "src/utils/arabic.ts"
+ },
+ "VYRON Alarm — {0}": {
+  "ar": "منبّه VYRON — {0}",
+  "at": "src/App.tsx"
+ },
+ "VYRON Corner Arc": {
+  "ar": "قوس الزاوية",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "VYRON Desktop Organizer": {
+  "ar": "منظم سطح المكتب VYRON",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "VYRON home": {
+  "ar": "واجهة VYRON",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "VYRON Horizon App Arc": {
+  "ar": "قوس البرامج",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "VYRON logo": {
+  "ar": "شعار VYRON",
+  "at": "src/components/AppIcons.tsx"
+ },
+ "VYRON looks only when you press a button. It then contacts GitHub, which sees your internet address, and nothing about you or your settings is sent.": {
+  "ar": "لا يبحث VYRON إلا عند ضغطك. عندها يتصل بـ GitHub الذي يرى عنوانك على الإنترنت، ولا يُرسل شيء عنك أو عن إعداداتك.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "VYRON Marketplace": {
+  "ar": "",
+  "at": "src/market/Market.tsx"
+ },
+ "VYRON Orbital Perimeter Rail": {
+  "ar": "شريط VYRON",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "VYRON Safe Mode": {
+  "ar": "الوضع الآمن",
+  "at": "src/system/SafeMode.tsx"
+ },
+ "VYRON Studio": {
+  "ar": "استوديو VYRON",
+  "at": "src/App.tsx"
+ },
+ "VYRON System": {
+  "ar": "",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "VYRON uses": {
+  "ar": "يستهلك VYRON",
+  "at": "src/widgets/views.tsx"
+ },
+ "VYRON-project.zip downloaded (3.2 MB)": {
+  "ar": "تم تنزيل VYRON-project.zip",
+  "at": "src/App.tsx"
+ },
+ "VYRON’s own share counts all of its processes; shared memory is counted more than once.": {
+  "ar": "حصة VYRON تشمل كل عملياته، والذاكرة المشتركة تُحسب أكثر من مرة.",
+  "at": "src/widgets/views.tsx"
+ },
+ "Wallpaper": {
+  "ar": "الخلفية",
+  "at": "src/studio/Themes.tsx"
+ },
+ "Wallpaper position": {
+  "ar": "وضع الخلفية",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Wallpaper set": {
+  "ar": "تم تعيين الخلفية",
+  "at": "src/App.tsx"
+ },
+ "Wallpaper set: {0}": {
+  "ar": "تم تعيين الخلفية: {0}",
+  "at": "src/App.tsx"
+ },
+ "Warm Amber": {
+  "ar": "كهرمان دافئ",
+  "at": "src/market/catalog.ts"
+ },
+ "Warm Bronze": {
+  "ar": "برونز دافئ",
+  "at": "src/utils/arabic.ts"
+ },
+ "Warm colours, fireflies, notes and music keys.": {
+  "ar": "ألوان دافئة ويراعات وملاحظات وأزرار موسيقى.",
+  "at": "src/system/profiles.ts"
+ },
+ "Warmth": {
+  "ar": "دفء اللون",
+  "at": "src/components/PictureEditor.tsx"
+ },
+ "Weather": {
+  "ar": "الطقس",
+  "at": "src/App.tsx"
+ },
+ "Weather data by Open-Meteo.com (CC BY 4.0)": {
+  "ar": "",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Weather is not connected": {
+  "ar": "الطقس غير متصل",
+  "at": "src/widgets/views.tsx"
+ },
+ "Web": {
+  "ar": "",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "Web picture": {
+  "ar": "صورة من الويب",
+  "at": "src/utils/arabic.ts"
+ },
+ "Web pictures": {
+  "ar": "",
+  "at": "src/components/CustomDock.tsx"
+ },
+ "Website address": {
+  "ar": "عنوان الموقع",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Website name": {
+  "ar": "اسم الموقع",
+  "at": "src/components/AddSite.tsx"
+ },
+ "Weight": {
+  "ar": "السُمك",
+  "at": "src/components/ClockDeskControl.tsx"
+ },
+ "What does this do?": {
+  "ar": "ماذا يفعل هذا؟",
+  "at": "src/components/FloatingTopBar.tsx"
+ },
+ "What the circles at the bottom show.": {
+  "ar": "ما تعرضه الدوائر في الأسفل.",
+  "at": "src/utils/guide.ts"
+ },
+ "When clicked": {
+  "ar": "عند النقر",
+  "at": "src/studio/Builder.tsx"
+ },
+ "When on, a small Windows helper asks every few seconds. It uses some memory, so it is off unless you want it.": {
+  "ar": "عند تفعيله يسأل مساعد ويندوز صغير كل بضع ثوانٍ. يستهلك بعض الذاكرة، لذا هو متوقف ما لم تفعّله.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Which screen": {
+  "ar": "أي شاشة",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Widget": {
+  "ar": "أداة",
+  "at": "src/market/Market.tsx"
+ },
+ "Widget code": {
+  "ar": "كود الأداة",
+  "at": "src/studio/Code.tsx"
+ },
+ "Widget editor": {
+  "ar": "محرر الأدوات",
+  "at": "src/widgets/WidgetEditor.tsx"
+ },
+ "Widget library": {
+  "ar": "مكتبة الأدوات",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Widget name": {
+  "ar": "اسم الأداة",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Widget settings": {
+  "ar": "إعدادات الأداة",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Widgets": {
+  "ar": "الأدوات",
+  "at": "src/App.tsx"
+ },
+ "Widgets are paused: the desktop clock, floating pictures and weather effects rest.": {
+  "ar": "الأدوات متوقفة: ساعة سطح المكتب والصور العائمة وتأثيرات الطقس.",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Widgets are paused.": {
+  "ar": "الأدوات متوقفة مؤقتاً.",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Width": {
+  "ar": "العرض",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Win11 Taskbar": {
+  "ar": "شريط ويندوز 11",
+  "at": "src/types/vyron.ts"
+ },
+ "Wind": {
+  "ar": "رياح",
+  "at": "src/components/WeatherPanel.tsx"
+ },
+ "Window": {
+  "ar": "النافذة",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Window look": {
+  "ar": "مظهر النافذة",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Window transparency": {
+  "ar": "شفافية النافذة",
+  "at": "src/components/PanelLookControl.tsx"
+ },
+ "Windows": {
+  "ar": "ويندوز",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Windows 11 Desktop · Native Taskbar": {
+  "ar": "",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Windows Apps": {
+  "ar": "برامج ويندوز",
+  "at": "src/utils/library.ts"
+ },
+ "Windows File Explorer": {
+  "ar": "مستكشف ملفات ويندوز",
+  "at": "src/utils/arabic.ts"
+ },
+ "Windows Start Menu": {
+  "ar": "قائمة ابدأ",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Windows Start Menu (Untouched)": {
+  "ar": "قائمة ابدأ (دون تغيير)",
+  "at": "src/components/WindowsTaskbar.tsx"
+ },
+ "Windows Terminal": {
+  "ar": "طرفية ويندوز",
+  "at": "src/components/AppLauncher.tsx"
+ },
+ "Words": {
+  "ar": "الكلام",
+  "at": "src/studio/Builder.tsx"
+ },
+ "Work": {
+  "ar": "العمل",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Working…": {
+  "ar": "جارٍ العمل…",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Works in the installed program.": {
+  "ar": "تعمل في البرنامج المثبّت.",
+  "at": "src/widgets/views.tsx"
+ },
+ "Works offline. No account.": {
+  "ar": "يعمل بلا إنترنت وبلا حساب.",
+  "at": "src/market/Market.tsx"
+ },
+ "Works with direct image links, Pinterest Pin URLs (pin.it / pinterest.com/pin), or any public webpage.": {
+  "ar": "يدعم روابط صور مباشرة (.jpg / .png / .webp)، أو رابط منشور بنترست (pin.it / pinterest.com/pin)، أو أي صفحة ويب.",
+  "at": "src/components/PinterestWallpaperHub.tsx"
+ },
+ "Workspace": {
+  "ar": "مساحة العمل",
+  "at": "src/components/HomeDashboard.tsx"
+ },
+ "Workspace layouts": {
+  "ar": "تخطيطات المساحة",
+  "at": "src/market/catalog.ts"
+ },
+ "Workspace name": {
+  "ar": "اسم المساحة",
+  "at": "src/components/Workspaces.tsx"
+ },
+ "Workspaces": {
+  "ar": "مساحات العمل",
+  "at": "src/App.tsx"
+ },
+ "Workspaces as files": {
+  "ar": "مساحات العمل كملفات",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Write quiet desktop notes...": {
+  "ar": "‏اكتب ملاحظاتك هنا...‏",
+  "at": "src/components/DesktopContainers.tsx"
+ },
+ "Write something for this day": {
+  "ar": "اكتب شيئاً لهذا اليوم",
+  "at": "src/widgets/views.tsx"
+ },
+ "Write the version like 1.0.0.": {
+  "ar": "اكتب الإصدار مثل 1.0.0.",
+  "at": "src/market/Market.tsx"
+ },
+ "Writes each name under its circle.": {
+  "ar": "يكتب كل اسم تحت دائرته.",
+  "at": "src/utils/guide.ts"
+ },
+ "Yemen — Sanaa": {
+  "ar": "اليمن — صنعاء",
+  "at": "src/utils/timezone.ts"
+ },
+ "Yes, uninstall": {
+  "ar": "نعم، ألغِ التثبيت",
+  "at": "src/market/Market.tsx"
+ },
+ "Yesterday": {
+  "ar": "أمس",
+  "at": "src/utils/arabic.ts"
+ },
+ "Your desktop is now sorted into sections": {
+  "ar": "سطح مكتبك الآن مرتّب في أقسام",
+  "at": "src/utils/arabic.ts"
+ },
+ "Your everyday arrangement. Each mode remembers which sections are open.": {
+  "ar": "ترتيبك اليومي. كل وضع يتذكر الأقسام المفتوحة فيه.",
+  "at": "src/utils/guide.ts"
+ },
+ "Your own language file": {
+  "ar": "ملف لغة من عندك",
+  "at": "src/i18n/LanguageCenter.tsx"
+ },
+ "Your own, saved from this desktop.": {
+  "ar": "وضعك الخاص المحفوظ من سطح مكتبك.",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Your Saved Wallpapers ({0})": {
+  "ar": "خلفياتك المحفوظة ({0})",
+  "at": "src/components/VisualStudio.tsx"
+ },
+ "Yours": {
+  "ar": "يدوية",
+  "at": "src/system/SystemPanel.tsx"
+ },
+ "Zen": {
+  "ar": "هادئة",
+  "at": "src/components/DeskWidgets.tsx"
+ },
+ "Zen Bell": {
+  "ar": "جرس هادئ",
+  "at": "src/types/vyron.ts"
+ }
+}

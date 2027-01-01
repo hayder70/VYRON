@@ -1,4 +1,5 @@
 /** Draws a widget definition. The same renderer is used on the desktop and in the Studio preview. */
+import { uiLocale } from '../i18n/runtime';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BatteryMedium, Bell, BookOpen, Calendar, Check, Clock, Cloud, Coffee, Cpu, Flag, Folder, HardDrive, Heart, Home, Leaf, MemoryStick, Minus, Moon, Music, Pause, Play, Plus, SkipBack, SkipForward, Star, Sun, Wifi, Zap } from 'lucide-react';
 import { useBattery, useFigures, useNow, type Metric } from '../widgets/system';
@@ -22,7 +23,7 @@ function useValues(permissions: string[], active: boolean, seconds: boolean, loc
   const power = useBattery(active && !test && permissions.includes('system.battery'));
   const values: Record<string, Value> = {
     hour: now.getHours(), minute: now.getMinutes(), second: now.getSeconds(), day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear(),
-    time: now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    time: now.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
     weekday: now.toLocaleDateString(locale, { weekday: 'long' }),
     date: now.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
   };

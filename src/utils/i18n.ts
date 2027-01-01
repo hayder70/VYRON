@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import type { StudioLang } from '../types/vyron';
+import { useLayoutEffect } from 'react';
 import { ARABIC, PATTERNS } from './arabic';
-import { languagePack } from '../system/languagePack';
+import { describe, dictionaryOf, PACK, rememberLanguage } from '../i18n/runtime';
+import { lookup } from '../i18n/dictionary';
 
 /**
  * One language at a time. English is what the program is written in; choosing
@@ -9,35 +9,31 @@ import { languagePack } from '../system/languagePack';
  * English puts the originals back. Names the user typed are never in the
  * dictionary, and anything marked data-no-translate is left alone.
  */
-const KEY = 'vyron.lang';
 const ATTRIBUTES = ['title', 'aria-label', 'placeholder'];
 
-export function loadLang(): StudioLang {
-  try {
-    return localStorage.getItem(KEY) === 'ar' ? 'ar' : 'en';
-  } catch {
-    return 'en';
-  }
-}
-
 export function toArabic(text: string): string {
-  return translate(text, true);
+  return translate(text, 'ar');
 }
 
-/** Arabic from the built-in dictionary, or whatever language pack is in use. */
-function translate(text: string, arabic: boolean): string {
+/** Arabic from its built-in dictionary, any other language from its file; no translation leaves the English. */
+function translate(text: string, language: string): string {
   const core = text.trim();
   if (!core) return text;
-  const words = arabic ? ARABIC : (languagePack()?.strings ?? {});
-  let out = Object.hasOwn(words, core) ? words[core] : undefined;
-  if (out === undefined && arabic) {
-    for (const [pattern, make] of PATTERNS) {
-      const match = pattern.exec(core);
-      if (match) {
-        out = make(match);
-        break;
+  let out: string | undefined;
+  if (language === 'ar') {
+    out = Object.hasOwn(ARABIC, core) ? ARABIC[core] : undefined;
+    if (out === undefined) {
+      for (const [pattern, make] of PATTERNS) {
+        const match = pattern.exec(core);
+        if (match) {
+          out = make(match);
+          break;
+        }
       }
     }
+  } else {
+    const dictionary = dictionaryOf(language);
+    out = dictionary ? lookup(dictionary, core) : undefined;
   }
   return out === undefined ? text : text.replace(core, out);
 }
@@ -45,59 +41,52 @@ function translate(text: string, arabic: boolean): string {
 /** What was there before, and what was written over it. */
 const originals = new WeakMap<Node, Map<string, { from: string; to: string }>>();
 
-function swap(node: Node, key: string, value: string | null, write: (v: string) => void, translating: boolean, arabic: boolean) {
+/** Writes the chosen language over the English, or puts the English back. Switching works from the English each time. */
+function swap(node: Node, key: string, value: string | null, write: (v: string) => void, language: string) {
   if (value === null) return;
   let kept = originals.get(node);
   const entry = kept?.get(key);
-  if (!translating) {
-    if (entry && value === entry.to) write(entry.from);
-    kept?.delete(key);
-    return;
+  const english = entry && value === entry.to ? entry.from : value;
+  const to = language === 'en' ? english : translate(english, language);
+  if (to === english) kept?.delete(key);
+  else {
+    if (!kept) originals.set(node, (kept = new Map()));
+    kept.set(key, { from: english, to });
   }
-  if (entry && value === entry.to) return;
-  const to = translate(value, arabic);
-  if (to === value) return;
-  if (!kept) originals.set(node, (kept = new Map()));
-  kept.set(key, { from: value, to });
-  write(to);
+  if (to !== value) write(to);
 }
 
-function visit(root: Node, translating: boolean, arabic: boolean) {
+function visit(root: Node, language: string) {
   const element = root instanceof Element ? root : root.parentElement;
   if (!element || element.closest('script, style, [data-no-translate]')) return;
   // What is typed into a text box is the user's; only its hints are labels.
   if (root.nodeType === Node.TEXT_NODE && element.closest('textarea')) return;
   if (root.nodeType === Node.TEXT_NODE) {
-    swap(root, 'text', root.nodeValue, (v) => (root.nodeValue = v), translating, arabic);
+    swap(root, 'text', root.nodeValue, (v) => (root.nodeValue = v), language);
     return;
   }
   for (const name of ATTRIBUTES) {
-    swap(element, name, element.getAttribute(name), (v) => element.setAttribute(name, v), translating, arabic);
+    swap(element, name, element.getAttribute(name), (v) => element.setAttribute(name, v), language);
   }
-  element.childNodes.forEach((child) => visit(child, translating, arabic));
+  element.childNodes.forEach((child) => visit(child, language));
 }
 
-export function useLanguage(lang: StudioLang): void {
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, lang);
-    } catch {
-      // Kept for this visit only.
-    }
-    const arabic = lang === 'ar';
-    const pack = arabic ? null : languagePack();
-    document.documentElement.lang = pack?.code ?? lang;
-    document.documentElement.dir = pack?.rtl ? 'rtl' : '';
-    const translating = arabic || !!pack;
-    visit(document.body, translating, arabic);
-    if (!translating) return;
+export function useLanguage(language: string): void {
+  useLayoutEffect(() => {
+    rememberLanguage(language);
+    const { code, rtl } = describe(language);
+    document.documentElement.lang = code;
+    // Arabic lays itself out window by window, as before; only an imported right-to-left file turns the whole page.
+    document.documentElement.dir = language === PACK && rtl ? 'rtl' : '';
+    visit(document.body, language);
+    if (language === 'en') return;
     const observer = new MutationObserver((changes) => {
       for (const change of changes) {
-        if (change.type === 'childList') change.addedNodes.forEach((n) => visit(n, true, arabic));
-        else visit(change.target, true, arabic);
+        if (change.type === 'childList') change.addedNodes.forEach((n) => visit(n, language));
+        else visit(change.target, language);
       }
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
     return () => observer.disconnect();
-  }, [lang]);
+  }, [language]);
 }

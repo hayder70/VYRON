@@ -1,3 +1,4 @@
+import { describe } from '../i18n/runtime';
 import { Power, Rocket } from 'lucide-react';
 import { desktop } from '../utils/desktop';
 import { useEffect, useState } from 'react';
@@ -110,6 +111,8 @@ interface VisualStudioProps {
   onLapStopwatch: () => void;
   onToggleOpen: () => void;
   onToggleLang: () => void;
+  language: string;
+  onLanguages: () => void;
   onUpdateTheme: (patch: Partial<VyronTheme>) => void;
   onPreviewTheme: (patch: Partial<VyronTheme>) => void;
   onClearPreview: () => void;
@@ -169,6 +172,8 @@ export function VisualStudio({
   onLapStopwatch,
   onToggleOpen,
   onToggleLang,
+  language,
+  onLanguages,
   onUpdateTheme,
   onPreviewTheme,
   onClearPreview,
@@ -225,10 +230,13 @@ export function VisualStudio({
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            onClick={onToggleLang}
+            onClick={onLanguages}
+            title={lang === 'ar' ? 'مركز اللغة' : 'Language Center'}
+            aria-label={lang === 'ar' ? 'مركز اللغة' : 'Language Center'}
+            data-language-center
             className="vyron-inner-surface vyron-text-muted hover:vyron-text-primary cursor-pointer px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap hover:bg-white/10"
           >
-            {lang === 'en' ? 'Arabic' : 'English'}
+            <span data-no-translate>{describe(language).native}</span>
           </button>
           <button
             type="button"

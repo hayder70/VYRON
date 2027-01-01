@@ -154,8 +154,8 @@ export function Market({ onClose, theme, onUpdateTheme, lang, ...props }: Props)
       <div data-product className="grid items-start gap-3 lg:grid-cols-2">
         <div className={card}>
           <button type="button" className={`${button} self-start`} onClick={() => { setOpen(null); setAsking(false); }}><ArrowLeft className="me-1 inline h-3 w-3 rtl:rotate-180" />{t('Back', 'رجوع')}</button>
-          <h3 className="text-[16px] font-semibold"><bdi data-no-translate>{name(e)}</bdi></h3>
-          <p className="text-[12px]" dir="auto" data-no-translate>{about(e)}</p>
+          <h3 className="text-[16px] font-semibold"><bdi data-no-translate={e.listing ? undefined : true}>{name(e)}</bdi></h3>
+          <p className="text-[12px]" dir="auto" data-no-translate={e.listing ? undefined : true}>{about(e)}</p>
           <p className={hint}>{categoryName(pkg.category)} · {t('Version', 'الإصدار')} <bdi data-no-translate>{pkg.version_name}</bdi> · {t('Author', 'المؤلف')}: <bdi data-no-translate>{pkg.author || '—'}</bdi> · {t('License', 'الرخصة')}: <bdi data-no-translate>{pkg.license || '—'}</bdi></p>
           <p className={hint}>
             {e.listing ? t('Official: ships inside VYRON.', 'رسمي: يأتي داخل VYRON.') : record?.signer ? <>{t('Signed by key', 'موقّع بالمفتاح')} <bdi data-no-translate>{record.signer}</bdi></> : t('From a file, not signed. The author is not verified.', 'من ملف وغير موقّع. المؤلف غير موثّق.')}
@@ -267,8 +267,8 @@ export function Market({ onClose, theme, onUpdateTheme, lang, ...props }: Props)
             <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
               {shown.map((e) => (
                 <button key={e.id} type="button" data-item={e.id} onClick={() => { setOpen(e.id); setAsking(false); }} className={`${card} cursor-pointer text-start`}>
-                  <span className="flex items-center gap-1 text-[13px] font-semibold"><bdi data-no-translate>{name(e)}</bdi>{e.listing?.featured && <Star className="h-3 w-3 shrink-0" style={{ color: props.accent }} />}</span>
-                  <span className={`${hint} line-clamp-2 min-h-8`} data-no-translate dir="auto">{about(e)}</span>
+                  <span className="flex items-center gap-1 text-[13px] font-semibold"><bdi data-no-translate={e.listing ? undefined : true}>{name(e)}</bdi>{e.listing?.featured && <Star className="h-3 w-3 shrink-0" style={{ color: props.accent }} />}</span>
+                  <span className={`${hint} line-clamp-2 min-h-8`} data-no-translate={e.listing ? undefined : true} dir="auto">{about(e)}</span>
                   <span className={hint}>{categoryName(e.pkg.category)} · <bdi data-no-translate>{e.pkg.version_name}</bdi></span>
                   {e.record && <span className="text-[11px]" style={{ color: props.accent }}>{hasUpdate(e) ? t('Update available', 'يوجد تحديث') : e.record.enabled ? t('Installed', 'مثبّت') : t('Turned off', 'موقوف')}</span>}
                 </button>

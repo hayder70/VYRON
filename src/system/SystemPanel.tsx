@@ -1,4 +1,5 @@
 /** System: experiences, backups, workspaces as files, the screen, updates, accessibility. */
+import { uiLocale } from '../i18n/runtime';
 import { useEscape } from '../utils/useEscape';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { X } from 'lucide-react';
@@ -7,8 +8,7 @@ import { button, card, chip, heading, hint, input, type StudioProps } from '../s
 import { desktop, type UpdateAnswer } from '../utils/desktop';
 import { loadWorkspaces } from '../utils/workspaces';
 import { SCALES, setAccess, useAccess } from './access';
-import { checkPack, languagePack, setLanguagePack } from './languagePack';
-import { PHRASES } from './phrases';
+import { LanguageCenter } from '../i18n/LanguageCenter';
 import { EXPERIENCES, apply, hasCustom, hasUndo, saveCustom, undo } from './profiles';
 import { askSafeMode } from './boot';
 import { keepBackup, listBackups, loadBackup, makeBackup, readBackup, restore, type Listed } from './store';
@@ -16,7 +16,7 @@ import { importWorkspace, workspaceFile } from './workspaceFile';
 
 const TABS = [['experience', 'Experiences', 'الأوضاع'], ['backup', 'Backup', 'النسخ الاحتياطي'], ['workspaces', 'Workspaces', 'مساحات العمل'], ['desktop', 'Screen', 'الشاشة'], ['updates', 'Updates', 'التحديثات'], ['access', 'Language & access', 'اللغة وسهولة الوصول']] as const;
 
-type Props = StudioProps & { onClose: () => void; theme: VyronTheme; onUpdateTheme: (patch: Partial<VyronTheme>) => void; lang: 'en' | 'ar'; onLang: (lang: 'en' | 'ar') => void };
+type Props = StudioProps & { onClose: () => void; theme: VyronTheme; onUpdateTheme: (patch: Partial<VyronTheme>) => void; lang: 'en' | 'ar'; language: string; onLang: (code: string) => void; start?: 'access' };
 
 function save(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -37,8 +37,8 @@ const File = ({ label, accept, onText }: { label: string; accept: string; onText
   </label>
 );
 
-export function SystemPanel({ onClose, theme, onUpdateTheme, lang, onLang, t, onNotify }: Props) {
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('experience');
+export function SystemPanel({ onClose, theme, onUpdateTheme, lang, language, onLang, start, accent, t, onNotify }: Props) {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>(start ?? 'experience');
   const [backups, setBackups] = useState<Listed[]>([]);
   const [asking, setAsking] = useState('');
   const [undoable, setUndoable] = useState(hasUndo);
@@ -137,7 +137,7 @@ export function SystemPanel({ onClose, theme, onUpdateTheme, lang, onLang, t, on
               {group(t('Restore points', 'نقاط الاستعادة'), (
                 backups.length ? backups.map((b) => (
                   <div key={b.name} data-backup={b.kind} className="flex items-center gap-2 text-[11.5px]">
-                    <span className="me-auto">{new Date(b.at).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB')} · {b.kind === 'auto' ? t('Daily', 'يومية') : b.kind === 'point' ? t('Before a change', 'قبل تغيير') : t('Yours', 'يدوية')}</span>
+                    <span className="me-auto">{new Date(b.at).toLocaleString(uiLocale())} · {b.kind === 'auto' ? t('Daily', 'يومية') : b.kind === 'point' ? t('Before a change', 'قبل تغيير') : t('Yours', 'يدوية')}</span>
                     <button type="button" className={button} onClick={async () => { const text = await loadBackup(b.name); if (text) setAsking(text); }}>{t('Restore', 'استعادة')}</button>
                   </div>
                 )) : <span className={hint}>{t('None yet', 'لا توجد بعد')}</span>
@@ -200,25 +200,7 @@ export function SystemPanel({ onClose, theme, onUpdateTheme, lang, onLang, t, on
 
           {tab === 'access' && (
             <>
-              {group(t('Language', 'اللغة'), (
-                <>
-                  <div className="flex flex-wrap gap-1.5">
-                    {toggle(lang === 'en' && !languagePack(), 'English', () => { setLanguagePack(null); onLang('en'); if (languagePack() === null) location.reload(); })}
-                    {toggle(lang === 'ar', 'العربية', () => onLang('ar'))}
-                    {languagePack() && <span data-no-translate>{toggle(lang === 'en', languagePack()!.name, () => onLang('en'))}</span>}
-                  </div>
-                  <p className={hint}>{t('Another language is a file of translations. Export the list, fill it in, and import it. Some messages may stay in English.', 'اللغة الإضافية ملف ترجمات. صدّر القائمة واملأها ثم استوردها. قد تبقى بعض الرسائل بالإنجليزية.')}</p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button type="button" className={button} onClick={() => save('vyron-language.json', JSON.stringify({ format: 'vyron.language', version: 1, code: 'fr', name: 'Français', rtl: false, strings: Object.fromEntries(PHRASES.map((p) => [p, ''])) }, null, 2))}>{t('Export the list to translate', 'صدّر قائمة الترجمة')}</button>
-                  </div>
-                  <File label={t('Import a language', 'استيراد لغة')} accept=".json" onText={(text) => {
-                    const pack = checkPack(text);
-                    if (!pack || !setLanguagePack(pack)) return onNotify(t('That is not a language file.', 'هذا ليس ملف لغة.'));
-                    onLang('en');
-                    location.reload();
-                  }} />
-                </>
-              ))}
+              {group(t('Language', 'اللغة'), <LanguageCenter language={language} onChange={onLang} t={t} accent={accent} onNotify={onNotify} />)}
               {group(t('Seeing and moving', 'الرؤية والحركة'), (
                 <>
                   <div className="flex flex-wrap items-center gap-1.5">

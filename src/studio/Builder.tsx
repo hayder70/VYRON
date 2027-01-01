@@ -245,7 +245,7 @@ export function Builder({ draft, onDraft, past, future, onUndo, onRedo, t, local
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={button} onClick={() => { onDraft(blank(freeId('widget'), t('My widget', 'أداتي'))); setPicked(null); }}>{t('Empty', 'فارغ')}</button>
             {TEMPLATES.map((d) => (
-              <button key={d.id} type="button" className={button} data-no-translate onClick={() => { onDraft({ ...d, id: freeId(d.id), author: '' }); setPicked(null); setVars({}); }}>{d.name}</button>
+              <button key={d.id} type="button" className={button} onClick={() => { onDraft({ ...d, id: freeId(d.id), author: '' }); setPicked(null); setVars({}); }}>{d.name}</button>
             ))}
           </div>
         </div>

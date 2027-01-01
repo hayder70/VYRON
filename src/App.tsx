@@ -6,7 +6,8 @@ import { CustomDock } from './components/CustomDock';
 import { DesktopContainers } from './components/DesktopContainers';
 import { SceneLayer } from './components/SceneLayer';
 import { sceneFilter, useScene } from './utils/scene';
-import { loadLang, useLanguage } from './utils/i18n';
+import { useLanguage } from './utils/i18n';
+import { loadLanguage, rememberLanguage, uiLocale } from './i18n/runtime';
 import { FloatingTopBar } from './components/FloatingTopBar';
 import { OpenSections } from './components/OpenSections';
 import { AddSite } from './components/AddSite';
@@ -70,7 +71,7 @@ import {
   type VyronTheme,
   type WorkspaceZone,
 } from './types/vyron';
-import { desktop, removeAuto, sizeText, syncDesktop, withoutSamples, openTarget } from './utils/desktop';
+import { desktop, removeAuto, sizeText, fillEmpty, syncDesktop, withoutSamples, openTarget } from './utils/desktop';
 import { linkWallpaper, loadsAsPicture } from './utils/linkWallpaper';
 import { colorsFor, hexColors, sampleImage } from './utils/autoColors';
 import { DeskWidgets, WIDGET_KINDS, defaultWidgets, loadClockBox, loadWidgets, saveClockBox, saveWidgets, type ClockBoxState, type WidgetKind, type Widgets } from './components/DeskWidgets';
@@ -239,8 +240,15 @@ export default function App() {
   const [clockBox, setClockBox] = useState<ClockBoxState>(loadClockBox);
   const [clockSettingsOpen, setClockSettingsOpen] = useState(false);
   const [sampled, setSampled] = useState<[number, number, number] | null>(null);
-  const [studioLang, setStudioLang] = useState<StudioLang>(loadLang);
-  useLanguage(studioLang);
+  // Any language may be chosen; the screens are written in English or Arabic and the rest is laid over the English.
+  const [language, setLanguageState] = useState(loadLanguage);
+  const studioLang: StudioLang = language === 'ar' ? 'ar' : 'en';
+  const setLanguage = useCallback((code: string) => {
+    rememberLanguage(code); // before the redraw, so dates are already written the new way
+    setLanguageState(code);
+  }, []);
+  useLanguage(language);
+  const [systemTab, setSystemTab] = useState<'access'>();
   const scene = useScene();
   const [editMode, setEditMode] = useState(false);
   const [zone, setZone] = useState<WorkspaceZone>(loadZone);
@@ -742,12 +750,21 @@ export default function App() {
     localStorage.setItem('vyron.desktop.seen', JSON.stringify(result.seen));
   }, []);
 
+  // Once: sections with nothing in them get the programs installed on this computer and the person's folders.
+  const fillSections = useCallback(async () => {
+    if (!desktop?.installed || localStorage.getItem('vyron.programs.filled') === '1') return;
+    const found = await desktop.installed();
+    if (!found) return;
+    setGroups((now) => fillEmpty(now, found.programs, found.folders, (n) => ({ x: Math.round(window.innerWidth * (0.12 + 0.16 * (n % 5))), y: Math.round(window.innerHeight * 0.68) })));
+    localStorage.setItem('vyron.programs.filled', '1');
+  }, []);
+
   useEffect(() => {
-    void refreshDesktop();
+    void refreshDesktop().then(fillSections);
     const onFocus = () => void refreshDesktop();
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [refreshDesktop]);
+  }, [refreshDesktop, fillSections]);
 
   const toggleDesktopFiles = () => {
     const next = !desktopFiles;
@@ -2036,6 +2053,8 @@ export default function App() {
 
       {/* 5. Customization Studio */}
       <VisualStudio
+        language={language}
+        onLanguages={() => { setStudioOpen(false); setClockSettingsOpen(false); setSystemTab('access'); setSystemOpen(true); }}
         open={studioOpen}
         lang={studioLang}
         theme={theme}
@@ -2061,7 +2080,7 @@ export default function App() {
         onResetStopwatch={handleResetStopwatch}
         onLapStopwatch={handleLapStopwatch}
         onToggleOpen={() => setStudioOpen((o) => !o)}
-        onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onToggleLang={() => setLanguage(language === 'en' ? 'ar' : 'en')}
         onUpdateTheme={handleUpdateTheme}
         onPreviewTheme={handlePreviewTheme}
         onClearPreview={handleClearPreview}
@@ -2078,6 +2097,8 @@ export default function App() {
 
       {/* The main clock's own settings, opened by double-clicking it */}
       <VisualStudio
+        language={language}
+        onLanguages={() => { setStudioOpen(false); setClockSettingsOpen(false); setSystemTab('access'); setSystemOpen(true); }}
         clockOnly
         open={clockSettingsOpen && !studioOpen}
         lang={studioLang}
@@ -2104,7 +2125,7 @@ export default function App() {
         onResetStopwatch={handleResetStopwatch}
         onLapStopwatch={handleLapStopwatch}
         onToggleOpen={() => setClockSettingsOpen(false)}
-        onToggleLang={() => setStudioLang((l) => (l === 'en' ? 'ar' : 'en'))}
+        onToggleLang={() => setLanguage(language === 'en' ? 'ar' : 'en')}
         onUpdateTheme={handleUpdateTheme}
         onPreviewTheme={handlePreviewTheme}
         onClearPreview={handleClearPreview}
@@ -2247,7 +2268,7 @@ export default function App() {
         onSelect={setWidgetPicked}
         themeAccent={activeTheme.accent}
         t={(en, ar) => (studioLang === 'ar' ? ar : en)}
-        locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'}
+        locale={uiLocale()}
         apps={library.items.filter((i) => i.target || !desktop).map((i) => ({ id: i.id, name: i.name, thumb: i.thumb }))}
         onOpenApp={(id) => {
           const item = library.items.find((i) => i.id === id);
@@ -2265,8 +2286,8 @@ export default function App() {
         lang={studioLang === 'ar' ? 'ar' : 'en'}
       />}
       {makerOpen && !homeOpen && <Studio theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMakerOpen(false)} />}
-      {marketOpen && !homeOpen && <Market theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMarketOpen(false)} />}
-      {systemOpen && !homeOpen && <SystemPanel theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} onLang={setStudioLang} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={studioLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setSystemOpen(false)} />}
+      {marketOpen && !homeOpen && <Market theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={uiLocale()} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setMarketOpen(false)} />}
+      {systemOpen && !homeOpen && <SystemPanel theme={activeTheme} lang={studioLang === 'ar' ? 'ar' : 'en'} onLang={setLanguage} language={language} start={systemTab} accent={activeTheme.accent} t={(en, ar) => (studioLang === 'ar' ? ar : en)} locale={uiLocale()} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => { setSystemOpen(false); setSystemTab(undefined); }} />}
       {workspacesOpen && <Workspaces theme={theme} lang={studioLang === 'ar' ? 'ar' : 'en'} onUpdateTheme={handleUpdateTheme} onNotify={showToast} onClose={() => setWorkspacesOpen(false)} />}
       <DesktopMenu
         lang={studioLang}

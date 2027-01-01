@@ -195,6 +195,63 @@ async function scan() {
   return addAll(found);
 }
 
+/* The programs installed on this computer, as the Start menu (or the applications list) shows them, and the
+ * person's own folders: used once, so that the sections are not empty at first. Read only. */
+const FIRST = /chrome|edge|firefox|brave|opera|word|excel|powerpoint|outlook|photoshop|illustrator|premiere|figma|blender|visual studio|code|notepad|vlc|spotify|discord|telegram|whatsapp|zoom|teams|steam|obs|writer|calc|gimp|terminal|files/i;
+const NOT_A_PROGRAM = /uninstall|unins\d|إزالة|read ?me|help|documentation|website|web site|license|release notes|manual|what's new|repair|safe mode|vyron/i;
+
+function menuEntries() {
+  const roots =
+    process.platform === 'win32'
+      ? [process.env.ProgramData, app.getPath('appData')].filter(Boolean).map((base) => path.join(base, 'Microsoft', 'Windows', 'Start Menu', 'Programs'))
+      : ['/usr/share/applications', path.join(app.getPath('home'), '.local/share/applications')];
+  const found = new Map(); // by name, so the same program is listed once
+  const look = (dir, depth) => {
+    let list = [];
+    try {
+      list = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of list) {
+      const target = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (depth < 3 && !/startup|accessories|administrative|accessibility|maintenance|system tools/i.test(entry.name)) look(target, depth + 1);
+        continue;
+      }
+      let name = path.basename(entry.name, path.extname(entry.name));
+      try {
+        if (process.platform === 'win32') {
+          if (!/\.lnk$/i.test(entry.name) || !/\.exe$/i.test(shell.readShortcutLink(target).target)) continue;
+        } else {
+          if (!entry.name.endsWith('.desktop')) continue;
+          const value = desktopEntry(target);
+          if (value('NoDisplay') === 'true' || value('Hidden') === 'true' || value('Terminal') === 'true' || value('Type') !== 'Application') continue;
+          name = value('Name') || name;
+        }
+      } catch {
+        continue;
+      }
+      if (!NOT_A_PROGRAM.test(name)) found.set(name.toLowerCase(), { name, target });
+    }
+  };
+  roots.forEach((root) => look(root, 0));
+  return [...found.values()].sort((a, b) => Number(FIRST.test(b.name)) - Number(FIRST.test(a.name)) || a.name.localeCompare(b.name)).slice(0, 24);
+}
+
+async function installed() {
+  const folders = ['documents', 'downloads', 'pictures', 'music', 'videos']
+    .map((name) => {
+      try {
+        return app.getPath(name);
+      } catch {
+        return '';
+      }
+    })
+    .filter((dir) => dir && path.resolve(dir) !== path.resolve(app.getPath('home')) && fs.existsSync(dir));
+  return { programs: await addAll(menuEntries().map((e) => e.target)), folders: await addAll(folders) };
+}
+
 /* The few desktop actions of the right-click menu. A fixed list: the page sends a word, never a
  * path or a command. The only thing ever created is an empty folder, and only when asked. */
 function newFolder(name) {
@@ -242,6 +299,7 @@ function register(home) {
   });
   handle('vyron:add', (paths) => (Array.isArray(paths) ? addAll(paths) : []));
   handle('vyron:scan', () => scan());
+  handle('vyron:installed', () => installed());
   // Shows where it is, in the system's file manager. Nothing is touched.
   handle('vyron:reveal', (id) => {
     const target = typeof id === 'string' && load().get(id);

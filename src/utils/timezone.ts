@@ -1,3 +1,4 @@
+import { uiLocale } from '../i18n/runtime';
 export interface DetectedTimezoneInfo {
   timeZone: string;
   country: string;
@@ -162,14 +163,14 @@ export function formatDateLabelInTimeZone(
 ): string {
   const safeTz = isValidTimeZone(timeZone) ? timeZone : undefined;
   try {
-    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : undefined, {
+    return new Intl.DateTimeFormat(uiLocale(), {
       timeZone: safeTz,
       weekday: 'short',
       month: 'short',
       day: 'numeric',
     }).format(date);
   } catch {
-    return date.toLocaleDateString([], {
+    return date.toLocaleDateString(uiLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
