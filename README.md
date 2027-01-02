@@ -8,6 +8,8 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
+> **VYRON 1.26.0:** **Japanese** and **Korean** added (not yet reviewed by native speakers).
+>
 > **VYRON 1.25.0:** **Vietnamese** and **Simplified Chinese** added (not yet reviewed by native speakers).
 >
 > **VYRON 1.24.0:** **Polish** and **Indonesian** added (not yet reviewed by native speakers).

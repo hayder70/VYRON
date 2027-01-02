@@ -10,8 +10,8 @@ Written by `npm run audit:i18n`. English is the source language. A missing label
 | Français (fr) | 1277/1277 (100.0%) | 0 | 7 |
 | Deutsch (de) | 1277/1277 (100.0%) | 0 | 1 |
 | 简体中文 (zh-CN) | 1277/1277 (100.0%) | 0 | 0 |
-| 日本語 (ja) | not translated | | |
-| 한국어 (ko) | not translated | | |
+| 日本語 (ja) | 1277/1277 (100.0%) | 0 | 0 |
+| 한국어 (ko) | 1277/1277 (100.0%) | 0 | 0 |
 | Português (Brasil) (pt-BR) | 1277/1277 (100.0%) | 0 | 3 |
 | Русский (ru) | 1277/1277 (100.0%) | 0 | 4 |
 | हिन्दी (hi) | not translated | | |
