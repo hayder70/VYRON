@@ -14,13 +14,13 @@ Written by `npm run audit:i18n`. English is the source language. A missing label
 | 한국어 (ko) | 1277/1277 (100.0%) | 0 | 0 |
 | Português (Brasil) (pt-BR) | 1277/1277 (100.0%) | 0 | 3 |
 | Русский (ru) | 1277/1277 (100.0%) | 0 | 4 |
-| हिन्दी (hi) | not translated | | |
+| हिन्दी (hi) | 1277/1277 (100.0%) | 0 | 0 |
 | Italiano (it) | 1277/1277 (100.0%) | 0 | 1 |
 | Türkçe (tr) | 1277/1277 (100.0%) | 0 | 2 |
 | Nederlands (nl) | 1277/1277 (100.0%) | 0 | 6 |
 | Polski (pl) | 1277/1277 (100.0%) | 0 | 3 |
 | Bahasa Indonesia (id) | 1277/1277 (100.0%) | 0 | 5 |
-| ไทย (th) | not translated | | |
+| ไทย (th) | 1277/1277 (100.0%) | 0 | 1 |
 | Tiếng Việt (vi) | 1277/1277 (100.0%) | 0 | 2 |
 
 ## Missing in ar

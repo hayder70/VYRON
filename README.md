@@ -8,6 +8,8 @@ Video: [vyron-tour.mp4](docs/vyron-tour.mp4)
 
 > **If you installed an older version into a folder of your own choice:** move your own files out of it before updating or uninstalling.
 
+> **VYRON 1.27.0:** **Thai** and **Hindi** added, completing 18 languages (the added translations are not yet reviewed by native speakers).
+>
 > **VYRON 1.26.0:** **Japanese** and **Korean** added (not yet reviewed by native speakers).
 >
 > **VYRON 1.25.0:** **Vietnamese** and **Simplified Chinese** added (not yet reviewed by native speakers).
