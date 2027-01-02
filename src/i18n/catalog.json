@@ -156,7 +156,7 @@
   "at": "src/components/OpenSections.tsx"
  },
  "Add items to {0}": {
-  "ar": "",
+  "ar": "إضافة عناصر إلى {0}",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Add New Desktop Group": {
@@ -200,7 +200,7 @@
   "at": "src/components/HomeDashboard.tsx"
  },
  "Added {0}": {
-  "ar": "",
+  "ar": "أضيف {0}",
   "at": "src/App.tsx"
  },
  "Added {0} and sorted by type": {
@@ -212,7 +212,7 @@
   "at": "src/studio/Components.tsx"
  },
  "Added tool: {0}": {
-  "ar": "",
+  "ar": "أضيفت الأداة: {0}",
   "at": "src/App.tsx"
  },
  "Added. Switch to it from Workspaces.": {
@@ -288,8 +288,8 @@
   "at": "src/types/vyron.ts"
  },
  "Already working on it.": {
-  "ar": "",
-  "at": "desktop/care.cjs"
+  "ar": "العمل جارٍ بالفعل.",
+  "at": "src/utils/arabic.ts"
  },
  "Alt + Space": {
   "ar": "",
@@ -464,8 +464,8 @@
   "at": "src/utils/library.ts"
  },
  "Aurora": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "الشفق",
+  "at": "src/utils/arabic.ts"
  },
  "Author": {
   "ar": "المؤلف",
@@ -516,7 +516,7 @@
   "at": "src/market/Market.tsx"
  },
  "Back to a circle": {
-  "ar": "",
+  "ar": "العودة إلى دائرة",
   "at": "src/components/OpenSections.tsx"
  },
  "Back to the desktop": {
@@ -660,7 +660,7 @@
   "at": "src/studio/Code.tsx"
  },
  "Build your orbital space freely.": {
-  "ar": "",
+  "ar": "ابنِ مساحتك المدارية بحرية.",
   "at": "src/App.tsx"
  },
  "Builder": {
@@ -828,8 +828,8 @@
   "at": "src/components/TimePicker2050.tsx"
  },
  "Cinema": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "سينما",
+  "at": "src/utils/arabic.ts"
  },
  "Circle": {
   "ar": "دائرة",
@@ -964,7 +964,7 @@
   "at": "src/App.tsx"
  },
  "Close {0}": {
-  "ar": "",
+  "ar": "إغلاق {0}",
   "at": "src/components/OpenSections.tsx"
  },
  "Close all sections": {
@@ -1188,11 +1188,11 @@
   "at": "src/components/ItemPickerModal.tsx"
  },
  "Created folder: {0}": {
-  "ar": "",
+  "ar": "أُنشئ المجلد: {0}",
   "at": "src/App.tsx"
  },
  "Created group: {0}": {
-  "ar": "",
+  "ar": "أُنشئت المجموعة: {0}",
   "at": "src/App.tsx"
  },
  "Creative": {
@@ -1224,7 +1224,7 @@
   "at": "src/system/SystemPanel.tsx"
  },
  "Custom wallpaper": {
-  "ar": "",
+  "ar": "خلفية مخصصة",
   "at": "src/App.tsx"
  },
  "Customize": {
@@ -1248,7 +1248,7 @@
   "at": "src/components/HomeDashboard.tsx"
  },
  "Cyan Accent": {
-  "ar": "",
+  "ar": "لمسة سماوية",
   "at": "src/components/ItemPickerModal.tsx"
  },
  "Daily": {
@@ -1284,7 +1284,7 @@
   "at": "src/components/ClockDeskControl.tsx"
  },
  "Decrease {0}": {
-  "ar": "",
+  "ar": "تقليل {0}",
   "at": "src/components/TimePicker2050.tsx"
  },
  "Deep Ink": {
@@ -1316,7 +1316,7 @@
   "at": "src/components/PinterestWallpaperHub.tsx"
  },
  "Delete {0}": {
-  "ar": "",
+  "ar": "حذف {0}",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Delete group": {
@@ -1336,7 +1336,7 @@
   "at": "src/components/Workspaces.tsx"
  },
  "Deleted \"{0}\"": {
-  "ar": "",
+  "ar": "حُذف «{0}»",
   "at": "src/App.tsx"
  },
  "Deliverables": {
@@ -1492,12 +1492,12 @@
   "at": "src/components/CustomDock.tsx"
  },
  "Drag to resize": {
-  "ar": "",
+  "ar": "اسحب لتغيير الحجم",
   "at": "src/components/OpenSections.tsx"
  },
  "Dream": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "حلم",
+  "at": "src/utils/arabic.ts"
  },
  "Drop area": {
   "ar": "منطقة الإفلات",
@@ -1528,7 +1528,7 @@
   "at": "src/components/ItemPickerModal.tsx"
  },
  "e.g., Proposal_2026": {
-  "ar": "",
+  "ar": "مثال: عرض_2026",
   "at": "src/components/ItemPickerModal.tsx"
  },
  "Each layout remembers which sections are open.": {
@@ -1832,8 +1832,8 @@
   "at": "src/utils/arabic.ts"
  },
  "Golden dusk": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "غروب ذهبي",
+  "at": "src/utils/arabic.ts"
  },
  "Good afternoon": {
   "ar": "طاب يومك",
@@ -2048,7 +2048,7 @@
   "at": "src/utils/arabic.ts"
  },
  "Image unavailable": {
-  "ar": "",
+  "ar": "الصورة غير متاحة",
   "at": "src/components/PinterestWallpaperHub.tsx"
  },
  "Images": {
@@ -2092,7 +2092,7 @@
   "at": "src/widgets/views.tsx"
  },
  "Increase {0}": {
-  "ar": "",
+  "ar": "زيادة {0}",
   "at": "src/components/TimePicker2050.tsx"
  },
  "Install": {
@@ -2148,11 +2148,11 @@
   "at": "src/utils/timezone.ts"
  },
  "Keep {0} open": {
-  "ar": "",
+  "ar": "إبقاء {0} مفتوحاً",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Keep open": {
-  "ar": "",
+  "ar": "إبقاء مفتوحاً",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Keeps in": {
@@ -2212,7 +2212,7 @@
   "at": "src/components/VisualStudio.tsx"
  },
  "Launched: {0}": {
-  "ar": "",
+  "ar": "تم تشغيل: {0}",
   "at": "src/App.tsx"
  },
  "Launching programs needs the desktop version": {
@@ -2344,7 +2344,7 @@
   "at": "src/widgets/WidgetEditor.tsx"
  },
  "Look of {0}": {
-  "ar": "",
+  "ar": "مظهر من {0}",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Looks": {
@@ -2452,7 +2452,7 @@
   "at": "src/i18n/LanguageCenter.tsx"
  },
  "Mode: {0}": {
-  "ar": "",
+  "ar": "الوضع: {0}",
   "at": "src/App.tsx"
  },
  "Monitor": {
@@ -2476,8 +2476,8 @@
   "at": "src/components/ClockDeskControl.tsx"
  },
  "Moonlight": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "ضوء القمر",
+  "at": "src/utils/arabic.ts"
  },
  "More": {
   "ar": "المزيد",
@@ -2624,8 +2624,8 @@
   "at": "src/system/profiles.ts"
  },
  "Neon night": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "ليلة نيون",
+  "at": "src/utils/arabic.ts"
  },
  "Network": {
   "ar": "الشبكة",
@@ -2756,8 +2756,8 @@
   "at": "src/components/HomeDashboard.tsx"
  },
  "Noir": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "أسود وأبيض سينمائي",
+  "at": "src/utils/arabic.ts"
  },
  "None": {
   "ar": "بدون",
@@ -2976,8 +2976,8 @@
   "at": "src/components/ItemPickerModal.tsx"
  },
  "Original": {
-  "ar": "",
-  "at": "src/utils/scene.ts"
+  "ar": "الأصلي",
+  "at": "src/utils/arabic.ts"
  },
  "Original order": {
   "ar": "الترتيب الأصلي",
@@ -3432,7 +3432,7 @@
   "at": "src/components/SectionLibrary.tsx"
  },
  "Remove {0}": {
-  "ar": "",
+  "ar": "إزالة {0}",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Remove it from your components?": {
@@ -3464,7 +3464,7 @@
   "at": "src/components/SectionLibrary.tsx"
  },
  "Rename {0}": {
-  "ar": "",
+  "ar": "إعادة تسمية {0}",
   "at": "src/components/DesktopContainers.tsx"
  },
  "Rename a section you made.": {
@@ -3520,7 +3520,7 @@
   "at": "src/components/DeskWidgets.tsx"
  },
  "Resize {0}": {
-  "ar": "",
+  "ar": "تغيير حجم {0}",
   "at": "src/components/OpenSections.tsx"
  },
  "Rest while a game, film or presentation fills the screen": {
@@ -3964,7 +3964,7 @@
   "at": "src/market/Market.tsx"
  },
  "Silver": {
-  "ar": "",
+  "ar": "فضي",
   "at": "src/components/ItemPickerModal.tsx"
  },
  "Since the computer started": {
@@ -4280,8 +4280,8 @@
   "at": "src/utils/arabic.ts"
  },
  "That file is not a VYRON preset.": {
-  "ar": "",
-  "at": "src/utils/preset.ts"
+  "ar": "هذا الملف ليس إعداداً جاهزاً لـ VYRON.",
+  "at": "src/utils/arabic.ts"
  },
  "That file is not a VYRON workspace.": {
   "ar": "هذا ليس ملف مساحة عمل لـ VYRON.",
@@ -4292,8 +4292,8 @@
   "at": "src/market/Market.tsx"
  },
  "That file is too large to be a VYRON preset.": {
-  "ar": "",
-  "at": "src/utils/preset.ts"
+  "ar": "الملف أكبر من أن يكون إعداداً جاهزاً لـ VYRON.",
+  "at": "src/utils/arabic.ts"
  },
  "That file is too large.": {
   "ar": "الملف أكبر من المسموح.",
@@ -4304,8 +4304,8 @@
   "at": "src/utils/arabic.ts"
  },
  "That installer is not here.": {
-  "ar": "",
-  "at": "desktop/care.cjs"
+  "ar": "ملف التثبيت هذا غير موجود هنا.",
+  "at": "src/utils/arabic.ts"
  },
  "That is as many parts as fit.": {
   "ar": "وصلت إلى الحد الأقصى من العناصر.",
@@ -4344,8 +4344,8 @@
   "at": "src/utils/arabic.ts"
  },
  "That preset is empty.": {
-  "ar": "",
-  "at": "src/utils/preset.ts"
+  "ar": "هذا الإعداد الجاهز فارغ.",
+  "at": "src/utils/arabic.ts"
  },
  "The author’s name is not verified.": {
   "ar": "اسم المؤلف غير موثَّق.",
@@ -4360,8 +4360,8 @@
   "at": "src/system/SafeMode.tsx"
  },
  "The dock in that file is damaged.": {
-  "ar": "",
-  "at": "src/utils/preset.ts"
+  "ar": "الشريط في هذا الملف تالف.",
+  "at": "src/utils/arabic.ts"
  },
  "The file holds the names of what you pinned, not the files": {
   "ar": "الملف يحتوي أسماء ما ثبّته، لا الملفات نفسها",
@@ -4372,7 +4372,7 @@
   "at": "src/system/workspaceFile.ts"
  },
  "The folder could not be created": {
-  "ar": "",
+  "ar": "تعذّر إنشاء المجلد",
   "at": "src/App.tsx"
  },
  "The id is small letters, numbers and dashes, and does not begin with vy-.": {
@@ -4412,7 +4412,7 @@
   "at": "src/market/Market.tsx"
  },
  "Theme applied: {0}": {
-  "ar": "",
+  "ar": "طُبّق المظهر: {0}",
   "at": "src/App.tsx"
  },
  "Theme name": {
@@ -4444,8 +4444,8 @@
   "at": "src/components/Workspaces.tsx"
  },
  "There is nothing newer.": {
-  "ar": "",
-  "at": "desktop/update.cjs"
+  "ar": "لا يوجد ما هو أحدث.",
+  "at": "src/utils/arabic.ts"
  },
  "This computer": {
   "ar": "هذا الحاسوب",
@@ -4588,7 +4588,7 @@
   "at": "src/utils/arabic.ts"
  },
  "Toggle {0}": {
-  "ar": "",
+  "ar": "إظهار/إخفاء {0}",
   "at": "src/components/VisualStudio.tsx"
  },
  "Toggle dark/light UI contrast": {
@@ -4736,7 +4736,7 @@
   "at": "src/types/vyron.ts"
  },
  "Unpin {0}": {
-  "ar": "",
+  "ar": "إلغاء تثبيت {0}",
   "at": "src/components/CustomDock.tsx"
  },
  "Unpinned from dock": {
@@ -4856,7 +4856,7 @@
   "at": "src/system/SystemPanel.tsx"
  },
  "VYRON Marketplace": {
-  "ar": "",
+  "ar": "متجر VYRON",
   "at": "src/market/Market.tsx"
  },
  "VYRON Orbital Perimeter Rail": {
@@ -4872,7 +4872,7 @@
   "at": "src/App.tsx"
  },
  "VYRON System": {
-  "ar": "",
+  "ar": "نظام VYRON",
   "at": "src/system/SystemPanel.tsx"
  },
  "VYRON uses": {
@@ -4924,7 +4924,7 @@
   "at": "src/App.tsx"
  },
  "Weather data by Open-Meteo.com (CC BY 4.0)": {
-  "ar": "",
+  "ar": "بيانات الطقس من Open-Meteo.com ‏(CC BY 4.0)",
   "at": "src/components/WeatherPanel.tsx"
  },
  "Weather is not connected": {
@@ -4932,7 +4932,7 @@
   "at": "src/widgets/views.tsx"
  },
  "Web": {
-  "ar": "",
+  "ar": "الويب",
   "at": "src/components/CustomDock.tsx"
  },
  "Web picture": {
@@ -4940,7 +4940,7 @@
   "at": "src/utils/arabic.ts"
  },
  "Web pictures": {
-  "ar": "",
+  "ar": "صور من الويب",
   "at": "src/components/CustomDock.tsx"
  },
  "Website address": {
@@ -5040,7 +5040,7 @@
   "at": "src/components/Workspaces.tsx"
  },
  "Windows 11 Desktop · Native Taskbar": {
-  "ar": "",
+  "ar": "سطح مكتب Windows 11 · شريط المهام الأصلي",
   "at": "src/components/WindowsTaskbar.tsx"
  },
  "Windows Apps": {
