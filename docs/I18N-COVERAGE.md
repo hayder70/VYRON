@@ -9,7 +9,7 @@ Written by `npm run audit:i18n`. English is the source language. A missing label
 | Español (es) | 1277/1277 (100.0%) | 0 | 4 |
 | Français (fr) | 1277/1277 (100.0%) | 0 | 7 |
 | Deutsch (de) | 1277/1277 (100.0%) | 0 | 1 |
-| 简体中文 (zh-CN) | not translated | | |
+| 简体中文 (zh-CN) | 1277/1277 (100.0%) | 0 | 0 |
 | 日本語 (ja) | not translated | | |
 | 한국어 (ko) | not translated | | |
 | Português (Brasil) (pt-BR) | 1277/1277 (100.0%) | 0 | 3 |
@@ -21,7 +21,7 @@ Written by `npm run audit:i18n`. English is the source language. A missing label
 | Polski (pl) | 1277/1277 (100.0%) | 0 | 3 |
 | Bahasa Indonesia (id) | 1277/1277 (100.0%) | 0 | 5 |
 | ไทย (th) | not translated | | |
-| Tiếng Việt (vi) | not translated | | |
+| Tiếng Việt (vi) | 1277/1277 (100.0%) | 0 | 2 |
 
 ## Missing in ar
 
